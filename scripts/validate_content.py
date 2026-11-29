@@ -157,14 +157,22 @@ for p in sorted(glob.glob(os.path.join(ROOT, 'eksamen', '*.yaml'))):
     d = load(p)
     if d is None: continue
     where = os.path.basename(p)
-    tot = 0
+    tot = 0; design = 0
     for o in d.get('oppgaver', []):
-        tot += o.get('poeng', 0)
-        r = o.get('ref', '')
-        if r.startswith('quiz:') and r[5:] not in quiz_ids: err(f'{where}: ukjent quiz-ref {r}')
-        if r.startswith('kode:') and r[5:] not in kode_ids: err(f'{where}: ukjent kode-ref {r}')
-        if r.startswith('gen:') and r[4:] not in GENERATORS: err(f'{where}: ukjent generator {r}')
-    if tot and abs(tot - 100) > 0.01: err(f'{where}: poengsum {tot} ≠ 100')
+        for x in o.get('deler', []):
+            tot += x.get('poeng', 0)
+            if o.get('del') == 'design': design += x.get('poeng', 0)
+            r = x.get('ref', '')
+            if r.startswith('quiz:'):
+                if r[5:] not in quiz_ids: err(f'{where}: ukjent quiz-ref {r}')
+            elif r.startswith('kode:'):
+                if r[5:] not in kode_ids: err(f'{where}: ukjent kode-ref {r}')
+            elif r.startswith('gen:'):
+                if r[4:] not in GENERATORS: err(f'{where}: ukjent generator {r}')
+            else: err(f'{where}: ugyldig ref {r}')
+    if abs(tot - 100) > 0.01: err(f'{where}: poengsum {tot} ≠ 100')
+    if not d.get('designcase'): err(f'{where}: mangler designcase')
+    print(f'Eksamenssett {where}: {tot} p (design {design} p)')
 
 # ---------- dokumenter ----------
 docs = load(os.path.join(ROOT, 'dokumenter.yaml')) or []

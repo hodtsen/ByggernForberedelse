@@ -1,0 +1,96 @@
+# Øvingseksamen 1 – Sensornode – generert struktur, redigerbar. Poengsum = 100 (del 1: 49, designcase: 51).
+id: sett-1
+tittel: Øvingseksamen 1 – Sensornode
+inspirert_av: H25
+beskrivelse: 'Struktur som H25: del 1 er oppgaver i fast format (49 poeng), del 2 er et designcase med tre kodeoppgaver à 17 poeng (51 poeng). Ingen tidsbegrensning. Bruk databladene i dokumentbiblioteket slik du får dem som vedlegg på eksamen.'
+designcase: En sensornode basert på **ATmega162 (F_CPU = 6,5536 MHz)** skal måle trykk med en **MCP3004** SPI-ADC (4 kanaler, CS på PB4) og temperatur med en **MAX6666**. MAX6666 gir et PWM-signal på ICP3 (PD3), der $T = 235 - 400\,t_1/t_2$. Målingene skal sendes over CAN hver 100 ms. Funksjonene `can_init()` og `can_send()` er gitt. Pseudokode godtas hvis logikken er entydig, men bruk riktige registernavn fra databladet.
+oppgaver:
+- nr: 1
+  tittel: Flervalg – blandet
+  deler:
+  - ref: quiz:T09-07
+    poeng: 1
+  - ref: quiz:T09-05
+    poeng: 1
+  - ref: quiz:T05-03
+    poeng: 1
+  - ref: quiz:T05-01
+    poeng: 1
+  - ref: quiz:T09-02
+    poeng: 1
+- nr: 2
+  tittel: Minnekart
+  deler:
+  - ref: gen:minnekart
+    poeng: 6
+  params:
+    seed: 101
+    bits: 12
+- nr: 3
+  tittel: Svitsjeregulator
+  deler:
+  - ref: quiz:T03-02
+    poeng: 5
+- nr: 4
+  tittel: Blokkdiagram Node 1
+  deler:
+  - ref: quiz:L0-01
+    poeng: 5
+- nr: 5
+  tittel: Blokkdiagram Node 2
+  deler:
+  - ref: quiz:L0-02
+    poeng: 5
+- nr: 6
+  tittel: SPI – egenskaper
+  deler:
+  - ref: quiz:T10-04
+    poeng: 4
+- nr: 7
+  tittel: SPI-bølgeform
+  deler:
+  - ref: gen:spi
+    poeng: 4
+  params:
+    seed: 111
+    modus: 1
+- nr: 8
+  tittel: CAN-arbitrering
+  deler:
+  - ref: gen:canarb
+    poeng: 4
+  params:
+    seed: 121
+    noder: 4
+- nr: 9
+  tittel: CAN i en reguleringssløyfe
+  deler:
+  - ref: quiz:T12-04
+    poeng: 3
+  - ref: quiz:T12-05
+    poeng: 3
+- nr: 10
+  tittel: Timer for regulator
+  deler:
+  - ref: quiz:T08-02
+    poeng: 3
+  - ref: quiz:T15-07
+    poeng: 2
+- nr: 11
+  tittel: MCP3004-driver
+  del: design
+  deler:
+  - ref: kode:C11
+    poeng: 17
+- nr: 12
+  tittel: MAX6666-driver (input capture)
+  del: design
+  deler:
+  - ref: kode:C12
+    poeng: 17
+- nr: 13
+  tittel: Sensornode – hovedprogram
+  del: design
+  deler:
+  - ref: kode:C17
+    poeng: 17

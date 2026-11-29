@@ -1,55 +1,60 @@
 # PROJECT_STATUS – TTK4155 eksamensforberedelse
 
-*Sist oppdatert: 2026-11-29 (slutten av Fase 1)*
+*Sist oppdatert: 2026-11-29 (slutten av Fase 2)*
 
 ## ⏰ Tidsramme
-Eksamen er **lørdag 5. desember 2026 kl. 09:00–13:00** (Inspera, kilde: L1/L14). Det gir **6 dager**. Planen under er derfor prioritert etter eksamensvekt. De mest eksamensrelevante delene bygges og publiseres først, og plattformen utvides deretter fortløpende.
+Eksamen er **lørdag 5. desember 2026 kl. 09:00–13:00** (Inspera, kilde: L1/L14).
+
+## Arbeidsregel fra Petter
+**Stopp etter hver fase og vent på godkjenning** før neste fase startes. Petter ser på produktet når nettsiden er ferdig, så det trengs ingen løpende publisering underveis.
 
 ## Nåværende fase
-**Fase 1 – Analyse og kartlegging: FERDIG.**
-Neste er Fase 2 (faglig innholdsproduksjon).
+- **Fase 1 – Analyse: FERDIG.**
+- **Fase 2 – Faglig innhold: FERDIG**, venter på godkjenning.
+- Neste: Fase 3 (nettside). Ikke start før Petter har godkjent.
 
-## Fullførte oppgaver (Fase 1)
-| Leveranse | Fil |
-|---|---|
-| 1. Dokumentoversikt (alle 35 dokumenter) | `planning/01_dokumentoversikt.md` |
-| 2. Eksamensanalyse (H21–H25) | `planning/02_eksamensanalyse.md` |
-| 3–4. Pensumkart + dekningsmatrise (T01–T16) | `planning/03_pensumkart_og_dekningsmatrise.md` |
-| 5. Teknisk oversikt over labben (Node 1/2, pinner, CAN-oppsett, valg, feil) | `planning/04_lab_teknisk_oversikt.md` |
-| 6. Register- og maskinvareoversikt | `planning/05_register_og_maskinvare.md` (+ `planning/data/atmega162_register_summary.txt`) |
-| 7. Tekniske manualer (inkl. offentlige kurs-PDF-er funnet på ttk4155.github.io) | `planning/06_tekniske_manualer.md` |
-| 8. Kapittelplan (16 teorikapitler, 10 labkapitler, kodearena) | `planning/07_kapittelplan.md` |
-| 9. Kodeoppgaver, quiz, generatorer, visualiseringer, simulator | `planning/08_oppgaver_og_interaktivitet.md` |
-| 10. Dokumentbibliotek og rettigheter | `planning/09_dokumentbibliotek_og_rettigheter.md` |
-| Kildepolicy og avviksregister (13 avvik) | `planning/10_kildeoversikt_og_avvik.md` |
-| Detaljnotater per dokumentgruppe | `planning/notes/01–06` |
+## Fase 2 – leveranser (`src/content/`)
+| Leveranse | Omfang | Fil(er) |
+|---|---|---|
+| Teorikapitler | 16 (T01–T16), alle med læringsmål, eksempler, FORMEL-, OBS-, LAB- og EKSAMEN-bokser og quiz | `teori/*.md` |
+| Labkapitler | 10 (L0–L9): oppkobling, kode, valg, feilsøking og eksamenskobling | `lab/*.md` |
+| Quiz | **192 spørsmål** (142 teori + 50 lab), 10 typer inkl. dra-og-slipp på figur, kode-luker, felt og generatorer | `quiz/*.yaml` |
+| Kodeoppgaver | **39**: C01–C23 (skriv), F01–F10 (finn feilen), A01–A06 (analyser). Alle har startkode, fasit, forklaring, alternativer, rubrikk og dokumentreferanser | `kode/*.yaml` |
+| Fasitkontroll | **Alle 39 kompilerer** (avr-gcc -mmcu=atmega162, arm-none-eabi-gcc + SAM3X-headere, gcc). C01, C16, C22 og C23 har kjørbare tester | `scripts/check_solutions.py` |
+| Øvingseksamener | **4 sett** i H25-struktur (49 p fast format + designcase 3 × 17 p) | `eksamen/sett-1…4.yaml` |
+| Dokumentbibliotek | 31 poster med verifiserte sidetall. Offentlige lenker til kurssiden/produsent, NTNU-materiale merket «Canvas» | `dokumenter.yaml` |
+| Formelark | Alle formler med lenke til kapitlet | `formler.md` |
+| Innholdsvalidator | Struktur, kryssreferanser, poengsummer og dokument-ID-er | `scripts/validate_content.py` |
+| Innholdsformat (spesifikasjon for Fase 3) | Inkl. widgetliste (22), generatorparametre (8) og figurer (7) | `planning/11_innholdsformat.md` |
 
 ## Viktige beslutninger
 1. **H25 er hovedmal** for eksamensformat og simulator (L14: «last year's exam is representative»). Designcaset utgjør ca. 51 %.
-2. **Innholdsformat:** Fase 2-innholdet skrives direkte som Markdown/MDX per kapittel i `content/` og som JSON for oppgaver i `content/exercises/`. Da blir Fase 2-leveransen samtidig nettstedets datakilde. Det er ingen frontend-design i Fase 2.
-3. **Teknologivalg (forslag til Fase 3):** React + Vite (statisk, `base: '/ByggernForberedelse/'`), CodeMirror 6 med C-syntaks, `diff` for fasitsammenligning, KaTeX for formler, SVG for diagrammer og localStorage for progresjon.
-4. **Ingen publisering av NTNU-PDF-er** (slides, eksamener) på offentlige GitHub Pages. Datablad, appnotes, labmanual og maskinvaremanualer lenkes fra kursets egne offentlige sider. Se `planning/09`. ⚠ Venter på bekreftelse fra Petter.
-5. **Motordriver-avvik** (A3959 i labmanual vs DRV8871 i Motor Shield v26) forklares begge veier.
+2. **Motordriver: DRV8871** (Petter bekreftet). Den er primær i T15/L8, og A3959 (labmanual) nevnes som eldre revisjon.
+3. **Ingen NTNU-PDF-er publiseres** (slides, eksamener). Plattformen henviser til Canvas, og Petter har godtatt det. Datablad og manualer lenkes til kursets offentlige sider eller produsent.
+4. **Innholdsformat:** Markdown + YAML i `src/content/`. Det er nettsidens datakilde (se `planning/11`).
+5. **Teknologi (Fase 3):** React + Vite (statisk, `base: '/ByggernForberedelse/'`, HashRouter), react-markdown + remark-gfm/math + rehype-katex, CodeMirror 6 (C), `diff`, `yaml`, MiniSearch (søk) og localStorage (progresjon). Publiseres med en gh-pages-gren.
+6. **Kildemerking:** kursinnhold er umerket, supplement er merket [S] og utledninger [U]. Avvik er samlet i `planning/10` (A1–A19).
 
-## Identifiserte problemer og usikkerheter
-- Uke 38-videoene (prosessorbegreper, minne og minnearkitektur, databusser) finnes ikke i prosjektet. T04 og T06 bygges på labmanual, labslides, datablad og eksamener, med supplement merket [S].
-- ATmega162- og SAM3X-databladene finnes bare som tekst i prosjektet. Sidetall er hentet fra tekstens sidemarkører og må stikkprøves mot PDF.
-- MCP2515-, MAX156- og SSD1309-databladene er ikke lest ennå. De ligger offentlig på kurssiden og leses i Fase 2 for kapitlene T12/L5/L6, T9/L3 og L4.
-- H23-designcaset mangler oppgavetekst (bare fasitkode). H21 mangler oppgavetekst.
-- Flere fasiter i eksamensmaterialet inneholder kodefeil. Se avviksregisteret.
+## Kjente usikkerheter (tas i Fase 4)
+- Dyplenker `#page=N` forutsetter at PDF-sidetall = trykt sidetall. Det er sannsynlig for ATmega162 (trykte sider 2–318 er sammenhengende), men må stikkprøves.
+- Eksterne lenker må sjekkes: TI (`ti.com/lit/...`), NXP og beyondlogic.
+- MAX156-referansen (A16) presenteres som usikker: «sjekk gruppens løsning».
+- SSD1309-kommandoene er hentet fra IO-manualen, ikke fra SSD1309-databladet.
+- DRV8871-sannhetstabellen er fra TI-dokumentasjon via søk (A19).
 
-## Gjenstående arbeid – prioritert plan
-**Fase 2 (innhold, høyest eksamensvekt først)**
-1. Eksamensnære byggesteiner: generatorer G1–G5 (minnekart, SPI-bølgeform, CAN-arbitrering/-stuffing, timer), lab-blokkdiagram-oppgaver og regulator-dra-og-slipp.
-2. Teori T6 (minne/adressedekoding), T8 (timere), T10 (SPI/I2C), T12 (CAN), T7 (interrupts), T5 (embedded C), T3 (regulatorer).
-3. Lab L0–L8 (labben er grunnlag for en stor del av eksamen).
-4. Kodearena C03–C17 og F01–F10 (ATmega162-fokus, eksamensformat).
-5. Øvrige teorikapitler (T1, T2, T4, T9, T11, T13–T16), SAM3X-oppgaver C18–C23 og formelark.
+## Gjenstående arbeid
+**Fase 3 – nettside (etter godkjenning):**
+1. Vite/React-oppsett, layout (navy/grafitt + cyan/teal + grønn), navigasjon, innholdsfortegnelse per kapittel, forrige/neste, søk.
+2. Markdown-rendering med bokser, KaTeX, kodeblokker, quiz- og widget-innbygging.
+3. Quizmotor for alle 10 typer, inkl. SVG-figurer for `slots` (buck, boost, lm7805, i2c, node1, node2, hbro).
+4. 8 generatorer (spi, canarb, canstuff, minnekart, timer, uart, adc, canbittiming) og 22 widgets (liste i `planning/11`).
+5. Kodearena med CodeMirror (startkode, tilbakestill, fasit, diff, forklaring og rubrikk).
+6. Eksamenssimulator (4 sett + tilfeldig sett, retting, resultat per tema og repetisjonsråd).
+7. Dokumentbibliotek, formelark, progresjon (localStorage) og forside med studieplan.
 
-**Fase 3:** nettside (React/Vite), komponenter, simulator, progresjon, dokumentbibliotek.
-**Fase 4:** faglig og teknisk kvalitetssikring, bygg, test og publisering på GitHub Pages.
+**Fase 4:** faglig og teknisk QA (stikkprøver mot PDF, lenkesjekk, test av alle quizer og generatorer), bygg, publisering på GitHub Pages og verifisering av live-siden.
 
 ## Hvordan fortsette i en ny samtale
-1. Les denne filen og `planning/02`, `03`, `07` og `08`. De er nok til å starte Fase 2 uten å analysere dokumentene på nytt.
-2. Detaljer om et tema slås opp i `planning/notes/` (sidetall og kilder er oppgitt der) i stedet for å lese PDF-ene på nytt.
-3. Oppdater dekningsmatrisen i `planning/03` og denne filen etter hvert kapittel.
+1. Les denne filen og `planning/11_innholdsformat.md`. De er nok til å bygge nettsiden.
+2. Kjør `python3 scripts/validate_content.py` og `python3 scripts/check_solutions.py` (krever avr-gcc, arm-none-eabi-gcc og SAM3X-headere fra github.com/TTK4155/node2, sti i `SAM_HEADERS`).
+3. Faglige detaljer: `planning/04`, `05` og `notes/`. Ikke les PDF-ene på nytt.

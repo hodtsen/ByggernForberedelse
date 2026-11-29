@@ -162,6 +162,7 @@
   forklaring: |
     **Feil:** $4\,915\,200/64 = 76\,800$ får ikke plass i `uint16_t` (maks 65 535). Verdien blir $76\,800 - 65\,536 = 11\,264$, og resultatet blir 1125 i stedet for 7679.
     **Rett:** bruk `uint32_t` for mellomresultatet. Kompilatoren advarer bare av og til (`-Wconversion`).
+    **Beslektet feil (H24):** en reguleringsfeil `uint32_t error = ref - meas;` kan ikke bli negativ. Når målingen passerer referansen, blir den et stort positivt tall. Feil og pådrag skal være **signed** (`int32_t`).
   rubrikk:
     - { punkt: "Finner overflow i 16-bit mellomresultat", poeng: 6 }
     - { punkt: "Retter med 32-bit type", poeng: 4 }

@@ -1,0 +1,100 @@
+# Øvingseksamen 3 – Lysmåler med CAN – generert struktur, redigerbar. Poengsum = 100 (del 1: 49, designcase: 51).
+id: sett-3
+tittel: Øvingseksamen 3 – Lysmåler med CAN
+inspirert_av: H24
+beskrivelse: 'Struktur som H25: del 1 er oppgaver i fast format (49 poeng), del 2 er et designcase med tre kodeoppgaver à 17 poeng (51 poeng). Ingen tidsbegrensning. Bruk databladene i dokumentbiblioteket slik du får dem som vedlegg på eksamen.'
+designcase: En lysmåler med frekvensutgang (f.eks. TSL235) er koblet til **T1 (PB1)** på en ATmega162 (**F_CPU = 4,9152 MHz**). Frekvensen skal måles hver 100 ms og sendes over CAN via en **MCP2515** på SPI-bussen (SPI-driveren er gitt). Data sendes big-endian. Skriv C med registernavn fra databladene. Pseudokode godtas hvis logikken er entydig.
+oppgaver:
+- nr: 1
+  tittel: Flervalg – blandet
+  deler:
+  - ref: quiz:T04-01
+    poeng: 1
+  - ref: quiz:T04-03
+    poeng: 1
+  - ref: quiz:T07-01
+    poeng: 1
+  - ref: quiz:T02-02
+    poeng: 1
+  - ref: quiz:T11-06
+    poeng: 1
+- nr: 2
+  tittel: Minnekart
+  deler:
+  - ref: gen:minnekart
+    poeng: 6
+  params:
+    seed: 301
+    bits: 16
+- nr: 3
+  tittel: Lineær regulator
+  deler:
+  - ref: quiz:T03-11
+    poeng: 5
+- nr: 4
+  tittel: Blokkdiagram Node 1
+  deler:
+  - ref: quiz:L0-01
+    poeng: 5
+- nr: 5
+  tittel: Blokkdiagram Node 2
+  deler:
+  - ref: quiz:L0-02
+    poeng: 5
+- nr: 6
+  tittel: I²C og SPI
+  deler:
+  - ref: quiz:T10-09
+    poeng: 2
+  - ref: quiz:T10-12
+    poeng: 2
+- nr: 7
+  tittel: SPI-bølgeform
+  deler:
+  - ref: gen:spi
+    poeng: 4
+  params:
+    seed: 311
+    modus: 1
+- nr: 8
+  tittel: CAN-arbitrering
+  deler:
+  - ref: gen:canarb
+    poeng: 4
+  params:
+    seed: 321
+    noder: 5
+- nr: 9
+  tittel: Bit stuffing og CAN-egenskaper
+  deler:
+  - ref: gen:canstuff
+    poeng: 3
+  - ref: quiz:T12-06
+    poeng: 3
+  params:
+    seed: 331
+- nr: 10
+  tittel: Timer – klokkekilde og prescaler
+  deler:
+  - ref: quiz:T08-05
+    poeng: 2
+  - ref: quiz:T08-07
+    poeng: 3
+- nr: 11
+  tittel: Pulstelling med Timer1
+  del: design
+  deler:
+  - ref: kode:C15
+    poeng: 17
+- nr: 12
+  tittel: MCP2515-driver
+  del: design
+  deler:
+  - ref: kode:C10
+    poeng: 17
+- nr: 13
+  tittel: Pakking av måledata
+  del: design
+  deler:
+  - ref: kode:C16
+    poeng: 17

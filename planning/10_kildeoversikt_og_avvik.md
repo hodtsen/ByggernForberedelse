@@ -16,7 +16,7 @@ L1–L14 (forelesninger), LL1–LL4 (labforelesninger), LM (labmanual v6.1.5), I
 ## Avviksregister (funn som må håndteres eksplisitt i plattformen)
 | # | Avvik | Kilder | Håndtering |
 |---|---|---|---|
-| A1 | Motordriver: **A3959** (phase/enable) vs **DRV8871** + NOR-port (PWM+DIR, fast decay) | LM v6.1.5, LL3, LL4 vs MS v26 | Forklar begge. Si tydelig hvilken kilde som sier hva. Spør Petter om gruppens revisjon |
+| A1 | Motordriver: **A3959** (phase/enable) vs **DRV8871** + NOR-port (PWM+DIR, fast decay) | LM v6.1.5, LL3, LL4 vs MS v26 | **Avklart 29.11:** gruppen brukte DRV8871 (Petter). DRV8871 er primær i T15/L8, og A3959 nevnes som eldre revisjon. ✅ |
 | A2 | Servo-forsyning: «5 V regulator» vs «8.3 V buck» | LM 3.6.2 vs MS v26 | Som A1 |
 | A3 | RS-232-driver: MAX232 (LL1) vs MAX233 (LM, E23–E25) | LL1 vs LM | Bruk MAX233 (komponentliste og eksamen) og nevn avviket |
 | A4 | Eksempelkode T/C0 bruker `TIFR \|= (1<<TOV1)` / «Enable TOV1» | L5 s15, L6 s9, E24 Code 1 | Riktig flagg er TOV0. `\|=` tømmer alle satte flagg, så bruk `TIFR = (1<<TOV0)`. Blir «finn feilen»-oppgave |
@@ -28,4 +28,10 @@ L1–L14 (forelesninger), LL1–LL4 (labforelesninger), LM (labmanual v6.1.5), I
 | A10 | SPI-tabellnummer varierer mellom slides (Table 66–69) og datablad-versjon | L7, LL2, E25 | Bruk 2513L-nummerering og sidetall i plattformen |
 | A11 | IO-board-utskrift: COMBO-header nummerert 1–14 i skjema, 0–13 i pinout-figur | IO | Bruk pinout-tabellen og nevn forskjellen |
 | A12 | Motor Shield: D4 er koblet til både PC26 og PA29 | MS | Advarsel i lab L8 |
-| A13 | ATmega162- og SAM3X-datablad finnes bare som tekst i prosjektet | – | Lenk til kursets offentlige PDF-er. Sidetall er verifisert mot tekstens sidemarkører og må stikkprøves mot PDF i Fase 2 |
+| A13 | ATmega162- og SAM3X-datablad finnes bare som tekst i prosjektet | – | Lenk til kursets offentlige PDF-er. Sidetall er verifisert mot tekstens sidemarkører (ATmega162: trykte sider 2–318 er sammenhengende). Dyplenker `#page=N` stikkprøves mot PDF i **Fase 4** |
+| A14 | Handout `can_tx()` setter `CAN_MID_MIDE` («use CAN 2.0B protocol»), så Node 2 sender **utvidede** rammer med ID i MIDvA | HO can.c | Nevnt i L6. Nodene må være enige om standard eller utvidet format [U] |
+| A15 | Forelesning 14 skriver «max. 133Mb/s» for cPCI. 32 bit × 33 MHz ≈ 133 **MB/s** | L14 s12 | T16 oppgir MB/s og siterer forelesningens skrivemåte |
+| A16 | MAX156 med intern 2,5 V-referanse metter for joystick (1–4 V) og touch (0–5 V). Databladet oppgir REFIN 2,375–2,625 V | LM 3.3.5, IO, MAX156 rev. 2 | Presenteres som usikkerhet i T09/L3: «sjekk gruppens løsning» |
+| A17 | H21-løsningsforslag setter `(1<<WGM12)` i TCCR1A. WGM12 ligger i TCCR1B | E21 | Nevnt i C07 |
+| A18 | User-I/O board-manualen oppgir ikke SPI-modus. LL2 bruker mode 0 | IO, LL2 | L4 bruker mode 0 |
+| A19 | DRV8871-sannhetstabell og sleep hentet fra TI-datablad (SLVSCY9B) via søk. Full PDF ikke lest | TI | Merket [S] i T15. Stikkprøve i Fase 4 |

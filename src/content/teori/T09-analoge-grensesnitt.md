@@ -134,7 +134,7 @@ En **DAC** gjør tall om til spenning. En enkel og billig variant er **PWM + lav
 > Eksempel (H25): 6 V med $t_{on} = 2$ ms og $t_{off} = 10$ ms gir $\bar V = 6\cdot 2/12 = 1$ V.
 > Med fast PWM på AVR: $\bar V \approx \frac{OCR}{TOP}\cdot 5$ V.
 
-**Krav:** PWM-frekvensen må være **mye høyere** enn båndbredden til det som skal glatte signalet. Det kan være et RC-filter eller den mekaniske tregheten til en motor (H25 oppg. 1: «significantly higher than the time constant of the consumer of the signal»). RC-filteret er en avveining:
+**Krav:** PWM-frekvensen må være **mye høyere** enn båndbredden til det som skal glatte signalet. Det kan være et RC-filter eller den mekaniske tregheten til en motor (H25 oppg. 1: «significantly higher than the time constant of the consumer of the signal»). Et RC-lavpass har knekkfrekvens $f_c = \frac{1}{2\pi RC}$ [S], og den skal ligge godt under $f_{PWM}$. RC-filteret er en avveining:
 - for stor tidskonstant gir treg respons,
 - for liten gir mye rippel ved $f_{PWM}$.
 

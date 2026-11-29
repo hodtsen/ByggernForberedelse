@@ -193,6 +193,9 @@ Ved en valgt flanke på **ICPn**-pinnen kopierer maskinvaren **TCNTn til ICRn** 
 
 **Periode:** to påfølgende stigende flanker. **Pulsbredde:** bytt `ICESn` i ISR-en mellom stigende og fallende. **Etter flankebytte bør `ICFn` slettes**, fordi bytte kan sette flagget (DS162).
 
+$$\Delta t = \frac{(\text{ICR}_{2} - \text{ICR}_{1}) \bmod 2^{16}}{f_{clk}/N}$$
+Med `uint16_t`-subtraksjon blir modulo-operasjonen gjort automatisk, så lenge intervallet er kortere enn én tellerperiode [U].
+
 ```c
 // H25 oppg. 12 (forenklet): MAX6666-PWM på ICP3 (PD3), N = 32
 volatile uint16_t t_high, t_low;

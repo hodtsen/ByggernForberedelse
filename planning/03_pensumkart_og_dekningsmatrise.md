@@ -34,26 +34,26 @@ Lab-relevans: ●●● = sentralt i labben, ●● = brukt, ● = indirekte, �
 | T16 | Systemformater, design og feilsøking | L6, L14, LM 2.1.10–2.3, LL1 | SBC, VMEbus, cPCI, PC/104, COM+carrier, buy vs build; utviklingsverktøy (JTAG/ISP, Atmel-ICE, fuses, GDB, oscilloskop/trigger, protokolldekoding); HW-/SW-feilsøkingsmetodikk; typiske labfeil | ●● | Lav–middels | MC | – | Atmel-ICE guide |
 
 ## Dekningsmatrise (tema × planlagt plattformkapittel)
-`T` = teorikapittel (07_kapittelplan), `L` = labkapittel, `Q` = quiz, `C` = kodeoppgave, `X` = i eksamenssimulator. Status ved slutten av Fase 1: alle ☐ (ikke produsert).
+`T` = teorikapittel (07_kapittelplan), `L` = labkapittel, `Q` = quiz, `C` = kodeoppgave, `X` = i eksamenssimulator. **Status etter Fase 2 (29.11.2026):** alt innhold er produsert (✅). Tallene er antall quizspørsmål, kodeoppgaver og øvingseksamener (av 4) der temaet inngår. Labkapitlene L0–L9 har i tillegg 50 quizspørsmål.
 
 | ID | Teori | Lab | Quiz | Kode | Simulator | Status |
 |---|---|---|---|---|---|---|
-| T01 | T1 | L0 | ✓ | – | ✓ | ☐ |
-| T02 | T2 | L1, L7, L8 | ✓ | – | ✓ | ☐ |
-| T03 | T3 | L1 | ✓ | – | ✓ (dra-og-slipp) | ☐ |
-| T04 | T4 | L0, L6 | ✓ | – | ✓ | ☐ |
-| T05 | T5 + C-arena | alle | ✓ | ✓✓ | ✓ | ☐ |
-| T06 | T6 | L2, L3 | ✓ | ✓ | ✓ (minnekart-generator) | ☐ |
-| T07 | T7 | L1–L8 | ✓ | ✓ | ✓ | ☐ |
-| T08 | T8 | L3, L7, L8 | ✓ | ✓✓ | ✓ (CTC-generator) | ☐ |
-| T09 | T9 | L3, L7 | ✓ | ✓ | ✓ | ☐ |
-| T10 | T10 | L4, L5 | ✓ | ✓✓ | ✓ (SPI-bølgeform-generator) | ☐ |
-| T11 | T11 | L1, L6 | ✓ | ✓ | ✓ | ☐ |
-| T12 | T12 | L5, L6 | ✓ | ✓ | ✓ (arbitrering + stuffing-generator) | ☐ |
-| T13 | T13 | L6 (16U2) | ✓ | – | ✓ (lav vekt) | ☐ |
-| T14 | T14 | – | ✓ | – | ✓ (lav vekt) | ☐ |
-| T15 | T15 | L7, L8 | ✓ | ✓ | ✓ | ☐ |
-| T16 | T16 | L9 | ✓ | – | ✓ (lav vekt) | ☐ |
+| T01 | T1 | L0 | ✓ | – | ✓ | ✅ Q 5, C 0, X 1/4 |
+| T02 | T2 | L1, L7, L8 | ✓ | – | ✓ | ✅ Q 7, C 1, X 1/4 |
+| T03 | T3 | L1 | ✓ | – | ✓ (dra-og-slipp) | ✅ Q 11, C 0, X 4/4 |
+| T04 | T4 | L0, L6 | ✓ | – | ✓ | ✅ Q 7, C 0, X 1/4 |
+| T05 | T5 + C-arena | alle | ✓ | ✓✓ | ✓ | ✅ Q 11, C 6, X 4/4 |
+| T06 | T6 | L2, L3 | ✓ | ✓ | ✓ (minnekart-generator) | ✅ Q 10, C 2, X 4/4 |
+| T07 | T7 | L1–L8 | ✓ | ✓ | ✓ | ✅ Q 9, C 10, X 3/4 |
+| T08 | T8 | L3, L7, L8 | ✓ | ✓✓ | ✓ (CTC-generator) | ✅ Q 12, C 14, X 4/4 |
+| T09 | T9 | L3, L7 | ✓ | ✓ | ✓ | ✅ Q 10, C 4, X 3/4 |
+| T10 | T10 | L4, L5 | ✓ | ✓✓ | ✓ (SPI-bølgeform-generator) | ✅ Q 13, C 6, X 4/4 |
+| T11 | T11 | L1, L6 | ✓ | ✓ | ✓ | ✅ Q 8, C 2, X 1/4 |
+| T12 | T12 | L5, L6 | ✓ | ✓ | ✓ (arbitrering + stuffing-generator) | ✅ Q 15, C 6, X 4/4 |
+| T13 | T13 | L6 (16U2) | ✓ | – | ✓ (lav vekt) | ✅ Q 4, C 0, X 1/4 |
+| T14 | T14 | – | ✓ | – | ✓ (lav vekt) | ✅ Q 5, C 0, X 1/4 |
+| T15 | T15 | L7, L8 | ✓ | ✓ | ✓ | ✅ Q 9, C 4, X 3/4 |
+| T16 | T16 | L9 | ✓ | – | ✓ (lav vekt) | ✅ Q 6, C 0, X 1/4 |
 
 ## Hull og risiko
 - **Uke 38-videoene** (prosessor- og datamaskinbegreper, minne og minnearkitekturer, databusser) finnes ikke i prosjektet. T04 og T06 bygges derfor fra labmanualen, LL2, DS162, eksamensspørsmål og supplerende kunnskap. Den supplerende kunnskapen merkes som kategori B.
