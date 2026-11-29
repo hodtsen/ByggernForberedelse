@@ -1,0 +1,239 @@
+- id: T03-01
+  type: slots
+  niva: 2
+  figur: buck
+  sporsmal: Bygg en **buck-regulator** (12 V → 5 V). Plasser elementene på riktig sted i skjemaet. Noen etiketter er distraktorer.
+  luker:
+    - id: vin
+      beskrivelse: Inngangsspenning
+      riktig: v12
+    - id: sw
+      beskrivelse: Seriebryter fra V_IN til svitsjnoden
+      riktig: switch
+    - id: pwm
+      beskrivelse: Styring av bryteren
+      riktig: pwm
+    - id: d
+      beskrivelse: Element fra svitsjnoden til jord
+      riktig: diode_opp
+    - id: l
+      beskrivelse: Serieelement fra svitsjnoden til utgangen
+      riktig: spole
+    - id: c
+      beskrivelse: Element over lasten
+      riktig: kond
+    - id: vout
+      beskrivelse: Utgangsspenning
+      riktig: v5
+  etiketter:
+    - { id: v12, tekst: "12V" }
+    - { id: v5, tekst: "5V" }
+    - { id: v3, tekst: "3V" }
+    - { id: switch, tekst: "Bryter (transistor)" }
+    - { id: pwm, tekst: "PWM-kontroll" }
+    - { id: diode_opp, tekst: "Diode (katode mot svitsjnoden)" }
+    - { id: diode_ned, tekst: "Diode (anode mot svitsjnoden)" }
+    - { id: spole, tekst: "Spole" }
+    - { id: kond, tekst: "Kondensator" }
+    - { id: motstand, tekst: "Motstand" }
+  forklaring: |
+    Buck: bryteren ligger i serie fra inngangen. Når den er AV, sirkulerer spolestrømmen gjennom frihjulsdioden fra jord. Dioden må derfor ha **katoden mot svitsjnoden**. Spolen ligger i serie mot utgangen, og kondensatoren glatter over lasten. $V_{out} = D\cdot V_{in}$, så 5 V fra 12 V gir $D \approx 0{,}42$.
+  kilde: Eksamen H23 oppg. 5 (Canvas), forelesning 4 s. 14–17
+
+- id: T03-02
+  type: slots
+  niva: 2
+  figur: boost
+  sporsmal: Bygg en **boost-regulator** (3 V → 5 V). Plasser elementene i skjemaet.
+  luker:
+    - id: vin
+      beskrivelse: Inngangsspenning
+      riktig: v3
+    - id: l
+      beskrivelse: Serieelement fra V_IN til svitsjnoden
+      riktig: spole
+    - id: sw
+      beskrivelse: Element fra svitsjnoden til jord
+      riktig: switch
+    - id: pwm
+      beskrivelse: Styring av bryteren
+      riktig: pwm
+    - id: d
+      beskrivelse: Serieelement fra svitsjnoden til utgangen
+      riktig: diode_fram
+    - id: c
+      beskrivelse: Element over lasten
+      riktig: kond
+    - id: vout
+      beskrivelse: Utgangsspenning
+      riktig: v5
+  etiketter:
+    - { id: v3, tekst: "3V" }
+    - { id: v5, tekst: "5V" }
+    - { id: v12, tekst: "12V" }
+    - { id: switch, tekst: "Bryter (transistor)" }
+    - { id: pwm, tekst: "PWM-kontroll" }
+    - { id: diode_fram, tekst: "Diode (anode mot svitsjnoden, katode mot utgangen)" }
+    - { id: diode_bak, tekst: "Diode (katode mot svitsjnoden)" }
+    - { id: spole, tekst: "Spole" }
+    - { id: kond, tekst: "Kondensator" }
+    - { id: motstand, tekst: "Motstand" }
+  forklaring: |
+    Boost: spolen ligger i serie fra inngangen. Bryteren går fra svitsjnoden til jord. Når bryteren slipper, presser spolen strømmen videre gjennom dioden til utgangen. Dioden peker derfor *mot* utgangen og hindrer at kondensatoren lades ut tilbake gjennom bryteren. Kondensatoren ligger over lasten.
+  kilde: Eksamen H24 oppg. 2 og H25 oppg. 3 (Canvas)
+
+- id: T03-03
+  type: multi
+  niva: 1
+  sporsmal: Kryss av alle sanne påstander.
+  alternativer:
+    - tekst: Lav dropout-spenning hindrer bruk av LDO-regulatorer i batteridrevne systemer.
+      riktig: false
+      hvorfor: Lav dropout er nettopp en fordel for batteridrift.
+    - tekst: Lineære spenningsregulatorer bruker PWM for å regulere lineære transistorer.
+      riktig: false
+      hvorfor: PWM brukes i svitsjede regulatorer.
+    - tekst: Enkle shunt-regulatorer kan baseres på en Zener-diode.
+      riktig: true
+    - tekst: Lineære regulatorer genererer mindre støy enn svitsjede regulatorer.
+      riktig: true
+    - tekst: Parameteren load regulation beskriver regulatorens evne til å holde utgangsspenningen ved endringer i laststrømmen.
+      riktig: true
+    - tekst: Lineære regulatorer har bedre virkningsgrad enn svitsjede.
+      riktig: false
+  kilde: Eksamen H23 oppg. 4 (Canvas)
+
+- id: T03-04
+  type: tf
+  niva: 1
+  sporsmal: Sant eller usant?
+  pastander:
+    - tekst: Svitsjede regulatorer har rippelstøy på utgangen.
+      svar: true
+    - tekst: En boost-regulator øker utgangsstrømmen mens den senker utgangsspenningen.
+      svar: false
+      hvorfor: Den øker spenningen. Strømmen blir lavere, siden effekten er tilnærmet bevart.
+    - tekst: Lineære regulatorer er enkle, billige og har lite støy.
+      svar: true
+    - tekst: Shunt-regulatorer er basert på en Schottky-diode.
+      svar: false
+      hvorfor: Zener-diode.
+    - tekst: LDO-regulatorer er kjent for lav dropout og god virkningsgrad ved høye laststrømmer.
+      svar: false
+      hvorfor: LDO-en har høyest ground pin current, og lineært tap er $(V_{in}-V_{out})I$.
+  kilde: Eksamen H22 oppg. 7 (Canvas)
+
+- id: T03-05
+  type: tf
+  niva: 1
+  sporsmal: Sant eller usant?
+  pastander:
+    - tekst: Svitsjede regulatorer egner seg for batteridrevne applikasjoner.
+      svar: true
+    - tekst: Line- og load regulation gjelder bare for lineære regulatorer.
+      svar: false
+    - tekst: LDO-er egner seg for batteridrevne applikasjoner.
+      svar: true
+    - tekst: Buck-regulatorer bør ikke brukes når virkningsgrad er kritisk.
+      svar: false
+  kilde: Eksamen H22 oppg. 8 (Canvas)
+
+- id: T03-06
+  type: num
+  niva: 2
+  sporsmal: En 7805 forsyner 250 mA til Node 1 fra en 12 V labforsyning. Se bort fra ground pin current. Hvor stor effekt (W) avsettes i regulatoren?
+  svar: 1.75
+  toleranse: 0.02
+  enhet: W
+  forklaring: $P = (V_{in}-V_{out})\,I = (12-5)\cdot 0{,}25 = 1{,}75$ W. Virkningsgraden er bare $5/12 \approx 42\,\%$, og derfor blir regulatoren varm.
+  kilde: Forelesning 4, Linear_Reg
+
+- id: T03-07
+  type: num
+  niva: 2
+  sporsmal: Utgangen på en 5 V-regulator måles til 5,05 V ved minimumslast og 4,95 V ved maksimal last. Nominell utgang er 5,00 V. Hva er load regulation i prosent (tallverdi)?
+  svar: 2
+  toleranse: 0.01
+  enhet: "%"
+  forklaring: $100\cdot|4{,}95-5{,}05|/5{,}00 = 2\,\%$.
+  kilde: Forelesning 4 s. 5
+
+- id: T03-08
+  type: mc
+  niva: 2
+  sporsmal: En ideell buck-regulator får 12 V inn og skal levere 3,3 V. Hvilken duty cycle trengs?
+  alternativer:
+    - tekst: "D ≈ 0,275"
+      riktig: true
+      hvorfor: $D = V_{out}/V_{in} = 3{,}3/12 = 0{,}275$.
+    - tekst: "D ≈ 0,725"
+      riktig: false
+      hvorfor: Det er $1 - D$, altså andelen av perioden bryteren er AV.
+    - tekst: "D ≈ 3,6"
+      riktig: false
+    - tekst: Duty cycle har ingen betydning, bare frekvensen.
+      riktig: false
+  kilde: Switching_Reg, forelesning 4 s. 15
+
+- id: T03-09
+  type: mc
+  niva: 2
+  sporsmal: Hva skjer i en buck-regulator i det øyeblikket bryteren slår seg AV?
+  alternativer:
+    - tekst: Spolestrømmen fortsetter i samme retning og sirkulerer gjennom frihjulsdioden. Strømmen avtar gradvis.
+      riktig: true
+      hvorfor: Strømmen i en spole kan ikke endres momentant ($v = L\,di/dt$).
+    - tekst: Strømmen i spolen går momentant til null.
+      riktig: false
+      hvorfor: Det ville krevd uendelig spenning over spolen.
+    - tekst: Kondensatoren lades opp fra inngangen.
+      riktig: false
+    - tekst: Dioden sperrer, og lasten får ingen strøm.
+      riktig: false
+  kilde: Forelesning 4 s. 14–17, Switching_Reg
+
+- id: T03-10
+  type: mc
+  niva: 1
+  sporsmal: Hvilken egenskap er typisk for en ladningspumpe (*flying capacitor*)?
+  alternativer:
+    - tekst: Spoleløs DC/DC-omforming med lav utgangsstrøm
+      riktig: true
+    - tekst: Svært høy utgangsstrøm (flere ampere)
+      riktig: false
+    - tekst: Den krever en transformator
+      riktig: false
+    - tekst: Den kan bare senke spenningen
+      riktig: false
+      hvorfor: Den finnes som buck, boost og inverterende. Dobleren gir $2V_{DD}$.
+  kilde: Forelesning 4 s. 21
+
+- id: T03-11
+  type: slots
+  niva: 1
+  figur: lm7805
+  gjenbruk: true
+  sporsmal: Fullfør en enkel 5 V-forsyning med LM7805. Plasser elementene.
+  luker:
+    - id: reg
+      beskrivelse: Regulator mellom inngang (pinne 1) og utgang (pinne 3), jord på pinne 2
+      riktig: lm7805
+    - id: cin
+      beskrivelse: Fra inngangen til jord
+      riktig: kond
+    - id: cout
+      beskrivelse: Fra utgangen til jord
+      riktig: kond
+    - id: vout
+      beskrivelse: Utgangsspenning
+      riktig: v5
+  etiketter:
+    - { id: lm7805, tekst: "LM7805" }
+    - { id: mpsa56, tekst: "MPSA56" }
+    - { id: kond, tekst: "Kondensator" }
+    - { id: spole, tekst: "Spole" }
+    - { id: diode, tekst: "Diode" }
+    - { id: v5, tekst: "5V" }
+    - { id: v33, tekst: "3.3V" }
+  forklaring: Inngangskondensatoren stabiliserer regulatoren (særlig ved lange ledninger fra forsyningen). Utgangskondensatoren bedrer transientrespons. Labben bruker 1 µF på inngangen (labmanual 3.1.4).
+  kilde: Eksamen H22 oppg. 9 (Canvas), labmanual 3.1.4

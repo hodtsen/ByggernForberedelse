@@ -1,0 +1,127 @@
+- id: T04-01
+  type: multi
+  niva: 1
+  sporsmal: Kryss av alle sanne påstander (Processors/MCU 1).
+  alternativer:
+    - tekst: CISC-maskiner trenger generelt mer minne for å lagre programmer.
+      riktig: false
+      hvorfor: Én CISC-instruksjon tilsvarer typisk flere RISC-instruksjoner, så CISC-programmer er mindre (sensorkommentar H22).
+    - tekst: AVR ATmega162 har et eksternt bussgrensesnitt.
+      riktig: true
+      hvorfor: External Memory Interface (XMEM), brukt til SRAM og ADC i labben.
+    - tekst: Kompilatorer er mindre viktige for RISC-prosessorer på grunn av det enkle instruksjonssettet.
+      riktig: false
+      hvorfor: Det er motsatt. RISC er avhengig av en god kompilator.
+    - tekst: Pipelining er en teknikk for å redusere utførelsestiden for hver enkelt instruksjon.
+      riktig: false
+      hvorfor: Pipelining øker gjennomstrømningen ved å overlappe instruksjoner. Latensen per instruksjon reduseres ikke.
+    - tekst: MCU-er bruker wait states for å tune frekvensen til krystalloscillatorer.
+      riktig: false
+      hvorfor: Wait states forlenger busssykluser mot trege minner og I/O.
+    - tekst: Bussmultipleksing er en teknikk for å spare pinner på MCU-er.
+      riktig: true
+      hvorfor: ATmega162 multiplekser adresse og data på PA0–PA7.
+  kilde: Eksamen H22 oppg. 2 (Canvas)
+
+- id: T04-02
+  type: multi
+  niva: 1
+  sporsmal: Kryss av alle sanne påstander (Processors/MCU 2).
+  alternativer:
+    - tekst: MCU-er integrerer vanligvis Flash-minne som programminne.
+      riktig: true
+    - tekst: 8-bit MCU-er kjennetegnes ved en 8-bit adressebuss.
+      riktig: false
+      hvorfor: 8-bit er databredden. ATmega162 har 16-bit adresser.
+    - tekst: MCU-er har internt programminne, men trenger eksternt dataminne (SRAM).
+      riktig: false
+      hvorfor: MCU-er har intern SRAM.
+    - tekst: MCU-er er per definisjon RISC-prosessorer.
+      riktig: false
+    - tekst: MCU-er integrerer CPU, buss, minne og I/O på samme brikke.
+      riktig: true
+  kilde: Eksamen H22 oppg. 3 (Canvas)
+
+- id: T04-03
+  type: tf
+  niva: 1
+  sporsmal: Sant eller usant om minnearkitekturer?
+  pastander:
+    - tekst: I en Harvard-arkitektur er det ikke noe skille mellom data- og programminne.
+      svar: false
+      hvorfor: Harvard har nettopp separate minner og busser.
+    - tekst: I en von Neumann-arkitektur behandles instruksjoner og data som prinsipielt forskjellige.
+      svar: false
+      hvorfor: De deler minne og buss og behandles likt.
+    - tekst: AVR har en modifisert Harvard-arkitektur.
+      svar: true
+      hvorfor: Labmanual 2.1.5.
+    - tekst: Cortex-M0 har von Neumann-arkitektur, mens Cortex-M3 har Harvard.
+      svar: true
+      hvorfor: Labmanual 2.1.6.
+  kilde: Eksamen H22 oppg. 4, H23 oppg. 2, labmanual 2.1.5–2.1.6
+
+- id: T04-04
+  type: match
+  niva: 1
+  sporsmal: Koble prosessortypen til eksempelet.
+  par:
+    - venstre: Mikroprosessor
+      hoyre: Intel x86
+    - venstre: Mikrokontroller
+      hoyre: Atmel ATmega162
+    - venstre: System-on-Chip
+      hoyre: Samsung Exynos
+    - venstre: DSP
+      hoyre: TI TMS320
+  kilde: Forelesning 5 s. 3
+
+- id: T04-05
+  type: mc
+  niva: 2
+  sporsmal: Hva betyr det at AVR er en **load/store**-arkitektur?
+  alternativer:
+    - tekst: Data i minnet må lastes inn i registerfilen før de kan brukes som operander, og resultater må skrives eksplisitt tilbake.
+      riktig: true
+      hvorfor: Labmanual 2.1.5.
+    - tekst: Alle instruksjoner kan operere direkte på minneadresser.
+      riktig: false
+      hvorfor: Det kjennetegner CISC.
+    - tekst: Programmet lastes fra Flash til SRAM ved oppstart.
+      riktig: false
+    - tekst: Prosessoren har bare to instruksjoner.
+      riktig: false
+  kilde: Labmanual 2.1.5
+
+- id: T04-06
+  type: mc
+  niva: 2
+  sporsmal: Etter at du har programmert ATmega162 med en UART-driver for 9600 baud ved 4,9152 MHz, ser du bare søppeltegn i terminalen. Koden er riktig, og forbindelsene er sjekket. Hva er den mest sannsynlige årsaken?
+  alternativer:
+    - tekst: Fusebitet CLKDIV8 er aktivt, slik at MCU-en går på 1/8 av krystallfrekvensen.
+      riktig: true
+      hvorfor: Labmanual 3.1.5 lister korrekte fuses, inkludert «do not divide clock signal by 8».
+    - tekst: JTAG-grensesnittet er aktivert.
+      riktig: false
+    - tekst: Brown-out detection er slått av.
+      riktig: false
+    - tekst: SRAM er ikke tilkoblet.
+      riktig: false
+  kilde: Labmanual 3.1.5
+
+- id: T04-07
+  type: mc
+  niva: 1
+  sporsmal: Hvilket register i AVR-kjernen inneholder bitet som globalt slår interrupts av og på?
+  alternativer:
+    - tekst: SREG (bit I)
+      riktig: true
+      hvorfor: "`sei()` og `cli()` setter og nullstiller I-bitet i SREG (DS162 s. 10)."
+    - tekst: MCUCR
+      riktig: false
+    - tekst: GICR
+      riktig: false
+      hvorfor: GICR aktiverer *eksterne* interrupts enkeltvis.
+    - tekst: SPH/SPL
+      riktig: false
+  kilde: DS162 Register Summary s. 305

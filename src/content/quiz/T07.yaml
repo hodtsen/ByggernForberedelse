@@ -1,0 +1,136 @@
+- id: T07-01
+  type: multi
+  niva: 1
+  sporsmal: Kryss av alle sanne påstander (Polling and interrupts).
+  alternativer:
+    - tekst: Polling er viktig å bruke når MCU-en må spare strøm.
+      riktig: false
+      hvorfor: Interrupts lar CPU-en sove til noe skjer. Polling holder den våken.
+    - tekst: Et vektorisert interrupt har null latens.
+      riktig: false
+      hvorfor: Tilstand må lagres og hoppet utføres, og det tar noen klokkesykluser.
+    - tekst: Polling er det samme som busy waiting og bør brukes med forsiktighet i sanntidssystemer.
+      riktig: true
+    - tekst: Kjøretid er en viktig vurdering når man skriver ISR-er.
+      riktig: true
+    - tekst: Interrupts frarådes for I/O-forespørsler på grunn av deres uforutsigbare natur.
+      riktig: false
+  kilde: Eksamen H22 oppg. 6 (Canvas)
+
+- id: T07-02
+  type: fields
+  niva: 1
+  sporsmal: "`DDRA = 0x51;` – hvilke pinner på PORTA er utganger? Skriv pinnenumrene (0–7) i stigende rekkefølge, adskilt med komma."
+  felter:
+    - etikett: Utganger
+      svar: ["0,4,6"]
+      normaliser: liste
+  forklaring: 0x51 = 0101 0001₂, altså bit 0, 4 og 6 = PA0, PA4 og PA6 (labmanual 2.2.3).
+  kilde: Labmanual 2.2.3
+
+- id: T07-03
+  type: mc
+  niva: 1
+  sporsmal: En pinne på ATmega162 er konfigurert som inngang (`DDxn = 0`). Hva skjer om du skriver `PORTxn = 1`?
+  alternativer:
+    - tekst: Den interne pull-up-motstanden aktiveres.
+      riktig: true
+    - tekst: Pinnen drives høy.
+      riktig: false
+      hvorfor: Den drives ikke, siden den er inngang.
+    - tekst: Ingenting.
+      riktig: false
+    - tekst: Pinnen blir open drain.
+      riktig: false
+  kilde: Labmanual 2.2.3
+
+- id: T07-04
+  type: multi
+  niva: 2
+  sporsmal: Et interrupt for Timer0 overflow skal kjøre. Hvilke betingelser må være oppfylt?
+  alternativer:
+    - tekst: Flagget TOV0 i TIFR er satt.
+      riktig: true
+    - tekst: TOIE0 i TIMSK er satt (lokal enable).
+      riktig: true
+    - tekst: I-bitet i SREG er satt (global enable, `sei()`).
+      riktig: true
+    - tekst: INT0 i GICR er satt.
+      riktig: false
+      hvorfor: Det gjelder bare den eksterne interruptlinjen INT0.
+  kilde: DS162 s. 102–103, forelesning 5 s. 11
+
+- id: T07-05
+  type: code
+  niva: 2
+  sporsmal: MCP2515 sin aktiv-lave /INT er koblet til INT0 (PD2). Konfigurer interrupt på **fallende flanke**.
+  kode: |
+    MCUCR |= (1 << {{1}});
+    MCUCR &= ~(1 << {{2}});
+    GICR  |= (1 << {{3}});
+    sei();
+  luker:
+    - valg: ["ISC01", "ISC00", "ISC11", "ISC2"]
+      riktig: 0
+    - valg: ["ISC00", "ISC01", "ISC10", "SE"]
+      riktig: 0
+    - valg: ["INT0", "INTF0", "INT2", "IVSEL"]
+      riktig: 0
+  forklaring: ISC01:ISC00 = 10 gir fallende flanke på INT0 (DS162 s. 84–85). INT0 i GICR aktiverer interruptet. INTF0 i GIFR er flagget, ikke enable-bitet.
+  kilde: DS162 s. 84–86
+
+- id: T07-06
+  type: mc
+  niva: 2
+  sporsmal: Hva er den viktigste grunnen til at en ISR bare bør sette et flagg og la hovedløkken gjøre selve jobben?
+  alternativer:
+    - tekst: Mens ISR-en kjører er andre interrupts blokkert (I-bitet er nullstilt), så lang kjøretid gir forsinkelser og jitter for andre hendelser.
+      riktig: true
+    - tekst: ISR-er kan ikke kalle funksjoner.
+      riktig: false
+    - tekst: Variabler kan ikke endres i en ISR.
+      riktig: false
+    - tekst: ISR-er kjører med lavere klokkefrekvens.
+      riktig: false
+  kilde: Labmanual 2.2.5, eksamen H25 oppg. 13
+
+- id: T07-07
+  type: mc
+  niva: 2
+  sporsmal: "Programmet ditt for Node 2 resetter seg selv etter ca. 16 sekunder hver gang. Hva er den mest sannsynlige årsaken?"
+  alternativer:
+    - tekst: Watchdogen er aktiv fra reset og blir verken matet eller slått av.
+      riktig: true
+      hvorfor: Løsningen er `WDT->WDT_MR = WDT_MR_WDDIS;` (labmanual 3.6.6).
+    - tekst: PMC-klokken til PIOA er ikke slått på.
+      riktig: false
+    - tekst: CAN-bussen er ikke terminert.
+      riktig: false
+    - tekst: UART-baudraten er feil.
+      riktig: false
+  kilde: Labmanual 3.6.6, DS3X s. 265
+
+- id: T07-08
+  type: code
+  niva: 2
+  sporsmal: Gjør PB13 på SAM3X klar for PWM-periferien (PWMH1 er periferi B).
+  kode: |
+    PMC->PMC_PCER0 = (1 << ID_PIOB);
+    PIOB->{{1}} |= PIO_PB13;
+    PIOB->{{2}}  = PIO_PB13;
+  luker:
+    - valg: ["PIO_ABSR", "PIO_PER", "PIO_SODR", "PIO_OER"]
+      riktig: 0
+    - valg: ["PIO_PDR", "PIO_PER", "PIO_CODR", "PIO_PUER"]
+      riktig: 0
+  forklaring: ABSR-bit = 1 velger periferi B. PIO_PDR gir pinnen fra PIO-kontrolleren til periferien (DS3X kap. 31, LL4 s. 7).
+  kilde: LL4 s. 7, Motor Shield v26, DS3X s. 41
+
+- id: T07-09
+  type: num
+  niva: 1
+  sporsmal: CAN0 har peripheral identifier 43 på ATSAM3X8E. Hvilket bitnummer må settes i `PMC_PCER1` for å slå på klokken?
+  svar: 11
+  toleranse: 0
+  forklaring: PCER1 dekker PID 32–63, så bitnummeret er 43 − 32 = 11. Handout-koden skriver `1 << (ID_CAN0 - 32)`.
+  kilde: DS3X Table 9-1 s. 38–39, handout can.c

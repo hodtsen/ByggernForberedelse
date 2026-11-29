@@ -1,0 +1,200 @@
+- id: T08-01
+  type: num
+  niva: 1
+  sporsmal: En reguleringssløyfe på ATmega162 skal kjøres med 50 Hz. Timer1 brukes i CTC-modus, systemklokken er 6,5536 MHz og prescaleren er 256. Hvilken desimalverdi skal skrives til OCR1A?
+  svar: 511
+  toleranse: 0
+  forklaring: $OCR1A = \dfrac{6\,553\,600}{256\cdot 50} - 1 = 512 - 1 = 511$.
+  kilde: Eksamen H23 oppg. 12 (Canvas)
+
+- id: T08-02
+  type: code
+  niva: 2
+  sporsmal: PID-sløyfen skal kjøre med nøyaktig 100 Hz på en ATmega162 med F_CPU = 8 MHz, Timer1 i CTC-modus og høyest mulig oppløsning uten overflow. Velg prescaler, OCR1A og begrunnelse.
+  kode: |
+    // Prescaler N = {{1}}
+    OCR1A = {{2}};
+    // Timer-interrupt brukes fordi: {{3}}
+  luker:
+    - valg: ["8", "1 (ingen prescaling)", "64", "256", "1024", "512"]
+      riktig: 0
+    - valg: ["9999", "79999", "1249", "311", "77", "20999"]
+      riktig: 0
+    - valg: ["I- og D-leddet forutsetter konstant tidssteg", "Timeren lager PWM til motoren automatisk", "ATmega162 kan ikke regne flyttall i hovedløkken", "Timere bruker mindre strøm enn løkker"]
+      riktig: 0
+  forklaring: Uten prescaler blir $8\cdot10^6/100 = 80\,000$, som er for stort for 16 bit. Med $N=8$ blir $OCR1A = 8\,000\,000/(8\cdot100) - 1 = 9999$. Integral- og derivatledd bruker tidssteget T eksplisitt, og det må derfor være konstant.
+  kilde: Eksamen H25 oppg. 10 (Canvas)
+
+- id: T08-03
+  type: code
+  niva: 2
+  sporsmal: En kontrollfunksjon skal kalles med 10 Hz. F_CPU = 2,62144 MHz, og Timer0 brukes i normal mode med overflow-interrupt. ISR-en skal være så kort som mulig. Fyll inn.
+  kode: |
+    {{1}}
+
+    void initTimer0(void) {
+        cli();
+        {{2}}
+        {{3}}
+        TIFR = (1 << TOV0);   // slett ventende flagg
+        sei();
+    }
+
+    ISR(TIMER0_OVF_vect) {
+        {{4}}
+    }
+
+    int main(void) {
+        initTimer0();
+        while (1) {
+            if (control_flag) {
+                {{5}}
+                control_flag = 0;
+            }
+        }
+    }
+  luker:
+    - valg: ["volatile uint8_t control_flag = 0;", "uint8_t control_flag = 0;", "#define control_flag TOV0", "volatile uint8_t TOV0;"]
+      riktig: 0
+    - valg: ["TCCR0 = (1<<CS02) | (1<<CS00);", "TCCR0 = (1<<CS02) | (1<<WGM01);", "TCCR0 = (1<<CS01) | (1<<CS00);", "TCCR0 = 1<<CS02;"]
+      riktig: 0
+    - valg: ["TIMSK |= (1<<TOIE0);", "TIMSK |= (1<<TOIE0) | (1<<OCIE0);", "TCCR0 = (1<<TOIE0);", "TIMSK |= (1<<TOIE1);"]
+      riktig: 0
+    - valg: ["control_flag = 1;", "controlLight();", "TIFR |= (1<<TOV0);", "// ingen kode"]
+      riktig: 0
+    - valg: ["controlLight();", "TIMER0_OVF_vect();", "sei();", "TCNT0 = 0;"]
+      riktig: 0
+  forklaring: |
+    $f_{OVF} = 2\,621\,440/(1024\cdot256) = 10$ Hz, så N = 1024 (CS02 og CS00). Flagget må være `volatile` siden det deles med ISR-en. ISR-en setter bare flagget, og hovedløkken kaller kontrollfunksjonen. Oppgaveteksten i H24 skrev `TIFR = (1<<TOV1)`, som er feil timer. Her er det rettet.
+  kilde: Eksamen H24 oppg. 10 (Canvas)
+
+- id: T08-04
+  type: num
+  niva: 2
+  sporsmal: Et TC-interrupt i CTC-modus skal gå så raskt som mulig, men ikke over 651 Hz. Telleren er 8 bit og klokkes med 7812 Hz. CC = 0 gir 7812 Hz. Hvilken verdi skal compare-registeret ha (desimal)?
+  svar: 11
+  toleranse: 0
+  forklaring: $f = f_{timer}/(CC+1) \le 651$ gir $CC \ge 7812/651 - 1 = 11{,}0$. Minste tillatte heltall er 11.
+  kilde: Eksamen H25 oppg. 9 (Canvas)
+
+- id: T08-05
+  type: mc
+  niva: 2
+  sporsmal: Hvilken prescaler (CS32:0) må brukes på Timer3 for å måle en nominell 10 ms puls med 11-bit oppløsning når F_CPU = 6,5536 MHz?
+  alternativer:
+    - tekst: "N = 32 (CS32 = CS31 = CS30 = 1)"
+      riktig: true
+      hvorfor: $10\text{ ms}/2^{11} = 4{,}883$ µs per steg, og $6\,553\,600 \cdot 4{,}883\,\mu s = 32$. Timer3 har prescaler 32 (DS162 Table 58).
+    - tekst: "N = 64"
+      riktig: false
+      hvorfor: Gir bare 10-bit oppløsning for 10 ms.
+    - tekst: "N = 1024 (CS32 = 1, CS30 = 1)"
+      riktig: false
+    - tekst: "Ekstern klokke på T3"
+      riktig: false
+      hvorfor: Timer3 har ikke ekstern klokkeinngang.
+  kilde: Eksamen H25 oppg. 12 (Canvas), DS162 Table 58
+
+- id: T08-06
+  type: mc
+  niva: 2
+  sporsmal: En sensor gir en firkantbølge på 0–100 kHz der frekvensen er proporsjonal med lysintensiteten. Hva er den beste måten å gjøre **momentane** målinger (periode for hver puls) med ATmega162?
+  alternativer:
+    - tekst: Input capture på en av 16-bit-timerne
+      riktig: true
+      hvorfor: Maskinvaren tidsstempler flanken eksakt i ICRn.
+    - tekst: Les en GPIO i en while-løkke og tell
+      riktig: false
+    - tekst: Ekstern interrupt INT2 som teller i programvare
+      riktig: false
+      hvorfor: Tidsstempelet blir unøyaktig på grunn av interruptlatens.
+    - tekst: Input capture på Timer2
+      riktig: false
+      hvorfor: Timer2 har ikke input capture.
+    - tekst: Umulig, signalet er for raskt
+      riktig: false
+  kilde: Eksamen H24 oppg. 11 (Canvas)
+
+- id: T08-07
+  type: code
+  niva: 2
+  sporsmal: Sensoren skal i stedet brukes som klokke for Timer1 for å telle pulser (gjennomsnittsmåling). Fyll inn.
+  kode: |
+    void initTimer1(void) {
+        {{1}}
+        TCCR1A = 0x00;
+        {{2}}
+    }
+    // Kalles med 10 Hz:
+    ISR(TIMER0_OVF_vect) {
+        {{3}}
+        TCNT1 = 0;
+        control_flag = 1;
+    }
+    // i main: light = {{4}};   // [Hz]
+  luker:
+    - valg: ["DDRB &= ~(1<<DDB1);", "DDRB |= (1<<DDB1);", "DDRE &= ~(1<<DDE0);", "OCR1A = 0x7FFF;"]
+      riktig: 0
+    - valg: ["TCCR1B = (1<<CS12) | (1<<CS11) | (1<<CS10);", "TCCR1B = (1<<ICES1) | (1<<CS10);", "TCCR1B = 0x00;", "TCCR1B = (1<<CS20) | (1<<CS10);"]
+      riktig: 0
+    - valg: ["count = TCNT1;", "count = ICR1;", "count = OCR1A;", "count = 0;"]
+      riktig: 0
+    - valg: ["count*10", "count", "TCNT1/TOV0", "TCNT1*10"]
+      riktig: 0
+  forklaring: T1-pinnen er PB1 og må være inngang. CS12:10 = 111 gir ekstern klokke på stigende flanke. Pulsene telles i 0,1 s, så frekvensen er count·10 Hz.
+  kilde: Eksamen H24 oppg. 11 (Canvas), DS162 Table 57
+
+- id: T08-08
+  type: num
+  niva: 2
+  sporsmal: Timer1 i fast PWM mode 15 (TOP = OCR1A) skal gi 50 Hz til en servo. F_CPU = 8 MHz og N = 8. Hvilken verdi skal OCR1A ha?
+  svar: 19999
+  toleranse: 0
+  forklaring: $TOP = f_{clk}/(N f) - 1 = 8\,000\,000/(8\cdot 50) - 1 = 19\,999$. Hvert steg er 1 µs, så OCR1B = 1500 gir 1,5 ms.
+  kilde: Eksamen H21 oppg. 2d (Canvas)
+
+- id: T08-09
+  type: num
+  niva: 1
+  sporsmal: Timer0 (8-bit, normal mode) klokkes med F_CPU = 4,9152 MHz og prescaler 1024. Hvor mange overflows skjer per sekund (avrundet til én desimal)?
+  svar: 18.75
+  toleranse: 0.06
+  enhet: Hz
+  forklaring: $4\,915\,200/(1024\cdot256) = 18{,}75$ Hz.
+  kilde: Forelesning 5 s. 14
+
+- id: T08-10
+  type: multi
+  niva: 2
+  sporsmal: Hvilke påstander om input capture på ATmega162 er riktige?
+  alternativer:
+    - tekst: Ved valgt flanke på ICPn kopieres TCNTn til ICRn av maskinvaren.
+      riktig: true
+    - tekst: ICESn velger om stigende eller fallende flanke fanges.
+      riktig: true
+    - tekst: Tidsstempelet blir unøyaktig fordi det tas først når ISR-en starter.
+      riktig: false
+      hvorfor: Fangsten skjer i maskinvare på flanken, så ISR-latensen påvirker ikke verdien.
+    - tekst: For Timer3 aktiveres interruptet med TICIE3 i ETIMSK.
+      riktig: true
+    - tekst: ICNCn slår på et støyfilter som forsinker fangsten med fire klokkesykluser.
+      riktig: true
+  kilde: DS162 s. 114–116, 128–135
+
+- id: T08-11
+  type: num
+  niva: 2
+  sporsmal: Timer2 klokkes asynkront av en 32 768 Hz urkrystall, i normal mode med prescaler 128. Hvor mange ganger per sekund flyter den over?
+  svar: 1
+  toleranse: 0
+  forklaring: $32\,768/(128\cdot256) = 1$ Hz. Med `TCCR2 = 0b00010101` (COM20 = 1, CS22:0 = 101) toggles OC2 én gang per sekund (H22 oppg. 13).
+  kilde: Eksamen H22 oppg. 13 (Canvas)
+
+- id: T08-12
+  type: text
+  niva: 3
+  sporsmal: Skriv bitmønsteret (8 bit, MSB først) for TCCR2 som gir normal mode, toggle av OC2 ved compare match og prescaler 128. Bitrekkefølge = FOC2 WGM20 COM21 COM20 WGM21 CS22 CS21 CS20.
+  svar: ["00010101", "0b00010101"]
+  normaliser: bin
+  forklaring: FOC2 = 0, WGM20 = 0, COM21 = 0, COM20 = 1 (toggle), WGM21 = 0, CS22:0 = 101 (/128). Det gir 0001 0101.
+  kilde: Eksamen H22 oppg. 13 (Canvas), DS162 s. 149–151

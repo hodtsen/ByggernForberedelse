@@ -1,0 +1,109 @@
+- id: T02-01
+  type: num
+  niva: 1
+  sporsmal: En LED skal drives av en ATmega162-pinne som **sinker** strøm. $V_{CC}=5$ V, LED-ens forovervolt er $V_F = 2$ V og ønsket strøm er 10 mA. Se bort fra $V_{OL}$. Hvor stor seriemotstand trengs (Ω)?
+  svar: 300
+  toleranse: 1
+  enhet: Ω
+  forklaring: $R = (V_{CC} - V_F)/I = (5-2)/0{,}010 = 300\ \Omega$. Velg en standardverdi over denne (f.eks. 330 Ω) for å holde strømmen ≤ 10 mA.
+  kilde: Forelesning 3 s. 8 (eksamensoppgave)
+
+- id: T02-02
+  type: mc
+  niva: 1
+  sporsmal: Hvorfor er aktiv-lav LED-kobling (LED fra VCC til pinnen) ofte å foretrekke?
+  alternativer:
+    - tekst: Logikkutganger kan typisk sinke mer strøm enn de kan source.
+      riktig: true
+      hvorfor: Labmanual 2.1.3 sier nettopp dette.
+    - tekst: LED-er lyser bare i aktiv-lav kobling.
+      riktig: false
+    - tekst: Aktiv-lav kobling trenger ingen seriemotstand.
+      riktig: false
+      hvorfor: Seriemotstand trengs uansett for å begrense strømmen.
+    - tekst: Det sparer en I/O-pinne.
+      riktig: false
+  kilde: Labmanual 2.1.3
+
+- id: T02-03
+  type: multi
+  niva: 2
+  sporsmal: To open drain-utganger A og B er koblet til samme linje med én pull-up-motstand. Hvilke påstander er riktige?
+  alternativer:
+    - tekst: Linjen er høy bare når både A og B er «av» (høyimpedans).
+      riktig: true
+    - tekst: Linjen er lav dersom minst én av utgangene trekker lav.
+      riktig: true
+    - tekst: Det oppstår kortslutning hvis A trekker lav mens B er av.
+      riktig: false
+      hvorfor: Open drain kan bare trekke lav. Det finnes ingen aktiv høy-driver å kortslutte mot.
+    - tekst: Koblingen realiserer wired-AND, og det utnyttes i I2C.
+      riktig: true
+  kilde: Forelesning 3, forelesning 9 s. 21
+
+- id: T02-04
+  type: tf
+  niva: 1
+  sporsmal: Sant eller usant?
+  pastander:
+    - tekst: Avkoblingskondensatorer kan utelates når kretsen er batteridrevet.
+      svar: false
+      hvorfor: Behovet skyldes impedans i ledere og raske strømpulser, ikke energikilden.
+    - tekst: Avkoblingskondensatoren skal plasseres så nær IC-ens forsyningspinne som mulig.
+      svar: true
+    - tekst: En jordsløyfe gjør kretsen mer utsatt for indusert støy fra magnetfelt.
+      svar: true
+    - tekst: Et ikke-tilkoblet inngangssignal tilsvarer logisk 0.
+      svar: false
+      hvorfor: Flytende CMOS-innganger tar tilfeldige verdier (labmanual 2.1.12).
+  kilde: Eksamen H22 oppg. 8, labmanual 2.1.2 og 2.1.12
+
+- id: T02-05
+  type: mc
+  niva: 2
+  sporsmal: En 3.3 V-sensor skal kobles til en inngang på en ATmega162 som går på 5 V. Hva er riktig vurdering?
+  alternativer:
+    - tekst: Det fungerer, fordi $V_{IH,min} = 0{,}6\,V_{CC} = 3{,}0$ V. Nivåkonvertering er likevel mer robust.
+      riktig: true
+      hvorfor: DS162 s. 264. Marginen er bare 0,3 V.
+    - tekst: Det fungerer aldri, fordi 3.3 V alltid tolkes som lav.
+      riktig: false
+    - tekst: Det ødelegger AVR-en.
+      riktig: false
+      hvorfor: 3.3 V ligger innenfor maksgrensen $V_{CC}+0{,}5$ V.
+    - tekst: Det fungerer bare med intern pull-up aktivert.
+      riktig: false
+  kilde: Eksamen H21 oppg. 2c, DS162 s. 264
+
+- id: T02-06
+  type: mc
+  niva: 2
+  sporsmal: Hvilken løsning er riktig for å koble et 5 V digitalt signal til en inngang på ATSAM3X8E?
+  alternativer:
+    - tekst: En spenningsdeler med f.eks. 1 kΩ og 2 kΩ, slik at signalet blir ca. 3.3 V.
+      riktig: true
+      hvorfor: Labmanual 3.7.3. SAM3X er ikke 5 V-tolerant.
+    - tekst: Direkte tilkobling. SAM3X tåler 5 V på alle pinner.
+      riktig: false
+    - tekst: En pull-up-motstand til 5 V.
+      riktig: false
+      hvorfor: Det legger 5 V på pinnen.
+    - tekst: En seriekondensator.
+      riktig: false
+  kilde: Labmanual 3.6, 3.7.3
+
+- id: T02-07
+  type: mc
+  niva: 1
+  sporsmal: Hva er hensikten med tri-state-utganger på en delt databuss?
+  alternativer:
+    - tekst: At enheter som ikke er valgt kan koble seg fra bussen (høyimpedans), slik at bare én driver bussen.
+      riktig: true
+    - tekst: At bussen kan overføre tre logiske nivåer.
+      riktig: false
+    - tekst: Å øke strømmen utgangen kan levere.
+      riktig: false
+    - tekst: Å erstatte behovet for adressedekoding.
+      riktig: false
+      hvorfor: Adressedekoderen er det som bestemmer hvilken enhet som skal være aktiv.
+  kilde: Forelesning 3, labmanual 3.5.6

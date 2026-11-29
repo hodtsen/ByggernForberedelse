@@ -1,0 +1,201 @@
+- id: T06-01
+  type: fields
+  niva: 2
+  sporsmal: |
+    Når JTAG er aktivert på ATmega162, er den eksterne adressebussen begrenset til de 12 laveste linjene ($A_{11}\ldots A_0$). Et system har en ekstern SRAM og en minnemappet I/O-enhet med dekodingslogikken
+    $$CS_{IO} = \overline{A_{11}}\cdot A_{10}\cdot A_9 \qquad CS_{RAM} = A_{11}$$
+  felter:
+    - etikett: Størrelse på I/O-blokken (byte)
+      svar: ["512"]
+      normaliser: tall
+    - etikett: Størrelse på SRAM-blokken (byte)
+      svar: ["2048"]
+      normaliser: tall
+    - etikett: Baseadresse I/O (hex)
+      svar: ["0x600"]
+      normaliser: hex
+    - etikett: Baseadresse SRAM (hex)
+      svar: ["0x800"]
+      normaliser: hex
+    - etikett: ATmega162 bruker 0x000–0x4FF internt. Hvor mange byte av 12-bit-rommet er utilgjengelige med denne dekodingen?
+      svar: ["256"]
+      normaliser: tall
+  forklaring: |
+    I/O har 3 faste bit (12 − 3 = 9 frie), så $2^9 = 512$ B. Base = 0b0110 0000 0000 = 0x600, og blokken slutter på 0x7FF. SRAM har 1 fast bit, så $2^{11} = 2048$ B fra 0x800. Det er et hull fra 0x500 til 0x5FF, altså 0x100 = 256 B. Mellom 0x7FF og 0x800 er det ingen glippe.
+  kilde: Eksamen H25 oppg. 2 (Canvas)
+
+- id: T06-02
+  type: fields
+  niva: 2
+  sporsmal: |
+    Finn minnekartet for ATmega162 (16-bit adresser) med dekodingslogikken
+    $$CS_{SRAM} = A_{15},\quad CS_{CAN} = \overline{A_{15}}\,A_{14}\,A_{13},\quad CS_{IMU} = \overline{A_{15}}\,A_{14}\,\overline{A_{13}}$$
+    Oppgi firesifrede hex-adresser.
+  felter:
+    - etikett: SRAM start
+      svar: ["0x8000"]
+      normaliser: hex
+    - etikett: SRAM slutt
+      svar: ["0xFFFF"]
+      normaliser: hex
+    - etikett: SRAM størrelse (kB)
+      svar: ["32", "32.768"]
+      normaliser: tall
+    - etikett: CAN start
+      svar: ["0x6000"]
+      normaliser: hex
+    - etikett: CAN slutt
+      svar: ["0x7FFF"]
+      normaliser: hex
+    - etikett: IMU start
+      svar: ["0x4000"]
+      normaliser: hex
+    - etikett: IMU slutt
+      svar: ["0x5FFF"]
+      normaliser: hex
+    - etikett: IMU størrelse (kB)
+      svar: ["8", "8.192"]
+      normaliser: tall
+  forklaring: Én fast bit (A15) gir 15 frie bit og 32 kB. Tre faste bit gir 13 frie bit og 8 kB. 0x0000–0x3FFF dekkes ikke av noen CS (ledig, og inneholder det interne området 0x0000–0x04FF).
+  kilde: Eksamen H24 oppg. 1 (Canvas)
+
+- id: T06-03
+  type: fields
+  niva: 2
+  sporsmal: |
+    Dekodingslogikk: $CS_{SRAM}=A_{15}$, $CS_{ADC}=\overline{A_{15}}\,\overline{A_{14}}\,A_{13}$, $CS_{LCD}=\overline{A_{15}}\,A_{14}$. Fyll inn start (hex) og størrelse (kB).
+  felter:
+    - etikett: ADC start
+      svar: ["0x2000"]
+      normaliser: hex
+    - etikett: ADC størrelse (kB)
+      svar: ["8", "8.192"]
+      normaliser: tall
+    - etikett: LCD start
+      svar: ["0x4000"]
+      normaliser: hex
+    - etikett: LCD slutt
+      svar: ["0x7FFF"]
+      normaliser: hex
+    - etikett: LCD størrelse (kB)
+      svar: ["16", "16.384"]
+      normaliser: tall
+    - etikett: AVR/ledig slutt
+      svar: ["0x1FFF"]
+      normaliser: hex
+  forklaring: ADC har tre faste bit (001x…) og starter på 0x2000 med 8 kB. LCD har to faste bit (01x…) og dekker 0x4000–0x7FFF. Under 0x2000 er det ingen CS.
+  kilde: Eksamen H23 oppg. 3 (Canvas)
+
+- id: T06-04
+  type: multi
+  niva: 1
+  sporsmal: Kryss av alle sanne påstander om minne og busser.
+  alternativer:
+    - tekst: Kontrollbussen i ATmega162 sitt eksterne bussgrensesnitt består av RD, WR og ALE.
+      riktig: true
+    - tekst: Bredden på adressebussen gjenspeiler størrelsen på adresserommet for MCU-er med lineær adressering.
+      riktig: true
+    - tekst: En adressedekoder med partiell dekoding tar de mest signifikante bitene av databussen som input.
+      riktig: false
+      hvorfor: Det er adressebussen.
+    - tekst: Instruksjoner og data behandles som prinsipielt forskjellige i en von Neumann-arkitektur.
+      riktig: false
+    - tekst: FRAM, SRAM og Flash er ikke-flyktige minnetyper.
+      riktig: false
+      hvorfor: SRAM er flyktig.
+    - tekst: Flash er symmetrisk og kan leses og skrives like raskt.
+      riktig: false
+  kilde: Eksamen H22 oppg. 4 (Canvas)
+
+- id: T06-05
+  type: mc
+  niva: 2
+  sporsmal: Hva er hensikten med latchen (74ALS573) og ALE-signalet i labbens bussoppsett?
+  alternativer:
+    - tekst: Å holde den lave adressebyten stabil mens de samme pinnene (PA0–PA7) brukes til data.
+      riktig: true
+      hvorfor: Bussen er multiplekset. ALE går lav og låser adressen før dataene legges ut.
+    - tekst: Å forsterke databussen slik at den tåler flere enheter.
+      riktig: false
+    - tekst: Å generere chip select-signalene.
+      riktig: false
+      hvorfor: Det er dekoderens jobb.
+    - tekst: Å lagre dataene til SRAM-en er klar.
+      riktig: false
+  kilde: Labmanual 3.2.4
+
+- id: T06-06
+  type: code
+  niva: 2
+  sporsmal: Fullfør initialiseringen av XMEM slik at PC4–PC7 frigjøres til JTAG.
+  kode: |
+    void xmem_init(void) {
+        MCUCR |= (1 << {{1}});
+        SFIOR |= (1 << {{2}});
+    }
+  luker:
+    - valg: ["SRE", "SRW10", "ISC00", "SE"]
+      riktig: 0
+    - valg: ["XMM2", "XMM0", "XMBK", "PUD"]
+      riktig: 0
+  forklaring: SRE i MCUCR aktiverer det eksterne minnegrensesnittet. XMM2:0 = 100 maskerer A15–A12 og frigjør PC7–PC4 (DS162 Table 4 s. 32). XMM0 alene (001) frigjør bare PC7.
+  kilde: LL2 s. 11–13, DS162 s. 30–32
+
+- id: T06-07
+  type: num
+  niva: 2
+  sporsmal: Med JTAG-maskering (12 aktive adressebit) skriver programmet til CPU-adresse 0x1A3C. Hvilken adresse (desimal) ser SRAM-en på sine adresselinjer A0–A11 hvis alle 12 linjene er koblet rett?
+  svar: 2620
+  toleranse: 0
+  forklaring: De fire øverste bitene maskeres, så 0x1A3C blir 0xA3C = 2620 på bussen.
+  kilde: Labmanual 3.2.5
+
+- id: T06-08
+  type: mc
+  niva: 2
+  sporsmal: Labmanualen anbefaler ADC på 0x1000–0x17FF og SRAM på 0x1800–0x1FFF. Hva er den største ulempen med dette valget?
+  alternativer:
+    - tekst: Partiell dekoding sløser adresserom (ADC-en får 2 KiB) og gir speilbilder.
+      riktig: true
+    - tekst: Det krever mange logikkporter.
+      riktig: false
+      hvorfor: Det er tvert imot svært enkelt, bare én adressebit (A11).
+    - tekst: SRAM-en kan ikke brukes i det hele tatt.
+      riktig: false
+    - tekst: Det kolliderer med det interne registerområdet.
+      riktig: false
+  kilde: Labmanual 3.2.5
+
+- id: T06-09
+  type: mc
+  niva: 3
+  sporsmal: For 3 KiB-varianten (ADC 0x1000–0x13FF, SRAM 0x1400–0x1FFF) – hvilken logisk funksjon av A11 og A10 gir et aktiv-høyt chip select for SRAM-en?
+  alternativer:
+    - tekst: $A_{11} + A_{10}$ (OR)
+      riktig: true
+      hvorfor: SRAM-en er aktiv når minst én av A11 og A10 er 1. Med NAND-porter er $A+B = \text{NAND}(\overline{A},\overline{B})$.
+    - tekst: $A_{11}\cdot A_{10}$ (AND)
+      riktig: false
+      hvorfor: Det gir bare 0x1C00–0x1FFF.
+    - tekst: $\overline{A_{11}}\cdot\overline{A_{10}}$
+      riktig: false
+      hvorfor: Det er ADC-området.
+    - tekst: $A_{11} \oplus A_{10}$
+      riktig: false
+  kilde: Labmanual 3.2.7
+
+- id: T06-10
+  type: mc
+  niva: 1
+  sporsmal: Hvorfor må pekeren til den minnemappede ADC-en deklareres `volatile`?
+  alternativer:
+    - tekst: Ellers kan kompilatoren anta at gjentatte lesinger fra samme adresse gir samme verdi og optimalisere dem bort.
+      riktig: true
+      hvorfor: Labmanual 3.3.5.
+    - tekst: Fordi ADC-en ligger i Flash.
+      riktig: false
+    - tekst: For å få ADC-en til å konvertere raskere.
+      riktig: false
+    - tekst: Det trengs bare på ARM, ikke på AVR.
+      riktig: false
+  kilde: Labmanual 3.3.5

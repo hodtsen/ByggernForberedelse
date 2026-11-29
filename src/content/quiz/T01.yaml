@@ -1,0 +1,97 @@
+- id: T01-01
+  type: multi
+  niva: 1
+  sporsmal: Kryss av **alle** påstander som er sanne.
+  alternativer:
+    - tekst: Et innbygd datasystem er designet og optimalisert for å utføre en dedikert oppgave.
+      riktig: true
+      hvorfor: Dette er kjernen i definisjonen (forelesning 1).
+    - tekst: Innbygde datasystemer trenger et RTOS for å tilfredsstille harde sanntidskrav.
+      riktig: false
+      hvorfor: Hard sanntid kan oppnås med timere og interrupts i en enkel hovedløkke («bare metal»), slik som i Byggern.
+    - tekst: Innbygde datasystemer kan ha nytte av tjenestene til et RTOS i komplekse industrielle styringsapplikasjoner.
+      riktig: true
+      hvorfor: Et RTOS gir oppgaveplanlegging, prioritering og synkronisering. Det er nyttig når kompleksiteten øker.
+    - tekst: Dypt innbygde datamaskiner må programmeres i assembly.
+      riktig: false
+      hvorfor: C er dominerende også for dypt innbygde systemer. Assembly brukes bare unntaksvis.
+    - tekst: Mikrokontrolleren er den muliggjørende teknologien for innbygde datamaskiner.
+      riktig: true
+      hvorfor: MCU-en samler CPU, minne, buss og I/O på én brikke. Det gjør små, billige innbygde systemer mulig.
+    - tekst: Innbygde datamaskiner er mindre vanlige enn generelle datamaskiner.
+      riktig: false
+      hvorfor: Bare en liten andel av alle prosessorer som produseres havner i PC-er. Resten går til innbygde systemer.
+  forklaring: Pass på kvantorer som *må*, *alltid* og *aldri*. De gjør nesten alltid en påstand om innbygde systemer usann.
+  kilde: Eksamen H23 oppg. 1 (Canvas), forelesning 1
+
+- id: T01-02
+  type: multi
+  niva: 1
+  sporsmal: Hvilke påstander om innbygde datamaskiner (ECs) er sanne?
+  alternativer:
+    - tekst: ECs er alltid nødt til å tilfredsstille harde sanntidskrav.
+      riktig: false
+      hvorfor: Sanntidskrav er *ofte* en del av spesifikasjonen, men ikke alltid, og de kan være myke.
+    - tekst: ECs er typisk basert på mikrokontrollere.
+      riktig: true
+      hvorfor: Ja, se forelesning 5 og labbens to noder.
+    - tekst: ECs er generelle datamaskiner for tøffe industrielle miljøer.
+      riktig: false
+      hvorfor: En industri-PC er en generell datamaskin. Et innbygd system har en dedikert funksjon.
+    - tekst: ECs har ikke brukergrensesnitt.
+      riktig: false
+      hvorfor: Mange har HMI. Byggern har joystick, knapper og OLED.
+    - tekst: ECs er normalt bygget inn som del av et større system av mekaniske og elektriske komponenter, og er ansvarlige for dets logiske funksjon.
+      riktig: true
+      hvorfor: Direkte fra definisjonen.
+  kilde: Eksamen H22 oppg. 1 (Canvas)
+
+- id: T01-03
+  type: match
+  niva: 1
+  sporsmal: Koble hver systemtype til beskrivelsen som passer best.
+  par:
+    - venstre: Åpent system (general purpose)
+      hoyre: Fleksibel funksjon, høy ytelse, få strenge begrensninger på energi og størrelse
+    - venstre: Innbygd system
+      hoyre: Fast funksjon, optimalisert for kostnad, effekt og størrelse, del av et større system
+    - venstre: Dypt innbygd system
+      hoyre: Ett enkelt formål, «usynlig», typisk mønster sense → process → act
+  kilde: Forelesning 1 s. 15
+
+- id: T01-04
+  type: mc
+  niva: 2
+  sporsmal: En kollisjonspute må utløses innen 15 ms etter at akselerometeret har registrert et sammenstøt. Hva slags krav er dette?
+  alternativer:
+    - tekst: Hardt sanntidskrav
+      riktig: true
+      hvorfor: Det å bryte tidsfristen gir et farlig, feil resultat. Et svar som kommer for sent er like galt som feil svar.
+    - tekst: Mykt sanntidskrav
+      riktig: false
+      hvorfor: Myke krav gir bare redusert kvalitet når de brytes, for eksempel en hakkete videostrøm.
+    - tekst: Et ytelseskrav uten tidsaspekt
+      riktig: false
+      hvorfor: Kravet handler nettopp om en tidsfrist.
+    - tekst: Et energikrav
+      riktig: false
+      hvorfor: Kravet sier ingenting om energiforbruk.
+  kilde: Forelesning 1 s. 14, 17
+
+- id: T01-05
+  type: multi
+  niva: 2
+  sporsmal: Hvilke blokker hører hjemme i den typiske arkitekturen til et industrielt innbygd system (forelesning 1/4)?
+  alternativer:
+    - tekst: A/D- og D/A-konvertering mellom sensorer/aktuatorer og MCU
+      riktig: true
+    - tekst: HMI og debug-grensesnitt
+      riktig: true
+    - tekst: Elektromekanisk backup og sikkerhet
+      riktig: true
+    - tekst: Hjelpesystemer (strøm, kjøling)
+      riktig: true
+    - tekst: Et obligatorisk grafisk operativsystem
+      riktig: false
+      hvorfor: Mange innbygde systemer har ikke operativsystem i det hele tatt.
+  kilde: Forelesning 1 s. 16, forelesning 4 s. 3
