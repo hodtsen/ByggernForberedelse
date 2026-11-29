@@ -1,0 +1,408 @@
+- id: C18
+  tittel: SAM3X – PMC og PIO, sett og nullstill pinne
+  niva: 2
+  mcu: sam3x
+  tema: [io]
+  teori: [T07]
+  lab: [L6]
+  oppgave: |
+    På Arduino Due er LED-en «L» koblet til **PB27** (Arduino D13). Skriv:
+    - `led_init()`: watchdog av, klokke til PIOB, og PB27 som PIO-styrt utgang.
+    - `led_set(on)` med `PIO_SODR`/`PIO_CODR`.
+    - `button_read()`: les PB26 som inngang med intern pull-up (aktiv lav knapp).
+  startkode: |
+    #include "sam.h"
+    #include <stdint.h>
+
+    void led_init(void) { /* TODO */ }
+    void led_set(uint8_t on) { (void)on; /* TODO */ }
+    uint8_t button_read(void) { return 0; /* TODO */ }
+  fasit: |
+    #include "sam.h"
+    #include <stdint.h>
+
+    void led_init(void) {
+        WDT->WDT_MR = WDT_MR_WDDIS;            /* watchdog er på etter reset */
+        PMC->PMC_PCER0 = (1u << ID_PIOB);      /* PIOB har PID 12 (< 32 → PCER0) */
+        PIOB->PIO_PER  = PIO_PB27;             /* PIO styrer pinnen (ikke periferi) */
+        PIOB->PIO_OER  = PIO_PB27;             /* utgang */
+        PIOB->PIO_CODR = PIO_PB27;             /* start lav */
+
+        PIOB->PIO_PER  = PIO_PB26;
+        PIOB->PIO_ODR  = PIO_PB26;             /* inngang */
+        PIOB->PIO_PUER = PIO_PB26;             /* pull-up på */
+    }
+
+    void led_set(uint8_t on) {
+        if (on) PIOB->PIO_SODR = PIO_PB27;     /* Set Output Data */
+        else    PIOB->PIO_CODR = PIO_PB27;     /* Clear Output Data */
+    }
+
+    uint8_t button_read(void) {
+        return (PIOB->PIO_PDSR & PIO_PB26) ? 0 : 1;   /* aktiv lav */
+    }
+  forklaring: |
+    - **PMC:** ingen periferi virker før klokken er på. PID < 32 skrives til `PMC_PCER0`, og PID ≥ 32 (f.eks. CAN0 = 43) til `PMC_PCER1` med `1 << (ID − 32)` (DS3X tabell 9-1 s. 38).
+    - **PIO:** `PER` gir pinnen til PIO-en, og `PDR` gir den til en periferi (velg A/B med `PIO_ABSR`). `OER`/`ODR` velger retning. `SODR`/`CODR` setter og nullstiller **bare** de bitene som skrives 1, uten read-modify-write (labmanual tabell 2). `PDSR` gir pinnens faktiske nivå.
+    - Registrene er **skrive-1-registre**: `PIO_SODR = PIO_PB27` påvirker ikke andre pinner. Bruk `=`, ikke `|=`.
+  alternativer: |
+    - `PIO_ODSR` kan skrives direkte hvis `PIO_OWER` er satt (synkron oppdatering av flere pinner).
+    - CMSIS-makroen `PIO_PB27` er det samme som `(1u << 27)`.
+  rubrikk:
+    - { punkt: "Watchdog av", poeng: 1 }
+    - { punkt: "Klokke til PIOB i PMC_PCER0", poeng: 2 }
+    - { punkt: "PER + OER for utgang", poeng: 2 }
+    - { punkt: "SODR/CODR (ikke |= på ODSR)", poeng: 2 }
+    - { punkt: "Inngang med PUER og lesing av PDSR", poeng: 3 }
+  dokumenter: [{ dok: sam3x, side: 38 }, { dok: sam3x, side: 621 }, { dok: labmanual, kap: "2.2.3" }]
+
+- id: C19
+  tittel: SAM3X – servo-PWM på kanal 1 (PB13) med grenser
+  niva: 3
+  mcu: sam3x
+  tema: [pwm, servo]
+  teori: [T15]
+  lab: [L7]
+  oppgave: |
+    MCK = 84 MHz. Servo-signalet ligger på **PB13 = PWMH1** (periferi B), PWM-kanal 1.
+    - `servo_init()`: PMC, pinne, kanal 1 venstrejustert med MCK/32, CPOL = 1, 20 ms periode og 1,5 ms start. Slå på kanalen.
+    - `servo_set_percent(p)`: p ∈ [−100, 100] gir 900–2100 µs. Grensene skal holde uansett input.
+  startkode: |
+    #include "sam.h"
+    #include <stdint.h>
+
+    void servo_init(void) { /* TODO */ }
+    void servo_set_percent(int32_t p) { (void)p; /* TODO */ }
+  fasit: |
+    #include "sam.h"
+    #include <stdint.h>
+
+    #define PWM_CLK_HZ  (84000000u / 32u)          /* 2 625 000 Hz */
+    #define PERIOD      (PWM_CLK_HZ / 50u)         /* 52 500 → 20 ms */
+    #define US_TO_TICKS(us) ((uint32_t)(us) * (PWM_CLK_HZ / 1000u) / 1000u)
+
+    void servo_init(void) {
+        PMC->PMC_PCER0 = (1u << ID_PIOB);
+        PMC->PMC_PCER1 = (1u << (ID_PWM - 32));    /* PWM har PID 36 */
+        PIOB->PIO_ABSR |= PIO_PB13;                /* periferi B = PWMH1 */
+        PIOB->PIO_PDR   = PIO_PB13;                /* gi pinnen til periferien */
+
+        PWM->PWM_DIS = PWM_DIS_CHID1;              /* kanalen av under oppsett (trygt utgangspunkt) */
+        PWM->PWM_CH_NUM[1].PWM_CMR  = PWM_CMR_CPRE_MCK_DIV_32 | PWM_CMR_CPOL;  /* venstrejustert */
+        PWM->PWM_CH_NUM[1].PWM_CPRD = PERIOD;
+        PWM->PWM_CH_NUM[1].PWM_CDTY = US_TO_TICKS(1500);
+        PWM->PWM_ENA = PWM_ENA_CHID1;
+    }
+
+    void servo_set_percent(int32_t p) {
+        if (p >  100) p =  100;
+        if (p < -100) p = -100;
+        int32_t us = 1500 + 6 * p;                 /* 900 … 2100 */
+        if (us < 900)  us = 900;                   /* dobbel sikring */
+        if (us > 2100) us = 2100;
+        PWM->PWM_CH_NUM[1].PWM_CDTYUPD = US_TO_TICKS(us);   /* tas i bruk ved neste periode */
+    }
+  forklaring: |
+    - PB13 = **PWMH1 på periferi B** (DS3X tabell 38-2 s. 973, Motor Shield v26). `PIO_ABSR`-bit = 1 velger B, og `PIO_PDR` frakobler PIO-en.
+    - **Periode:** $T = X\cdot\text{CPRD}/\text{MCK}$ med X = 32 gir CPRD = 52 500 for 20 ms (DS3X 38.6.2.2). Med **CPOL = 1** starter perioden høy, og høytiden = CDTY tellinger.
+    - **CDTYUPD** oppdaterer duty ved slutten av inneværende periode, uten glitch. Mens kanalen er aktiv, skal endringer av duty og periode gå via update-registrene (DS3X 38.6.5.3).
+    - **To lag med grenser:** både p og µs klemmes. Selv en programmeringsfeil i avbildningen gir da aldri en farlig puls (labmanual 3.7.7). Verifiser med oscilloskop.
+  alternativer: |
+    - CLKA/CLKB med egne delere (PWM_CLK) for finere oppløsning.
+    - Ta inn pulsbredden i µs direkte i stedet for prosent.
+  rubrikk:
+    - { punkt: "PMC for PWM (PCER1) og PIOB", poeng: 2 }
+    - { punkt: "PB13 til periferi B (ABSR + PDR)", poeng: 3 }
+    - { punkt: "CMR med prescaler og polaritet", poeng: 2 }
+    - { punkt: "CPRD og CDTY gir 20 ms og 1,5 ms", poeng: 3 }
+    - { punkt: "PWM_ENA", poeng: 1 }
+    - { punkt: "Sikre grenser og oppdatering via CDTYUPD", poeng: 3 }
+  dokumenter: [{ dok: sam3x, side: 973 }, { dok: sam3x, side: 978 }, { dok: motorshield, kap: "5" }]
+
+- id: C20
+  tittel: SAM3X – kvadraturdekoder i TC2 kanal 0
+  niva: 3
+  mcu: sam3x
+  tema: [timer, encoder]
+  teori: [T15, T08]
+  lab: [L8]
+  oppgave: |
+    Motorens encoder er koblet til **PC25/PC26 = TIOA6/TIOB6** (periferi B). Sett opp maskinvare-kvadraturdekoderen (QDEC) i **TC2, kanal 0** i posisjonsmodus, og skriv
+    - `encoder_init()`,
+    - `encoder_read()`, som returnerer posisjonen som `int32_t`,
+    - `encoder_zero()`, som nullstiller telleren.
+  startkode: |
+    #include "sam.h"
+    #include <stdint.h>
+
+    void encoder_init(void) { /* TODO */ }
+    int32_t encoder_read(void) { return 0; /* TODO */ }
+    void encoder_zero(void) { /* TODO */ }
+  fasit: |
+    #include "sam.h"
+    #include <stdint.h>
+
+    void encoder_init(void) {
+        PMC->PMC_PCER0 = (1u << ID_PIOC);
+        PMC->PMC_PCER1 = (1u << (ID_TC6 - 32));            /* TC2 kanal 0 = TC6, PID 33 */
+        PIOC->PIO_ABSR |= PIO_PC25 | PIO_PC26;             /* periferi B: TIOA6, TIOB6 */
+        PIOC->PIO_PDR   = PIO_PC25 | PIO_PC26;
+
+        TC2->TC_BMR = TC_BMR_QDEN | TC_BMR_POSEN;          /* QDEC på, posisjonsmåling (blokknivå) */
+        TC2->TC_CHANNEL[0].TC_CMR = TC_CMR_TCCLKS_XC0;     /* kanal 0 klokkes av dekoderen */
+        TC2->TC_CHANNEL[0].TC_CCR = TC_CCR_CLKEN | TC_CCR_SWTRG;
+    }
+
+    int32_t encoder_read(void) {
+        return (int32_t)TC2->TC_CHANNEL[0].TC_CV;          /* 32-bit, opp/ned med retning */
+    }
+
+    void encoder_zero(void) {
+        TC2->TC_CHANNEL[0].TC_CCR = TC_CCR_SWTRG;          /* software trigger nullstiller telleren */
+    }
+  forklaring: |
+    - QDEC finnes bare på **kanal 0 i hver TC-blokk**. Den bruker TIOA0/TIOB0 i blokken, her TIOA6/TIOB6 på TC2 (DS3X 36.6.14, s. 871).
+    - `TC_BMR` er **felles for blokken**. `QDEN` aktiverer dekoderen, og `POSEN` gir posisjonsmåling i kanal 0 (s. 901). Kanal 0 må da klokkes av **XC0** (`TCCLKS_XC0`).
+    - `TC_CV` teller opp eller ned avhengig av fase (A foran B). Tolket som `int32_t` gir det negative posisjoner.
+    - **D4 er koblet til både PC26 og PA29.** PA29 må stå som inngang og ikke brukes (Motor Shield v26).
+    - Encoderen er inkrementell, så posisjonen må kalibreres ved oppstart (endestopp → `encoder_zero`).
+  alternativer: |
+    - Interrupt på pinneendring + tilstandstabell i programvare. Det er CPU-krevende og kan miste pulser.
+    - Hastighetsmodus (SPEEDEN) med kanal 2 som tidsbase.
+  rubrikk:
+    - { punkt: "PMC for TC6 (PCER1) og PIOC", poeng: 2 }
+    - { punkt: "PC25/PC26 til periferi B", poeng: 2 }
+    - { punkt: "TC_BMR med QDEN og POSEN", poeng: 3 }
+    - { punkt: "TC_CMR med XC0", poeng: 2 }
+    - { punkt: "CLKEN + SWTRG og lesing av TC_CV med fortegn", poeng: 3 }
+  dokumenter: [{ dok: sam3x, side: 858 }, { dok: sam3x, side: 871 }, { dok: sam3x, side: 901 }, { dok: motorshield, kap: "4" }]
+
+- id: C21
+  tittel: SAM3X – ADC freerun og robust måldeteksjon
+  niva: 3
+  mcu: sam3x
+  tema: [adc, filter]
+  teori: [T09]
+  lab: [L7]
+  oppgave: |
+    IR-signalet (0–3,3 V) ligger på ADC-kanal 7 (Arduino A0). Skriv
+    - `ir_init()`: ADC i freerun på kanal 7,
+    - `ir_poll(now_ms)`: kalles hvert 1 ms, filtrerer med et IIR-filter (α = 1/16), bruker hysterese (lav terskel 1000, høy 2000 av 4095) og 1000 ms dødtid. Returnerer 1 når et **nytt mål** registreres.
+  startkode: |
+    #include "sam.h"
+    #include <stdint.h>
+
+    void ir_init(void) { /* TODO */ }
+    uint8_t ir_poll(uint32_t now_ms) { (void)now_ms; return 0; /* TODO */ }
+  fasit: |
+    #include "sam.h"
+    #include <stdint.h>
+
+    #define IR_LOW   1000u
+    #define IR_HIGH  2000u
+    #define DEADTIME 1000u
+
+    void ir_init(void) {
+        PMC->PMC_PCER1 = (1u << (ID_ADC - 32));       /* ADC har PID 37 */
+        ADC->ADC_MR    = ADC_MR_FREERUN_ON | ADC_MR_PRESCAL(20) | ADC_MR_STARTUP_SUT64;
+        ADC->ADC_CHER  = ADC_CHER_CH7;                /* kanal 7 (A0 på Due) */
+        ADC->ADC_CR    = ADC_CR_START;
+    }
+
+    uint8_t ir_poll(uint32_t now_ms) {
+        static uint32_t y16 = 0;                      /* filtrert verdi × 16 */
+        static uint8_t  broken = 0;
+        static uint32_t last_goal = 0;
+        static uint8_t  primed = 0;
+
+        uint32_t x = ADC->ADC_CDR[7] & 0xFFF;
+        if (!primed) { y16 = x << 4; primed = 1; }
+        y16 = y16 + x - (y16 >> 4);                   /* y += α(x − y), α = 1/16 */
+        uint32_t y = y16 >> 4;
+
+        if (!broken && y < IR_LOW) {
+            broken = 1;
+            if (now_ms - last_goal >= DEADTIME) {     /* modulær: tåler wrap */
+                last_goal = now_ms;
+                return 1;
+            }
+        } else if (broken && y > IR_HIGH) {
+            broken = 0;
+        }
+        return 0;
+    }
+  forklaring: |
+    - ADC-en har PID 37, så klokken slås på i `PMC_PCER1`. Pinnen tas over av ADC-en når kanalen aktiveres, uten PIO_ABSR (DS3X 43.5.3).
+    - **FREERUN** gjør at ADC-en konverterer kontinuerlig, og `ADC_CDR[7]` holder siste resultat. PRESCAL og STARTUP må gi en ADC-klokke innenfor databladets grenser. Sjekk tabellene i kap. 43. Verdiene her er et forsiktig valg [U].
+    - **IIR-filter med skift:** $y \leftarrow y + (x - y)/16$ uten divisjon. Skalert med 16 for å beholde presisjon.
+    - **Hysterese** (to terskler) hindrer flimring. **Dødtid** hindrer at én ball teller flere ganger.
+    - `now_ms - last_goal` med `uint32_t` er riktig også når millisekund-telleren går rundt.
+  alternativer: |
+    - Glidende middel over N sampler (ringbuffer).
+    - ADC-interrupt (DRDY) og filtrering i ISR.
+    - Analogt RC-filter før ADC-en i tillegg.
+  rubrikk:
+    - { punkt: "PMC og ADC_MR med freerun", poeng: 2 }
+    - { punkt: "CHER for riktig kanal og START", poeng: 2 }
+    - { punkt: "Digitalt filter", poeng: 2 }
+    - { punkt: "Hysterese (to terskler og tilstand)", poeng: 2 }
+    - { punkt: "Dødtid og returnerer bare nye mål", poeng: 2 }
+  dokumenter: [{ dok: sam3x, side: 1319 }, { dok: labmanual, kap: "3.7.7" }]
+
+- id: C22
+  tittel: Diskret PI-regulator med metning og anti-windup
+  niva: 3
+  mcu: generisk
+  tema: [regulering]
+  teori: [T15]
+  lab: [L8]
+  oppgave: |
+    Implementer en diskret PI-regulator etter labmanualens lign. 2:
+
+    $$u[n] = K_p e[n] + T K_i \sum e[i]$$
+
+    - `pi_init(pi, Kp, Ki, T, umin, umax)`
+    - `pi_step(pi, ref, meas)` returnerer pådraget, begrenset til [umin, umax].
+    - **Anti-windup:** integralet skal ikke vokse mens pådraget er i metning i samme retning som feilen.
+  startkode: |
+    typedef struct {
+        float Kp, Ki, T;
+        float umin, umax;
+        float integral;      /* T·Σe */
+    } pi_t;
+
+    void pi_init(pi_t *pi, float Kp, float Ki, float T, float umin, float umax) {
+        (void)pi; (void)Kp; (void)Ki; (void)T; (void)umin; (void)umax; /* TODO */
+    }
+
+    float pi_step(pi_t *pi, float ref, float meas) {
+        (void)pi; (void)ref; (void)meas; return 0.0f; /* TODO */
+    }
+  fasit: |
+    typedef struct {
+        float Kp, Ki, T;
+        float umin, umax;
+        float integral;      /* T·Σe */
+    } pi_t;
+
+    void pi_init(pi_t *pi, float Kp, float Ki, float T, float umin, float umax) {
+        pi->Kp = Kp; pi->Ki = Ki; pi->T = T;
+        pi->umin = umin; pi->umax = umax;
+        pi->integral = 0.0f;
+    }
+
+    float pi_step(pi_t *pi, float ref, float meas) {
+        float e = ref - meas;
+        float i_new = pi->integral + pi->T * e;           /* kandidat: T·Σe */
+        float u = pi->Kp * e + pi->Ki * i_new;
+
+        if (u > pi->umax) {
+            u = pi->umax;
+            if (e < 0) pi->integral = i_new;              /* integrer bare hvis det trekker ut av metning */
+        } else if (u < pi->umin) {
+            u = pi->umin;
+            if (e > 0) pi->integral = i_new;
+        } else {
+            pi->integral = i_new;                         /* lineært område: vanlig integrasjon */
+        }
+        return u;
+    }
+  test: |
+    int main(void) {
+        pi_t pi; pi_init(&pi, 1.0f, 2.0f, 0.01f, -100.0f, 100.0f);
+        float u = pi_step(&pi, 10.0f, 0.0f);              /* e = 10: P = 10, I = 2·0,1 = 0,2 */
+        assert(u > 10.19f && u < 10.21f);
+        /* simuler integrator-prosess y' = 0,5·u og sjekk at y → ref */
+        pi_init(&pi, 0.5f, 0.5f, 0.01f, -100.0f, 100.0f);
+        float y = 0.0f;
+        for (int n = 0; n < 20000; n++) { u = pi_step(&pi, 50.0f, y); y += 0.01f * 0.5f * u; }
+        assert(y > 49.5f && y < 50.5f);
+        /* anti-windup: stor feil i metning skal ikke gi stort integral */
+        pi_init(&pi, 10.0f, 1.0f, 0.01f, -100.0f, 100.0f);
+        for (int n = 0; n < 1000; n++) pi_step(&pi, 1000.0f, 0.0f);
+        assert(pi.integral < 1.0f);
+        puts("C22 ok"); return 0;
+    }
+  forklaring: |
+    - Med $e = r - y$ blir integralleddet $T\sum e$. Det oppdateres hver gang regulatoren kalles, så **T må være konstant**. Kall `pi_step` fra en timer-tick (se L8). Derfor er svaret i H24/H25 at I- og D-leddet forutsetter konstant tidssteg.
+    - **Metning:** motordriveren kan ikke gi mer enn 100 %.
+    - **Betinget integrasjon (anti-windup):** når pådraget metter, integreres bare feil som trekker ut av metningen. Uten dette vokser integralet under metning og gir stor oversving etterpå.
+    - I testen konvergerer en integrator-prosess ($\dot y = 0{,}5u$) til referansen, og integralet holder seg lite under langvarig metning.
+  alternativer: |
+    - **Back-calculation:** trekk $(u_{sat} - u)/K_i$ fra integralet.
+    - **Heltallsimplementasjon** (fastpunkt) på AVR uten FPU.
+    - D-ledd på målingen (ikke feilen) for å unngå «derivative kick» ved referansesprang.
+  rubrikk:
+    - { punkt: "Feil e = ref − meas med riktig fortegn", poeng: 2 }
+    - { punkt: "Integral T·Σe og u = Kp·e + Ki·I", poeng: 3 }
+    - { punkt: "Metning av pådraget", poeng: 2 }
+    - { punkt: "Anti-windup som fungerer", poeng: 3 }
+  dokumenter: [{ dok: labmanual, kap: "3.8.3" }]
+
+- id: C23
+  tittel: Beregn CAN_BR (SAM3X) og CNF1–3 (MCP2515) for samme bit-timing
+  niva: 3
+  mcu: generisk
+  tema: [can, bittiming]
+  teori: [T12]
+  lab: [L6]
+  oppgave: |
+    Skriv to funksjoner som tar inn segmentlengdene i **antall TQ** og lager registerverdiene:
+    - `sam_can_br(brp, sjw, prop, ps1, ps2, smp)` → CAN_BR. Bitfelt (DS3X s. 1223): PHASE2[2:0], PHASE1[6:4], PROPAG[10:8], SJW[13:12], BRP[22:16], SMP[24]. Hvert segmentfelt = antall TQ − 1.
+    - `mcp_cnf(brp, sjw, prop, ps1, ps2, out[3])` → CNF1, CNF2, CNF3 med BTLMODE = 1 og SAM = 0. CNF1 = SJW[7:6] | BRP[5:0]. CNF2 = BTLMODE[7] | SAM[6] | PHSEG1[5:3] | PRSEG[2:0]. CNF3 = PHSEG2[2:0].
+
+    `brp` er registerverdien. Test med eksempelet for 125 kbit/s: SAM3X BRP = 41 og MCP2515 BRP = 3, sync 1 + prop 7 + PS1 6 + PS2 2 = 16 TQ og SJW = 1 TQ.
+  startkode: |
+    #include <stdint.h>
+
+    uint32_t sam_can_br(uint8_t brp, uint8_t sjw, uint8_t prop, uint8_t ps1, uint8_t ps2, uint8_t smp) {
+        (void)brp; (void)sjw; (void)prop; (void)ps1; (void)ps2; (void)smp; return 0; /* TODO */
+    }
+
+    void mcp_cnf(uint8_t brp, uint8_t sjw, uint8_t prop, uint8_t ps1, uint8_t ps2, uint8_t out[3]) {
+        (void)brp; (void)sjw; (void)prop; (void)ps1; (void)ps2; out[0] = out[1] = out[2] = 0; /* TODO */
+    }
+  fasit: |
+    #include <stdint.h>
+
+    uint32_t sam_can_br(uint8_t brp, uint8_t sjw, uint8_t prop, uint8_t ps1, uint8_t ps2, uint8_t smp) {
+        return ((uint32_t)(ps2  - 1) & 0x7)
+             | (((uint32_t)(ps1  - 1) & 0x7) << 4)
+             | (((uint32_t)(prop - 1) & 0x7) << 8)
+             | (((uint32_t)(sjw  - 1) & 0x3) << 12)
+             | (((uint32_t)brp & 0x7F) << 16)
+             | (((uint32_t)smp & 0x1) << 24);
+    }
+
+    void mcp_cnf(uint8_t brp, uint8_t sjw, uint8_t prop, uint8_t ps1, uint8_t ps2, uint8_t out[3]) {
+        out[0] = (uint8_t)((((sjw - 1) & 0x3) << 6) | (brp & 0x3F));                    /* CNF1 */
+        out[1] = (uint8_t)((1 << 7) | (0 << 6) | (((ps1 - 1) & 0x7) << 3) | ((prop - 1) & 0x7)); /* CNF2 */
+        out[2] = (uint8_t)((ps2 - 1) & 0x7);                                            /* CNF3 */
+    }
+  test: |
+    int main(void) {
+        assert(sam_can_br(41, 1, 7, 6, 2, 0) == 0x00290651u);
+        uint8_t c[3]; mcp_cnf(3, 1, 7, 6, 2, c);
+        assert(c[0] == 0x03 && c[1] == 0xAE && c[2] == 0x01);
+        /* bitlengde: TQ_sam = (41+1)/84 MHz = 0,5 µs, TQ_mcp = 2·(3+1)/16 MHz = 0,5 µs */
+        double tq_sam = (41 + 1) / 84e6, tq_mcp = 2.0 * (3 + 1) / 16e6;
+        assert(tq_sam == tq_mcp);
+        printf("C23 ok: CAN_BR=0x%08X CNF=%02X %02X %02X\n", sam_can_br(41,1,7,6,2,0), c[0], c[1], c[2]);
+        return 0;
+    }
+  forklaring: |
+    - **TQ:** SAM3X $t_{CSC} = (\text{BRP}+1)/\text{MCK}$ = 42/84 MHz = 0,5 µs. MCP2515 $T_Q = 2(\text{BRP}+1)/F_{OSC}$ = 8/16 MHz = 0,5 µs. Begge noder har altså samme TQ.
+    - **Segmenter:** 1 + 7 + 6 + 2 = 16 TQ = 8 µs, som gir **125 kbit/s**. Samplingspunktet etter 14 TQ = **87,5 %**, og det er likt på begge noder.
+    - Resultat: **CAN_BR = 0x00290651** og **CNF1 = 0x03, CNF2 = 0xAE, CNF3 = 0x01**. Testen kjører dette.
+    - **BTLMODE = 1** gjør at PS2 bestemmes av CNF3. Med 0 blir PS2 = max(PS1, IPT).
+    - SAM3X krever **PHASE2 ≠ 0** (minst 2 TQ) og BRP ≠ 0. Se F08.
+    - **Handout-advarsel:** `CanInit` i can.h har `propag` og `phase1` byttet i forhold til databladet. Bruk databladets felt, eller sett `.reg` direkte.
+  alternativer: |
+    - SJW = 2–4 TQ gir mer toleranse for klokkeavvik, men må være ≤ PS1 og ≤ PS2.
+    - SAM = 1 (tre samples) på MCP2515 og SMP = 1 på SAM3X gir støyrobusthet ved lave rater.
+  rubrikk:
+    - { punkt: "Riktige bitposisjoner i CAN_BR", poeng: 3 }
+    - { punkt: "Felt = TQ − 1", poeng: 2 }
+    - { punkt: "Riktige CNF1/2/3 med BTLMODE", poeng: 3 }
+    - { punkt: "Forklarer at TQ og samplingspunkt blir like", poeng: 2 }
+  dokumenter: [{ dok: sam3x, side: 1223 }, { dok: sam3x, side: 1224 }, { dok: mcp2515, kap: "5" }]

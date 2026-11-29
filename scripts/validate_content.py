@@ -125,6 +125,7 @@ for cid, (p, fm, txt) in chapters.items():
 
 # ---------- kodeoppgaver ----------
 kode_ids = set()
+doc_refs = []
 for p in sorted(glob.glob(os.path.join(ROOT, 'kode', '*.yaml'))):
     d = load(p)
     if d is None: continue
@@ -132,11 +133,20 @@ for p in sorted(glob.glob(os.path.join(ROOT, 'kode', '*.yaml'))):
         kid = k.get('id', '?'); where = f'{os.path.basename(p)}:{kid}'
         if kid in kode_ids: err(f'{where}: duplisert kode-id')
         kode_ids.add(kid)
-        for f in ('tittel', 'mcu', 'oppgave', 'startkode', 'fasit', 'forklaring'):
+        ktype = k.get('type', 'skriv')
+        if ktype not in ('skriv', 'finnfeil', 'analyse'): err(f'{where}: ukjent kodeoppgavetype {ktype}')
+        req = ('tittel', 'mcu', 'oppgave', 'kode', 'felter', 'forklaring') if ktype == 'analyse' else ('tittel', 'mcu', 'oppgave', 'startkode', 'fasit', 'forklaring')
+        for f in req:
             if not k.get(f): err(f'{where}: mangler {f}')
+        for f in k.get('felter') or []:
+            if not isinstance(f.get('svar'), list) or not f['svar']: err(f'{where}: felt uten svarliste')
+            if f.get('normaliser') and f['normaliser'] not in NORMALISERE: err(f'{where}: ukjent normaliser')
+        for d in k.get('dokumenter') or []:
+            if not isinstance(d, dict) or 'dok' not in d: err(f'{where}: dokumentreferanse uten dok')
+            else: doc_refs.append((where, d))
         if k.get('mcu') not in ('atmega162', 'sam3x', 'generisk'): err(f'{where}: ugyldig mcu {k.get("mcu")}')
         rub = k.get('rubrikk') or []
-        if not rub: warn(f'{where}: mangler rubrikk')
+        if not rub and ktype != 'analyse': warn(f'{where}: mangler rubrikk')
 
 for cid, (p, fm, txt) in chapters.items():
     for ref in fm.get('kode') or []:
@@ -156,7 +166,25 @@ for p in sorted(glob.glob(os.path.join(ROOT, 'eksamen', '*.yaml'))):
         if r.startswith('gen:') and r[4:] not in GENERATORS: err(f'{where}: ukjent generator {r}')
     if tot and abs(tot - 100) > 0.01: err(f'{where}: poengsum {tot} ≠ 100')
 
-print(f'Quiz: {len(quiz_ids)} spørsmål, kapitler: {len(chapters)}, kodeoppgaver: {len(kode_ids)}')
+# ---------- dokumenter ----------
+docs = load(os.path.join(ROOT, 'dokumenter.yaml')) or []
+doc_ids = set()
+for d in docs:
+    if d['id'] in doc_ids: err(f"dokumenter.yaml: duplisert id {d['id']}")
+    doc_ids.add(d['id'])
+    for a in d.get('alias') or []: doc_ids.add(a)
+    if d.get('tilgang') not in ('offentlig', 'canvas'): err(f"dokumenter.yaml:{d['id']}: ugyldig tilgang")
+    if d.get('tilgang') == 'offentlig' and not d.get('url'): err(f"dokumenter.yaml:{d['id']}: offentlig uten url")
+    if d.get('tilgang') == 'canvas' and d.get('url'): err(f"dokumenter.yaml:{d['id']}: canvas-dokument skal ikke ha url")
+    for sd in d.get('sider') or []:
+        if not isinstance(sd.get('side'), int): err(f"dokumenter.yaml:{d['id']}: side uten heltall")
+for cid, (p, fm, txt) in chapters.items():
+    for ref in fm.get('dokumenter') or []:
+        if ref not in doc_ids: err(f'{os.path.basename(p)}: ukjent dokument {ref}')
+for where, d in doc_refs:
+    if d['dok'] not in doc_ids: err(f"{where}: ukjent dokument {d['dok']}")
+
+print(f'Quiz: {len(quiz_ids)} spørsmål, kapitler: {len(chapters)}, kodeoppgaver: {len(kode_ids)}, dokumenter: {len(docs)}')
 for w in dict.fromkeys(warnings): print('ADVARSEL', w)
 for e in errors: print('FEIL', e)
 sys.exit(1 if errors else 0)

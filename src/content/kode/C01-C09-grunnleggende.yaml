@@ -1,0 +1,588 @@
+- id: C01
+  tittel: Bitoperasjoner – sett, nullstill, toggle og test
+  niva: 1
+  mcu: generisk
+  tema: [bitoperasjoner]
+  teori: [T05]
+  lab: [L1]
+  oppgave: |
+    Implementer de fire funksjonene. De tar inn en registerverdi og et bitnummer `n` (0–7) og returnerer ny verdi. `test_bit` returnerer 0 eller 1.
+    Bruk bare bitoperatorene `|`, `&`, `~`, `^`, `<<` og `>>`.
+  startkode: |
+    #include <stdint.h>
+
+    uint8_t set_bit(uint8_t reg, uint8_t n)    { return reg; /* TODO */ }
+    uint8_t clear_bit(uint8_t reg, uint8_t n)  { return reg; /* TODO */ }
+    uint8_t toggle_bit(uint8_t reg, uint8_t n) { return reg; /* TODO */ }
+    uint8_t test_bit(uint8_t reg, uint8_t n)   { return 0;   /* TODO */ }
+  fasit: |
+    #include <stdint.h>
+
+    uint8_t set_bit(uint8_t reg, uint8_t n)    { return reg | (uint8_t)(1u << n); }
+    uint8_t clear_bit(uint8_t reg, uint8_t n)  { return reg & (uint8_t)~(1u << n); }
+    uint8_t toggle_bit(uint8_t reg, uint8_t n) { return reg ^ (uint8_t)(1u << n); }
+    uint8_t test_bit(uint8_t reg, uint8_t n)   { return (reg >> n) & 1u; }
+  test: |
+    int main(void) {
+        assert(set_bit(0x00, 3) == 0x08);
+        assert(set_bit(0x08, 3) == 0x08);
+        assert(clear_bit(0xFF, 0) == 0xFE);
+        assert(clear_bit(0xA5, 5) == 0x85);
+        assert(toggle_bit(0x80, 7) == 0x00);
+        assert(toggle_bit(0x00, 7) == 0x80);
+        assert(test_bit(0xA5, 0) == 1 && test_bit(0xA5, 1) == 0);
+        puts("C01 ok"); return 0;
+    }
+  forklaring: |
+    `1 << n` lager en maske med bare bit n satt. `|` setter, `& ~maske` nullstiller, `^` toggler og `(reg >> n) & 1` isolerer biten.
+    På registre skrives det samme som `PORTB |= (1 << PB0);` (labmanual 2.2.4, fig. 9).
+  alternativer: |
+    - Makroer: `#define set_bit(reg, n) ((reg) |= (1 << (n)))`. Parentesene rundt argumentene er viktige.
+    - avr-libc har `_BV(n)` og `bit_is_set(reg, n)` / `loop_until_bit_is_set(reg, n)`.
+    - På SAM3X brukes egne set/clear-registre (`PIO_SODR`/`PIO_CODR`), som unngår read-modify-write.
+  rubrikk:
+    - { punkt: "Riktig maske med 1 << n", poeng: 2 }
+    - { punkt: "set med OR", poeng: 2 }
+    - { punkt: "clear med AND og invertert maske", poeng: 2 }
+    - { punkt: "toggle med XOR", poeng: 2 }
+    - { punkt: "test returnerer 0/1 (ikke maskeverdien)", poeng: 2 }
+  dokumenter: [{ dok: labmanual, kap: "2.2.4" }]
+
+- id: C02
+  tittel: Porter på ATmega162 – LED og knapp
+  niva: 1
+  mcu: atmega162
+  tema: [io]
+  teori: [T07, T02]
+  lab: [L1]
+  oppgave: |
+    En LED er koblet **aktiv lav** på PB0 (lyser når pinnen er 0). En trykknapp er koblet mellom PE0 og GND.
+    1. `io_init()`: PB0 utgang med LED av, og PE0 inngang med intern pull-up.
+    2. `io_update()`: LED-en skal lyse når knappen holdes inne.
+  startkode: |
+    #include <avr/io.h>
+
+    void io_init(void) {
+        /* TODO */
+    }
+
+    void io_update(void) {
+        /* TODO */
+    }
+  fasit: |
+    #include <avr/io.h>
+
+    void io_init(void) {
+        DDRB  |= (1 << PB0);    // PB0 utgang
+        PORTB |= (1 << PB0);    // høy = LED av (aktiv lav)
+        DDRE  &= ~(1 << PE0);   // PE0 inngang
+        PORTE |= (1 << PE0);    // intern pull-up på
+    }
+
+    void io_update(void) {
+        if (!(PINE & (1 << PE0)))      // trykket = 0 (knapp mot GND)
+            PORTB &= ~(1 << PB0);      // LED på
+        else
+            PORTB |= (1 << PB0);       // LED av
+    }
+  forklaring: |
+    - **DDRx** = retning (1 = utgang), **PORTx** = utgangsverdi eller pull-up for innganger, **PINx** = lest verdi (labmanual 2.2.3).
+    - En knapp mot GND trenger pull-up. Ellers flyter inngangen når knappen er sluppet.
+    - En aktiv lav LED (sink) lyser når pinnen er 0. AVR-pinner kan synke mer strøm enn de kan levere.
+    - PUD i SFIOR må være 0 (standard) for at pull-up skal virke.
+  alternativer: |
+    - Ekstern pull-up (10–100 kΩ) i stedet for intern.
+    - Bruk INT2 (PE0) med interrupt i stedet for polling (labmanual fig. 14).
+  rubrikk:
+    - { punkt: "DDRB-bit satt for PB0", poeng: 2 }
+    - { punkt: "LED av ved oppstart (PORTB-bit = 1)", poeng: 2 }
+    - { punkt: "PE0 inngang med pull-up via PORTE", poeng: 3 }
+    - { punkt: "Leser PINE (ikke PORTE) og tolker 0 som trykket", poeng: 3 }
+  dokumenter: [{ dok: atmega162, side: 64 }, { dok: labmanual, kap: "2.2.3" }]
+
+- id: C03
+  tittel: UART0-driver med printf
+  niva: 2
+  mcu: atmega162
+  tema: [uart]
+  teori: [T11]
+  lab: [L1]
+  oppgave: |
+    ATmega162 kjører på **4,9152 MHz**. Skriv en UART0-driver for **9600 baud, 8N1**:
+    - `uart_init()` med riktig UBRR, sender og mottaker på og RX-interrupt aktivert, og kobling av `printf` via `fdevopen`.
+    - `uart_putchar()` som venter til senderegisteret er ledig.
+    - En ISR som legger mottatt tegn i en ringbuffer, og `uart_getchar()` som henter fra bufferen (blokkerende).
+  startkode: |
+    #define F_CPU 4915200UL
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+    #include <stdio.h>
+    #include <stdint.h>
+
+    #define BAUD 9600
+
+    int uart_putchar(char c, FILE *f) {
+        (void)f;
+        /* TODO */
+        return 0;
+    }
+
+    int uart_getchar(FILE *f) {
+        (void)f;
+        /* TODO */
+        return 0;
+    }
+
+    void uart_init(void) {
+        /* TODO */
+    }
+  fasit: |
+    #define F_CPU 4915200UL
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+    #include <stdio.h>
+    #include <stdint.h>
+
+    #define BAUD 9600
+    #define UBRR_VAL (F_CPU / 16 / BAUD - 1)        /* = 31, 0 % feil */
+    #define RX_SIZE 32                              /* potens av 2 */
+
+    static volatile uint8_t rx_buf[RX_SIZE];
+    static volatile uint8_t rx_head = 0, rx_tail = 0;
+
+    ISR(USART0_RXC_vect) {
+        uint8_t c = UDR0;                           /* lesing nullstiller RXC0 */
+        uint8_t next = (rx_head + 1) & (RX_SIZE - 1);
+        if (next != rx_tail) {                      /* forkast hvis full */
+            rx_buf[rx_head] = c;
+            rx_head = next;
+        }
+    }
+
+    int uart_putchar(char c, FILE *f) {
+        (void)f;
+        if (c == '\n') uart_putchar('\r', f);       /* terminaler vil ha CR+LF */
+        while (!(UCSR0A & (1 << UDRE0)));
+        UDR0 = c;
+        return 0;
+    }
+
+    int uart_getchar(FILE *f) {
+        (void)f;
+        while (rx_head == rx_tail);                 /* vent på data */
+        uint8_t c = rx_buf[rx_tail];
+        rx_tail = (rx_tail + 1) & (RX_SIZE - 1);
+        return c;
+    }
+
+    void uart_init(void) {
+        UBRR0H = (uint8_t)(UBRR_VAL >> 8);          /* URSEL0 = 0: skriver UBRR0H */
+        UBRR0L = (uint8_t)UBRR_VAL;
+        UCSR0B = (1 << RXEN0) | (1 << TXEN0) | (1 << RXCIE0);
+        UCSR0C = (1 << URSEL0) | (1 << UCSZ01) | (1 << UCSZ00);   /* 8 data, ingen paritet, 1 stopp */
+        fdevopen(uart_putchar, uart_getchar);
+        sei();
+    }
+  forklaring: |
+    - $\text{UBRR} = f_{osc}/(16\cdot\text{BAUD}) - 1 = 31$ (DS162 s. 169).
+    - **URSEL0** må være 1 når UCSR0C skrives, fordi registeret deler adresse med UBRR0H (DS162 s. 184, 189).
+    - **UDRE0** gir beskjed når UDR0 kan ta et nytt tegn. Det løser kravet om at applikasjonen ikke skal overskrive et tegn som sendes (labmanual 3.1.4 a).
+    - **RX-interrupt + ringbuffer** varsler om mottak uten polling (3.1.4 b). Ett element står alltid tomt, slik at full og tom kan skilles. Indeksene er 8 bit, så lesing og skriving er atomisk på AVR.
+    - `rx_head`/`rx_tail` er `volatile` fordi de deles mellom ISR og hovedprogram.
+  alternativer: |
+    - En sendebuffer med UDRE-interrupt (UDRIE0) gjør `putchar` ikke-blokkerende.
+    - `FDEV_SETUP_STREAM` + `stdout = &uart_stream` i stedet for `fdevopen` (ingen malloc).
+    - U2X0 = 1 halverer delingen, slik at høyere baudrater får mindre feil på andre krystaller.
+  rubrikk:
+    - { punkt: "Riktig UBRR (31) og skriving til UBRR0H/L", poeng: 3 }
+    - { punkt: "8N1 med URSEL0 = 1", poeng: 3 }
+    - { punkt: "RXEN0, TXEN0 og RXCIE0", poeng: 2 }
+    - { punkt: "putchar venter på UDRE0", poeng: 3 }
+    - { punkt: "ISR leser UDR0 og lagrer i buffer (volatile)", poeng: 3 }
+    - { punkt: "getchar henter fra buffer", poeng: 2 }
+    - { punkt: "fdevopen og sei()", poeng: 1 }
+  dokumenter: [{ dok: atmega162, side: 169 }, { dok: atmega162, side: 186 }, { dok: atmega162, side: 189 }, { dok: labmanual, kap: "3.1.4" }]
+
+- id: C04
+  tittel: XMEM-init og SRAM-tilgang
+  niva: 2
+  mcu: atmega162
+  tema: [xmem, minne]
+  teori: [T06]
+  lab: [L2]
+  oppgave: |
+    1. `xmem_init()`: aktiver det eksterne minnegrensesnittet og masker bort PC4–PC7, slik at JTAG kan brukes (12-bit adressebuss).
+    2. `xmem_write(offset, data)` og `xmem_read(offset)`, der `offset` er relativt til SRAM-starten **0x1800** (anbefalt kart, 2 KiB).
+    3. `sram_check()`: skriv `(uint8_t)(i * 7 + 3)` til hver adresse, les alt tilbake etterpå og returner antall feil.
+  startkode: |
+    #include <avr/io.h>
+    #include <stdint.h>
+
+    #define SRAM_BASE 0x1800
+    #define SRAM_SIZE 0x0800
+
+    void xmem_init(void) { /* TODO */ }
+    void xmem_write(uint16_t offset, uint8_t data) { /* TODO */ }
+    uint8_t xmem_read(uint16_t offset) { return 0; /* TODO */ }
+    uint16_t sram_check(void) { return 0; /* TODO */ }
+  fasit: |
+    #include <avr/io.h>
+    #include <stdint.h>
+
+    #define SRAM_BASE 0x1800
+    #define SRAM_SIZE 0x0800
+
+    void xmem_init(void) {
+        MCUCR |= (1 << SRE);      /* External SRAM Enable */
+        SFIOR |= (1 << XMM2);     /* XMM2:0 = 100: A8–A11 brukes, PC4–PC7 frigjøres */
+    }
+
+    void xmem_write(uint16_t offset, uint8_t data) {
+        volatile uint8_t *ext = (volatile uint8_t *)SRAM_BASE;
+        if (offset < SRAM_SIZE) ext[offset] = data;
+    }
+
+    uint8_t xmem_read(uint16_t offset) {
+        volatile uint8_t *ext = (volatile uint8_t *)SRAM_BASE;
+        return (offset < SRAM_SIZE) ? ext[offset] : 0;
+    }
+
+    uint16_t sram_check(void) {
+        uint16_t errors = 0;
+        for (uint16_t i = 0; i < SRAM_SIZE; i++) xmem_write(i, (uint8_t)(i * 7 + 3));
+        for (uint16_t i = 0; i < SRAM_SIZE; i++)
+            if (xmem_read(i) != (uint8_t)(i * 7 + 3)) errors++;
+        return errors;
+    }
+  forklaring: |
+    - **SRE** (bit 7 i MCUCR) gir PORTA, PORTC, PD6/PD7 og PE1 til minnebussen (DS162 s. 30).
+    - **XMM2:0 = 100** i SFIOR gir 4 høye adressebit (A8–A11) og frigjør PC4–PC7 = JTAG (DS162 tabell 4 s. 32).
+    - `volatile` hindrer at kompilatoren fjerner eller slår sammen aksessene.
+    - Mønsteret `i * 7 + 3` varierer både lav og høy byte, slik at feil på adresselinjer oppdages. Lesingen skjer etter at alt er skrevet, så adresser som speiles over hverandre avsløres.
+  alternativer: |
+    - Bruk `rand()` med fast frø slik som labmanualen (fig. 21).
+    - Test med «walking ones» på data- og adresselinjene for å finne nøyaktig hvilken linje som feiler.
+  rubrikk:
+    - { punkt: "SRE i MCUCR", poeng: 2 }
+    - { punkt: "XMM2 i SFIOR (ikke XMM0)", poeng: 3 }
+    - { punkt: "volatile-peker til riktig base", poeng: 3 }
+    - { punkt: "Test som skriver alt før lesing", poeng: 2 }
+  dokumenter: [{ dok: atmega162, side: 30 }, { dok: atmega162, side: 32 }, { dok: labmanual, kap: "3.2" }]
+
+- id: C05
+  tittel: ADC-klokke fra Timer3 i CTC
+  niva: 2
+  mcu: atmega162
+  tema: [timer]
+  teori: [T08, T09]
+  lab: [L3]
+  oppgave: |
+    MAX156 trenger en klokke på CLK-pinnen. Lag en **2,4576 MHz** firkantpuls på **OC3A (PD4)** med Timer3 i CTC-modus og toggle på compare match. F_CPU = 4,9152 MHz.
+  startkode: |
+    #include <avr/io.h>
+
+    void adc_clock_init(void) {
+        /* TODO: PD4 som utgang, Timer3 CTC, toggle OC3A, prescaler og OCR3A */
+    }
+  fasit: |
+    #include <avr/io.h>
+
+    void adc_clock_init(void) {
+        DDRD  |= (1 << PD4);                  /* OC3A må være utgang */
+        TCCR3A = (1 << COM3A0);               /* toggle OC3A ved compare match */
+        TCCR3B = (1 << WGM32) | (1 << CS30);  /* mode 4: CTC, TOP = OCR3A, clk/1 */
+        OCR3A  = 0;                           /* f = 4,9152 MHz / (2·1·(0+1)) = 2,4576 MHz */
+    }
+  forklaring: |
+    $f_{OC3A} = \dfrac{f_{clk}}{2N(1+\text{OCR3A})}$ (DS162 s. 119). Med N = 1 og OCR3A = 0 blir f = 2,4576 MHz, innenfor MAX156-området 0,5–5 MHz.
+    WGM33:0 = 0100 gir CTC med OCR3A som TOP (tabell 56 s. 130). COM3A1:0 = 01 toggler OC3A (s. 128). CS32:0 = 001 gir ingen prescaler (tabell 58 s. 132).
+  alternativer: |
+    - OC1A (PD5) med Timer1 tilsvarende (labmanual 3.3.5).
+    - Fast PWM med 50 % duty gir samme frekvens med andre registerverdier.
+    - Lavere klokke (OCR3A = 1 gir 1,2288 MHz) gir lengre konverteringstid, men er mer robust på breadboard.
+  rubrikk:
+    - { punkt: "PD4 som utgang", poeng: 2 }
+    - { punkt: "CTC (WGM32) i TCCR3B", poeng: 3 }
+    - { punkt: "Toggle (COM3A0)", poeng: 3 }
+    - { punkt: "Riktig prescaler og OCR3A med begrunnelse", poeng: 2 }
+  dokumenter: [{ dok: atmega162, side: 119 }, { dok: atmega162, side: 128 }, { dok: atmega162, side: 130 }, { dok: atmega162, side: 132 }]
+
+- id: C06
+  tittel: 100 Hz-tick med Timer0 CTC og en 10 Hz-oppgave
+  niva: 2
+  mcu: atmega162
+  tema: [timer, interrupt]
+  teori: [T08, T07]
+  lab: [L9]
+  oppgave: |
+    F_CPU = 4,9152 MHz. Bruk **Timer0 i CTC** med compare-interrupt for å lage en 100 Hz «tick». Hovedløkken skal kjøre `task_10hz()` hver tiende tick.
+    Finn prescaler og OCR0 som gir **nøyaktig** 100 Hz.
+  startkode: |
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+    #include <stdint.h>
+
+    void task_10hz(void);
+
+    void timer0_init(void) {
+        /* TODO */
+    }
+
+    int main(void) {
+        timer0_init();
+        while (1) {
+            /* TODO */
+        }
+    }
+  fasit: |
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+    #include <stdint.h>
+
+    void task_10hz(void);
+
+    static volatile uint8_t tick = 0;
+
+    ISR(TIMER0_COMP_vect) {
+        tick = 1;                                       /* bare sett flagg */
+    }
+
+    void timer0_init(void) {
+        TCCR0 = (1 << WGM01) | (1 << CS02) | (1 << CS00); /* CTC, clk/1024 */
+        OCR0  = 47;                                     /* 4 915 200 / (1024 · 48) = 100 Hz */
+        TIFR  = (1 << OCF0);                            /* nullstill eventuelt gammelt flagg */
+        TIMSK |= (1 << OCIE0);                          /* compare match-interrupt på */
+    }
+
+    int main(void) {
+        uint8_t count = 0;
+        timer0_init();
+        sei();
+        while (1) {
+            if (tick) {
+                tick = 0;
+                if (++count >= 10) { count = 0; task_10hz(); }
+            }
+        }
+    }
+  forklaring: |
+    - CTC-frekvens for interruptet: $f = \dfrac{f_{clk}}{N(1+\text{OCR0})}$. Med N = 1024 blir $4\,915\,200/1024 = 4800$, og $4800/48 = 100$. OCR0 = 47 gir altså **eksakt** 100 Hz.
+    - Mindre prescaler går ikke: N = 256 krever 1 + OCR0 = 192 (går), men N = 64 krever 768 > 256. Begge 256 og 1024 er gyldige.
+    - TCCR0 (DS162 s. 100): WGM01 = 1 og WGM00 = 0 gir CTC. CS02:0 = 101 gir clk/1024 (s. 102).
+    - ISR-en setter bare et flagg. Arbeidet skjer i hovedløkken. `tick` er `volatile`.
+    - `TIFR = (1 << OCF0)` nullstiller **bare** OCF0. Flagg nullstilles ved å skrive 1.
+  alternativer: |
+    - N = 256 med OCR0 = 191.
+    - Timer1 eller Timer3 (16 bit) kan gi 10 Hz direkte.
+    - Normal modus med overflow gir 4 915 200/(1024·256) = 18,75 Hz, som ikke er et pent tall. Derfor brukes CTC.
+  rubrikk:
+    - { punkt: "CTC-modus (WGM01)", poeng: 2 }
+    - { punkt: "Prescaler og OCR0 gir eksakt 100 Hz, med utregning", poeng: 3 }
+    - { punkt: "OCIE0 i TIMSK og sei()", poeng: 2 }
+    - { punkt: "Riktig ISR-navn (TIMER0_COMP_vect) som bare setter volatile flagg", poeng: 2 }
+    - { punkt: "Teller til 10 i hovedløkken", poeng: 1 }
+  dokumenter: [{ dok: atmega162, side: 100 }, { dok: atmega162, side: 102 }, { dok: atmega162, side: 103 }]
+
+- id: C07
+  tittel: Flerrate-system fra Timer1 CTC (50 Hz og 10 Hz)
+  niva: 2
+  mcu: atmega162
+  tema: [timer, interrupt]
+  teori: [T08]
+  lab: [L9]
+  oppgave: |
+    F_CPU = 4,9152 MHz. Sett opp Timer1 i CTC (TOP = OCR1A) med compare A-interrupt på **100 Hz**. ISR-en skal sette to flagg: `flag_50hz` (hver 2. tick) og `flag_10hz` (hver 10. tick). Velg prescaler og OCR1A.
+  startkode: |
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+    #include <stdint.h>
+
+    volatile uint8_t flag_50hz = 0, flag_10hz = 0;
+
+    void timer1_init(void) {
+        /* TODO */
+    }
+
+    /* TODO: ISR */
+  fasit: |
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+    #include <stdint.h>
+
+    volatile uint8_t flag_50hz = 0, flag_10hz = 0;
+
+    void timer1_init(void) {
+        TCCR1A = 0;                                         /* ingen utgangspinne, WGM11:10 = 00 */
+        TCCR1B = (1 << WGM12) | (1 << CS11) | (1 << CS10);  /* mode 4 CTC, clk/64 */
+        OCR1A  = 767;                                       /* 4 915 200/(64·768) = 100 Hz */
+        TIMSK |= (1 << OCIE1A);
+    }
+
+    ISR(TIMER1_COMPA_vect) {
+        static uint8_t n = 0;
+        n++;
+        if ((n % 2) == 0)  flag_50hz = 1;
+        if (n >= 10) { flag_10hz = 1; n = 0; }
+    }
+  forklaring: |
+    - $1+\text{OCR1A} = \dfrac{4\,915\,200}{64\cdot 100} = 768$, så OCR1A = 767. Med N = 8 gir 6144 også eksakt (OCR1A = 6143).
+    - **WGM12** ligger i **TCCR1B**, ikke i TCCR1A. Det er en klassisk feil, også i et løsningsforslag (E21).
+    - En `static` lokal variabel i ISR-en beholder verdien mellom kallene.
+    - Hovedløkken sjekker og nullstiller flaggene og kjører oppgavene.
+  alternativer: |
+    - Bruk separate compare-kanaler (OCR1A og OCR1B) for to rater, men da kun med samme TOP.
+    - Én global tick-teller (`uint32_t ms`) og tidsstempler i hovedløkken. Den må leses atomisk.
+  rubrikk:
+    - { punkt: "WGM12 i TCCR1B (CTC)", poeng: 3 }
+    - { punkt: "Gyldig prescaler og OCR1A med utregning", poeng: 3 }
+    - { punkt: "OCIE1A i TIMSK", poeng: 1 }
+    - { punkt: "ISR TIMER1_COMPA_vect med riktige delingsforhold", poeng: 3 }
+  dokumenter: [{ dok: atmega162, side: 130 }, { dok: atmega162, side: 131 }, { dok: atmega162, side: 134 }]
+
+- id: C08
+  tittel: SPI-master med flere slaver
+  niva: 2
+  mcu: atmega162
+  tema: [spi]
+  teori: [T10]
+  lab: [L4, L5]
+  oppgave: |
+    Skriv en SPI-driver for ATmega162 som master, mode 0, $f_{osc}/16$. Tre slaver har aktiv lave chip select:
+
+    | Slave | CS-pinne |
+    |---|---|
+    | `SLAVE_IO` | PB4 |
+    | `SLAVE_OLED` | PB3 |
+    | `SLAVE_CAN` | PB2 |
+
+    Funksjoner:
+    - `spi_init()`
+    - `spi_select(slave)`: velger én og sørger for at de andre er av
+    - `spi_deselect()`
+    - `spi_transfer(byte)`: returnerer mottatt byte
+  startkode: |
+    #include <avr/io.h>
+    #include <stdint.h>
+
+    typedef enum { SLAVE_IO, SLAVE_OLED, SLAVE_CAN } spi_slave_t;
+
+    void spi_init(void) { /* TODO */ }
+    void spi_select(spi_slave_t s) { (void)s; /* TODO */ }
+    void spi_deselect(void) { /* TODO */ }
+    uint8_t spi_transfer(uint8_t data) { (void)data; return 0; /* TODO */ }
+  fasit: |
+    #include <avr/io.h>
+    #include <stdint.h>
+
+    typedef enum { SLAVE_IO, SLAVE_OLED, SLAVE_CAN } spi_slave_t;
+
+    #define CS_MASK ((1 << PB4) | (1 << PB3) | (1 << PB2))
+
+    void spi_init(void) {
+        DDRB  |= (1 << PB5) | (1 << PB7) | CS_MASK;   /* MOSI, SCK og CS ut. PB4 (SS) som utgang beholder master-modus */
+        DDRB  &= ~(1 << PB6);                         /* MISO inn */
+        PORTB |= CS_MASK;                             /* alle slaver av */
+        SPCR = (1 << SPE) | (1 << MSTR) | (1 << SPR0); /* master, mode 0 (CPOL = CPHA = 0), fosc/16 */
+        SPSR &= ~(1 << SPI2X);
+    }
+
+    void spi_deselect(void) {
+        PORTB |= CS_MASK;
+    }
+
+    void spi_select(spi_slave_t s) {
+        spi_deselect();                               /* aldri to aktive samtidig */
+        switch (s) {
+            case SLAVE_IO:   PORTB &= ~(1 << PB4); break;
+            case SLAVE_OLED: PORTB &= ~(1 << PB3); break;
+            case SLAVE_CAN:  PORTB &= ~(1 << PB2); break;
+        }
+    }
+
+    uint8_t spi_transfer(uint8_t data) {
+        SPDR = data;                                  /* skriving starter overføringen */
+        while (!(SPSR & (1 << SPIF)));                /* vent til 8 bit er skiftet */
+        return SPDR;                                  /* lesing (etter SPSR) nullstiller SPIF */
+    }
+  forklaring: |
+    - SPI-pinner (DS162): PB4 = SS, PB5 = MOSI, PB6 = MISO og PB7 = SCK. Som master må SS være utgang, eller holdes høy. Ellers kan MSTR nullstilles (s. 162–163).
+    - SPCR: SPE (på), MSTR (master), CPOL = CPHA = 0 (mode 0). SPR1:0 = 01 med SPI2X = 0 gir $f_{osc}/16$ ≈ 307 kHz (tabell 68 s. 163).
+    - SPIF settes når overføringen er ferdig, og nullstilles ved å lese SPSR og så SPDR (s. 164).
+    - `spi_select` deaktiverer alltid alle først, slik at MISO aldri drives av to slaver.
+  alternativer: |
+    - Interruptdrevet SPI (SPIE) for lange overføringer.
+    - Slave-tabell med port/pinne-par i stedet for switch.
+    - Høyere klokke for OLED og lavere for IO-board (40 µs/2 µs-krav).
+  rubrikk:
+    - { punkt: "Riktige pinneretninger inkl. SS som utgang", poeng: 2 }
+    - { punkt: "SPCR med SPE, MSTR og riktig klokkedeling", poeng: 3 }
+    - { punkt: "Alle CS høye ved init", poeng: 1 }
+    - { punkt: "select deaktiverer de andre", poeng: 2 }
+    - { punkt: "transfer: skriv SPDR, vent SPIF, returner SPDR", poeng: 2 }
+  dokumenter: [{ dok: atmega162, side: 162 }, { dok: atmega162, side: 163 }, { dok: atmega162, side: 164 }]
+
+- id: C09
+  tittel: Les joystick fra User-I/O board over SPI
+  niva: 3
+  mcu: atmega162
+  tema: [spi, protokoll]
+  teori: [T10]
+  lab: [L4]
+  oppgave: |
+    Bruk SPI-driveren fra C08 (deklarert under). F_CPU = 4,9152 MHz. Skriv `io_read_joystick()`, som sender kommando **0x03** til IO-kortets AVR og leser tre byte (X, Y, btn).
+    Overhold timingkravene: minst 40 µs fra kommandobyte til første databyte og minst 2 µs mellom databyter.
+  startkode: |
+    #define F_CPU 4915200UL
+    #include <util/delay.h>
+    #include <stdint.h>
+
+    typedef enum { SLAVE_IO, SLAVE_OLED, SLAVE_CAN } spi_slave_t;
+    void spi_select(spi_slave_t s);
+    void spi_deselect(void);
+    uint8_t spi_transfer(uint8_t data);
+
+    typedef struct { uint8_t x, y, btn; } joystick_t;
+
+    joystick_t io_read_joystick(void) {
+        joystick_t j = {0, 0, 0};
+        /* TODO */
+        return j;
+    }
+  fasit: |
+    #define F_CPU 4915200UL
+    #include <util/delay.h>
+    #include <stdint.h>
+
+    typedef enum { SLAVE_IO, SLAVE_OLED, SLAVE_CAN } spi_slave_t;
+    void spi_select(spi_slave_t s);
+    void spi_deselect(void);
+    uint8_t spi_transfer(uint8_t data);
+
+    typedef struct { uint8_t x, y, btn; } joystick_t;
+
+    joystick_t io_read_joystick(void) {
+        joystick_t j;
+        spi_select(SLAVE_IO);
+        spi_transfer(0x03);            /* kommando: joystick */
+        _delay_us(40);                 /* ≥ 40 µs før første databyte */
+        j.x = spi_transfer(0x00);      /* dummy-byte ut, data inn */
+        _delay_us(2);                  /* ≥ 2 µs mellom databyter */
+        j.y = spi_transfer(0x00);
+        _delay_us(2);
+        j.btn = spi_transfer(0x00);
+        spi_deselect();
+        return j;
+    }
+  forklaring: |
+    - SPI er full dupleks. For å **lese** må masteren sende dummy-byte (0x00), som gir klokke til slaven.
+    - Timingkravene gjelder fra slutten av siste bit i én byte til starten av neste (IO-manualen 3.2). Med `_delay_us` må F_CPU være definert **før** `util/delay.h`.
+    - CS holdes lav gjennom hele transaksjonen (kommando + data).
+  alternativer: |
+    - Generisk `io_command(cmd, buf, n)` for alle lesekommandoene (0x01–0x04, 0x07).
+    - Senk SPI-klokken så mye at kravet oppfylles automatisk. Da trengs ingen forsinkelser.
+  rubrikk:
+    - { punkt: "CS lav rundt hele transaksjonen", poeng: 2 }
+    - { punkt: "Riktig kommando 0x03", poeng: 2 }
+    - { punkt: "40 µs etter kommando og 2 µs mellom byte", poeng: 3 }
+    - { punkt: "Dummy-byte for å lese tre verdier", poeng: 3 }
+  dokumenter: [{ dok: ioboard, kap: "3.2" }]

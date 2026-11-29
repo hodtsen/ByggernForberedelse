@@ -7,7 +7,7 @@ nr: 9
 lab: [L3, L7]
 teori: [T08, T02, T15]
 kode: [C05, C11, C21]
-dokumenter: [atmega162, sam3x, max156, labmanual, iokort]
+dokumenter: [atmega162, sam3x, max156, labmanual, ioboard]
 kilder:
   - "Forelesning 1 (temaliste), forelesning 7 (s. 17–19, MCP3004) – Canvas"
   - "Labforelesning 2 (s. 20–25), labforelesning 4 (s. 8, 15–19) – Canvas"

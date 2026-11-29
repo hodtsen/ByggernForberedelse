@@ -1,0 +1,205 @@
+- id: A01
+  type: analyse
+  tittel: "Analyser: hvilken frekvens får LED-en?"
+  niva: 1
+  mcu: atmega162
+  tema: [timer]
+  teori: [T08]
+  oppgave: Les koden (F_CPU = 4,9152 MHz) og svar på spørsmålene.
+  kode: |
+    #include <avr/io.h>
+
+    void init(void) {
+        DDRB  |= (1 << PB0);                                /* OC0 */
+        TCCR0  = (1 << WGM01) | (1 << COM00) | (1 << CS02) | (1 << CS00);
+        OCR0   = 47;
+    }
+  felter:
+    - etikett: Timermodus (Normal/CTC/PWM)
+      svar: ["CTC"]
+      normaliser: tekst
+    - etikett: Prescaler
+      svar: ["1024"]
+      normaliser: tall
+    - etikett: Frekvens på compare match-hendelsene [Hz]
+      svar: ["100"]
+      normaliser: tall
+      toleranse: 0.01
+    - etikett: Frekvens på firkantpulsen på OC0/PB0 [Hz]
+      svar: ["50"]
+      normaliser: tall
+      toleranse: 0.01
+  forklaring: |
+    WGM01 = 1, WGM00 = 0 gir CTC. CS02:0 = 101 gir clk/1024. COM01:0 = 01 toggler OC0 ved compare match.
+    Compare-hendelsene kommer med $4\,915\,200/(1024\cdot 48) = 100$ Hz. Toggling halverer, så pulsen på pinnen blir **50 Hz**: $f_{OC0} = f_{clk}/(2N(1+\text{OCR0}))$.
+  dokumenter: [{ dok: atmega162, side: 100 }, { dok: atmega162, side: 102 }]
+
+- id: A02
+  type: analyse
+  tittel: "Analyser: hvilken baudrate?"
+  niva: 1
+  mcu: atmega162
+  tema: [uart]
+  teori: [T11]
+  oppgave: F_CPU = 4,9152 MHz. Hvilken baudrate og hvilket rammeformat gir koden?
+  kode: |
+    #include <avr/io.h>
+
+    void uart_init(void) {
+        UBRR0H = 0;
+        UBRR0L = 7;
+        UCSR0A = 0;                                           /* U2X0 = 0 */
+        UCSR0B = (1 << RXEN0) | (1 << TXEN0);
+        UCSR0C = (1 << URSEL0) | (1 << UPM01) | (1 << USBS0) | (1 << UCSZ01) | (1 << UCSZ00);
+    }
+  felter:
+    - etikett: Baudrate
+      svar: ["38400"]
+      normaliser: tall
+    - etikett: Antall databit
+      svar: ["8"]
+      normaliser: tall
+    - etikett: Paritet (ingen/jevn/odde)
+      svar: ["jevn", "even"]
+      normaliser: tekst
+    - etikett: Antall stoppbit
+      svar: ["2"]
+      normaliser: tall
+  forklaring: |
+    BAUD = $f_{osc}/(16(\text{UBRR}+1)) = 4\,915\,200/128 = 38\,400$.
+    UCSZ01:00 = 11 (med UCSZ02 = 0) gir 8 bit. UPM01:00 = 10 gir **jevn** paritet. USBS0 = 1 gir 2 stoppbit. Rammen er altså **8E2**.
+  dokumenter: [{ dok: atmega162, side: 169 }, { dok: atmega162, side: 190 }]
+
+- id: A03
+  type: analyse
+  tittel: "Analyser: SPI-modus og klokke"
+  niva: 2
+  mcu: atmega162
+  tema: [spi]
+  teori: [T10]
+  oppgave: F_CPU = 4,9152 MHz. Hvilken SPI-modus og SCK-frekvens gir koden?
+  kode: |
+    #include <avr/io.h>
+
+    void spi_init(void) {
+        DDRB |= (1 << PB4) | (1 << PB5) | (1 << PB7);
+        SPCR  = (1 << SPE) | (1 << MSTR) | (1 << CPHA) | (1 << SPR1);
+        SPSR |= (1 << SPI2X);
+    }
+  felter:
+    - etikett: SPI-modus (0–3)
+      svar: ["1"]
+      normaliser: tall
+    - etikett: Klokkedeling (f_osc / ?)
+      svar: ["32"]
+      normaliser: tall
+    - etikett: SCK [kHz]
+      svar: ["153.6"]
+      normaliser: tall
+      toleranse: 0.05
+    - etikett: Hvilken flanke sampler data (stigende/fallende)?
+      svar: ["fallende", "falling"]
+      normaliser: tekst
+  forklaring: |
+    CPOL = 0 og CPHA = 1 gir **mode 1**: SCK er lav i hvile, data settes ut på stigende og samples på **fallende** flanke (tabell 66/67 og fig. 74).
+    SPI2X = 1, SPR1 = 1, SPR0 = 0 gir $f_{osc}/32$ (tabell 68 s. 163), altså $4\,915\,200/32 = 153{,}6$ kHz.
+  dokumenter: [{ dok: atmega162, side: 163 }]
+
+- id: A04
+  type: analyse
+  tittel: "Analyser: hva skjer på bussen?"
+  niva: 2
+  mcu: atmega162
+  tema: [xmem, minne]
+  teori: [T06]
+  oppgave: XMEM er satt opp med SRE = 1 og XMM2:0 = 100. Anbefalt kart (ADC A11 = 0, SRAM A11 = 1). Hva skjer når linjen under kjøres?
+  kode: |
+    #include <stdint.h>
+
+    void f(void) {
+        *(volatile uint8_t *)0x1C05 = 0x3A;
+    }
+  felter:
+    - etikett: Adresse på den eksterne bussen (hex)
+      svar: ["0xC05", "C05"]
+      normaliser: hex
+    - etikett: Byte som låses i latchen (hex)
+      svar: ["0x05", "05", "5"]
+      normaliser: hex
+    - etikett: Enhet som velges
+      svar: ["SRAM"]
+      normaliser: tekst
+    - etikett: Kontrollsignal som pulser (RD/WR)
+      svar: ["WR", "/WR"]
+      normaliser: tekst
+  forklaring: |
+    A12 er maskert bort, så bussen ser 0xC05. A11 = 1 (0xC = 1100) gir SRAM. ALE høy → lav låser 0x05 i latchen. Så legges 0x3A på AD0–7, og **/WR** pulser lavt. SRAM-adressen blir offset 0x405 (1029) fra 0x1800.
+  dokumenter: [{ dok: atmega162, side: 28 }, { dok: atmega162, side: 32 }]
+
+- id: A05
+  type: analyse
+  tittel: "Analyser: dekode CAN_BR"
+  niva: 3
+  mcu: sam3x
+  tema: [can, bittiming]
+  teori: [T12]
+  oppgave: MCK = 84 MHz. Hva gir CAN_BR-verdien under?
+  kode: |
+    #include "sam.h"
+
+    void can_timing(void) {
+        CAN0->CAN_BR = 0x00290651;
+    }
+  felter:
+    - etikett: BRP (desimal)
+      svar: ["41"]
+      normaliser: tall
+    - etikett: Antall TQ per bit
+      svar: ["16"]
+      normaliser: tall
+    - etikett: Bitrate [kbit/s]
+      svar: ["125"]
+      normaliser: tall
+    - etikett: Samplingspunkt [%]
+      svar: ["87.5"]
+      normaliser: tall
+      toleranse: 0.1
+  forklaring: |
+    0x00290651: BRP = 0x29 = 41 (bit 22:16), PROPAG = 6 (bit 10:8), PHASE1 = 5 (bit 6:4), PHASE2 = 1 (bit 2:0) og SJW = 0.
+    TQ = 42/84 MHz = 0,5 µs. Segmentene er 1 + 7 + 6 + 2 = 16 TQ = 8 µs, som gir **125 kbit/s**. Samplingspunktet er 14/16 = **87,5 %**.
+  dokumenter: [{ dok: sam3x, side: 1223 }]
+
+- id: A06
+  type: analyse
+  tittel: "Analyser: PWM-frekvens og duty"
+  niva: 2
+  mcu: atmega162
+  tema: [timer, pwm]
+  teori: [T08]
+  oppgave: F_CPU = 8 MHz. Hvilken frekvens og duty cycle får signalet på OC1A?
+  kode: |
+    #include <avr/io.h>
+
+    void pwm_init(void) {
+        DDRD  |= (1 << PD5);                                   /* OC1A */
+        TCCR1A = (1 << COM1A1) | (1 << WGM11);
+        TCCR1B = (1 << WGM13) | (1 << WGM12) | (1 << CS11) | (1 << CS10);
+        ICR1   = 2499;
+        OCR1A  = 624;
+    }
+  felter:
+    - etikett: WGM-modus (nummer)
+      svar: ["14"]
+      normaliser: tall
+    - etikett: PWM-frekvens [Hz]
+      svar: ["50"]
+      normaliser: tall
+      toleranse: 0.01
+    - etikett: Duty cycle [%]
+      svar: ["25"]
+      normaliser: tall
+      toleranse: 0.1
+  forklaring: |
+    WGM13:0 = 1110 gir **mode 14**, fast PWM med TOP = ICR1. CS12:0 = 011 gir clk/64.
+    $f = 8\cdot10^6/(64\cdot 2500) = 50$ Hz. COM1A1:0 = 10 er ikke-inverterende, så høytiden er OCR1A + 1 = 625 tellinger. Duty = 625/2500 = **25 %**.
+  dokumenter: [{ dok: atmega162, side: 120 }, { dok: atmega162, side: 130 }]

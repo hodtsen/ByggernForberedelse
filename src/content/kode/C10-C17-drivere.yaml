@@ -1,0 +1,603 @@
+- id: C10
+  tittel: MCP2515-driver – instruksjonssettet
+  niva: 3
+  mcu: atmega162
+  tema: [can, spi]
+  teori: [T12, T10]
+  lab: [L5]
+  oppgave: |
+    Implementer det nederste laget av CAN-driveren med SPI-funksjonene fra C08 (deklarert):
+    - `mcp2515_reset()`
+    - `mcp2515_read(addr)`
+    - `mcp2515_write(addr, data)`
+    - `mcp2515_bit_modify(addr, mask, data)`
+    - `mcp2515_rts(buffer)` (0–2)
+    - `mcp2515_read_status()`
+    - `mcp2515_init()`, som resetter, sjekker at kontrolleren er i configuration-modus (CANSTAT.OPMOD = 100) og setter loopback. Returnerer 0 ved suksess og 1 ved feil.
+  startkode: |
+    #define F_CPU 4915200UL
+    #include <util/delay.h>
+    #include <stdint.h>
+
+    typedef enum { SLAVE_IO, SLAVE_OLED, SLAVE_CAN } spi_slave_t;
+    void spi_select(spi_slave_t s);
+    void spi_deselect(void);
+    uint8_t spi_transfer(uint8_t data);
+
+    #define MCP_CANSTAT 0x0E
+    #define MCP_CANCTRL 0x0F
+
+    void mcp2515_reset(void) { /* TODO */ }
+    uint8_t mcp2515_read(uint8_t addr) { (void)addr; return 0; /* TODO */ }
+    void mcp2515_write(uint8_t addr, uint8_t data) { (void)addr; (void)data; /* TODO */ }
+    void mcp2515_bit_modify(uint8_t addr, uint8_t mask, uint8_t data) { (void)addr; (void)mask; (void)data; /* TODO */ }
+    void mcp2515_rts(uint8_t buffer) { (void)buffer; /* TODO */ }
+    uint8_t mcp2515_read_status(void) { return 0; /* TODO */ }
+    uint8_t mcp2515_init(void) { return 1; /* TODO */ }
+  fasit: |
+    #define F_CPU 4915200UL
+    #include <util/delay.h>
+    #include <stdint.h>
+
+    typedef enum { SLAVE_IO, SLAVE_OLED, SLAVE_CAN } spi_slave_t;
+    void spi_select(spi_slave_t s);
+    void spi_deselect(void);
+    uint8_t spi_transfer(uint8_t data);
+
+    #define MCP_RESET       0xC0
+    #define MCP_READ        0x03
+    #define MCP_WRITE       0x02
+    #define MCP_BITMOD      0x05
+    #define MCP_RTS_BASE    0x80      /* 0x81 = TXB0, 0x82 = TXB1, 0x84 = TXB2 */
+    #define MCP_READ_STATUS 0xA0
+
+    #define MCP_CANSTAT 0x0E
+    #define MCP_CANCTRL 0x0F
+    #define MODE_MASK     0xE0
+    #define MODE_CONFIG   0x80
+    #define MODE_LOOPBACK 0x40
+
+    void mcp2515_reset(void) {
+        spi_select(SLAVE_CAN);
+        spi_transfer(MCP_RESET);
+        spi_deselect();
+        _delay_ms(1);                       /* oscillator start-up etter reset */
+    }
+
+    uint8_t mcp2515_read(uint8_t addr) {
+        spi_select(SLAVE_CAN);
+        spi_transfer(MCP_READ);
+        spi_transfer(addr);
+        uint8_t v = spi_transfer(0x00);
+        spi_deselect();
+        return v;
+    }
+
+    void mcp2515_write(uint8_t addr, uint8_t data) {
+        spi_select(SLAVE_CAN);
+        spi_transfer(MCP_WRITE);
+        spi_transfer(addr);
+        spi_transfer(data);
+        spi_deselect();
+    }
+
+    void mcp2515_bit_modify(uint8_t addr, uint8_t mask, uint8_t data) {
+        spi_select(SLAVE_CAN);
+        spi_transfer(MCP_BITMOD);
+        spi_transfer(addr);
+        spi_transfer(mask);
+        spi_transfer(data);
+        spi_deselect();
+    }
+
+    void mcp2515_rts(uint8_t buffer) {
+        if (buffer > 2) return;
+        spi_select(SLAVE_CAN);
+        spi_transfer(MCP_RTS_BASE | (1 << buffer));
+        spi_deselect();
+    }
+
+    uint8_t mcp2515_read_status(void) {
+        spi_select(SLAVE_CAN);
+        spi_transfer(MCP_READ_STATUS);
+        uint8_t s = spi_transfer(0x00);
+        spi_deselect();
+        return s;
+    }
+
+    uint8_t mcp2515_init(void) {
+        mcp2515_reset();
+        if ((mcp2515_read(MCP_CANSTAT) & MODE_MASK) != MODE_CONFIG)
+            return 1;                       /* selvtest feilet: sjekk SPI, CS og krystall */
+        /* her: CNF1–3, masker/filtre, CANINTE */
+        mcp2515_bit_modify(MCP_CANCTRL, MODE_MASK, MODE_LOOPBACK);
+        if ((mcp2515_read(MCP_CANSTAT) & MODE_MASK) != MODE_LOOPBACK)
+            return 1;
+        return 0;
+    }
+  forklaring: |
+    - Instruksjonsbytene følger DS21801G tabell 12-1. Hver instruksjon er én CS-lav-periode.
+    - **RTS:** 0x80 | (1 << n) gir 0x81, 0x82 og 0x84 (0x87 sender alle).
+    - **Selvtesten** (labforelesning 3): etter RESET skal OPMOD i CANSTAT[7:5] være 100. Gir den noe annet, er SPI-koblingen eller modusen feil.
+    - **BIT MODIFY** med maske 0xE0 endrer bare REQOP[7:5] i CANCTRL.
+  alternativer: |
+    - Bruk `LOAD TX BUFFER` (0x40…) og `READ RX BUFFER` (0x90…) for raskere tilgang.
+    - Les flere registre i én READ (adressen inkrementeres automatisk).
+  rubrikk:
+    - { punkt: "Riktige instruksjonsbyte", poeng: 3 }
+    - { punkt: "CS lav rundt hver instruksjon", poeng: 2 }
+    - { punkt: "READ sender dummy for å lese", poeng: 2 }
+    - { punkt: "BIT MODIFY med adresse, maske, data", poeng: 2 }
+    - { punkt: "Init med reset, selvtest av CANSTAT og modusbytte", poeng: 3 }
+  dokumenter: [{ dok: mcp2515, kap: "12" }, { dok: mcp2515, kap: "10" }]
+
+- id: C11
+  tittel: MCP3004 SPI-ADC-driver (eksamen H25 oppg. 11)
+  niva: 3
+  mcu: atmega162
+  tema: [spi, adc, eksamen]
+  teori: [T10, T09]
+  lab: [L4]
+  oppgave: |
+    En **MCP3004** (4 kanaler, 10 bit, SPI mode 0,0) er koblet til ATmega162 (F_CPU = 6,5536 MHz) med CS på **PB4 (SS)**.
+    1. `SPI_Init()`: master, mode 0, $f_{osc}/4$.
+    2. `SPI_Transfer(data)`.
+    3. `MCP3004_Read(ch)`: single-ended måling på kanal 0–3. Returner 0xFFFF ved ugyldig kanal.
+
+    Protokoll (MCP3004-databladet): send **startbit** (0x01), så **SGL/DIFF + D2:D0** i de øverste bitene av neste byte, og så en dummy-byte. Resultatet er de 2 laveste bitene av byte 2 og hele byte 3.
+  startkode: |
+    #include <avr/io.h>
+    #include <stdint.h>
+
+    void SPI_Init(void) { /* TODO */ }
+    uint8_t SPI_Transfer(uint8_t data) { (void)data; return 0; /* TODO */ }
+    uint16_t MCP3004_Read(uint8_t ch) { (void)ch; return 0; /* TODO */ }
+  fasit: |
+    #include <avr/io.h>
+    #include <stdint.h>
+
+    void SPI_Init(void) {
+        DDRB  |= (1 << PB4) | (1 << PB5) | (1 << PB7);   /* SS (CS), MOSI, SCK ut */
+        DDRB  &= ~(1 << PB6);                            /* MISO inn */
+        PORTB |= (1 << PB4);                             /* CS høy (inaktiv) */
+        SPCR  = (1 << SPE) | (1 << MSTR);                /* mode 0, SPR1:0 = 00 */
+        SPSR &= ~(1 << SPI2X);                           /* fosc/4 = 1,6384 MHz */
+    }
+
+    uint8_t SPI_Transfer(uint8_t data) {
+        SPDR = data;
+        while (!(SPSR & (1 << SPIF)));
+        return SPDR;
+    }
+
+    uint16_t MCP3004_Read(uint8_t ch) {
+        if (ch > 3) return 0xFFFF;                       /* MCP3004 har bare CH0–CH3 */
+        PORTB &= ~(1 << PB4);                            /* CS lav */
+        SPI_Transfer(0x01);                              /* startbit */
+        uint8_t hi = SPI_Transfer((uint8_t)((1 << 7) | (ch << 4)));  /* SGL = 1, D2:D0 = ch */
+        uint8_t lo = SPI_Transfer(0x00);
+        PORTB |= (1 << PB4);                             /* CS høy */
+        return ((uint16_t)(hi & 0x03) << 8) | lo;        /* 10-bit resultat */
+    }
+  forklaring: |
+    - Dette er oppgaven fra H25 (17 p). Løsningsforslaget bruker de samme registrene: SPCR = (1<<SPE)|(1<<MSTR) og SPSR &= ~(1<<SPI2X), som gir $f_{osc}/4$ = 1,6384 MHz i mode 0.
+    - Byte-justeringen med startbit i første byte gjør at resultatets 10 bit havner som `B9 B8` nederst i byte 2 og `B7…B0` i byte 3.
+    - Kanalvalidering og typecast før skift (`(uint16_t)(hi & 0x03) << 8`) gir poeng i rubrikken.
+  alternativer: |
+    - Differensiell måling: SGL/DIFF = 0.
+    - Samle flere kanaler i én funksjon som fyller en tabell.
+    - En annen pinne som CS, men husk at PB4 (SS) da fortsatt må være utgang.
+  rubrikk:
+    - { punkt: "Pinneretning og CS høy ved init", poeng: 3 }
+    - { punkt: "SPCR/SPSR gir master, mode 0, fosc/4", poeng: 3 }
+    - { punkt: "SPI_Transfer med SPDR og SPIF", poeng: 3 }
+    - { punkt: "Riktig kommandosekvens (0x01, SGL|ch<<4, 0x00)", poeng: 4 }
+    - { punkt: "Maskering og sammensetting av 10 bit", poeng: 2 }
+    - { punkt: "CS-håndtering og kanalvalidering", poeng: 2 }
+  dokumenter: [{ dok: atmega162, side: 162 }, { dok: atmega162, side: 163 }, { dok: eksamen-h25, oppg: 11 }]
+
+- id: C12
+  tittel: Måle høy- og lavtid med input capture på Timer3 (H25 oppg. 12)
+  niva: 3
+  mcu: atmega162
+  tema: [timer, input-capture, interrupt, eksamen]
+  teori: [T08, T07]
+  lab: []
+  oppgave: |
+    En sensor (MAX6666) gir et PWM-signal på **ICP3 (PD3)**. Mål høytid `t1` og lavtid `t2` i timertellinger med **Timer3 input capture** og flankebytte. F_CPU = 6,5536 MHz og prescaler 32.
+    - `timer3_init()`: normal modus, start på stigende flanke og capture-interrupt på.
+    - ISR: beregn tid siden forrige flanke (modulær 16-bit differanse) og bytt flanke.
+  startkode: |
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+    #include <stdint.h>
+
+    volatile uint16_t t1 = 0, t2 = 0;      /* høy- og lavtid i tellinger */
+
+    void timer3_init(void) {
+        /* TODO */
+    }
+
+    /* TODO: ISR */
+  fasit: |
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+    #include <stdint.h>
+
+    volatile uint16_t t1 = 0, t2 = 0;      /* høy- og lavtid i tellinger */
+    static uint16_t last = 0;
+
+    void timer3_init(void) {
+        DDRD  &= ~(1 << PD3);                              /* ICP3 inngang */
+        TCCR3A = 0;                                        /* normal modus */
+        TCCR3B = (1 << ICES3) | (1 << CS31) | (1 << CS30) | (1 << CS32);  /* stigende flanke, clk/32 */
+        ETIFR  = (1 << ICF3);                              /* nullstill gammelt flagg (skriv 1) */
+        ETIMSK |= (1 << TICIE3);                           /* input capture-interrupt */
+    }
+
+    ISR(TIMER3_CAPT_vect) {
+        uint16_t now = ICR3;
+        uint16_t dt = now - last;                          /* modulær: riktig også over overflow */
+        last = now;
+        if (TCCR3B & (1 << ICES3)) {                       /* stigende flanke fanget: lavtid ferdig */
+            t2 = dt;
+            TCCR3B &= ~(1 << ICES3);                       /* neste: fallende */
+        } else {                                           /* fallende flanke: høytid ferdig */
+            t1 = dt;
+            TCCR3B |= (1 << ICES3);                        /* neste: stigende */
+        }
+        ETIFR = (1 << ICF3);                               /* flankebytte kan sette ICF3: nullstill */
+    }
+  forklaring: |
+    - **Timer3 clock select** (tabell 58 s. 132): CS32:0 = **111 gir clk/32** (Timer3 har /16 og /32, men ingen ekstern klokke). Tellingen går da med $6\,553\,600/32 = 204\,800$ Hz ≈ 4,88 µs per telling.
+    - **ICES3** i TCCR3B velger flanke (s. 131). **TICIE3** i ETIMSK aktiverer interruptet, og **ICF3** i ETIFR er flagget.
+    - Etter flankebytte kan ICF settes. Det må nullstilles ved å **skrive 1** (DS162 s. 114). Bruk `=`, ikke `|=`, ellers nullstilles andre satte flagg i ETIFR også.
+    - **Modulær differanse:** `uint16_t dt = now - last` blir riktig selv om telleren har gått rundt én gang, så lenge perioden er under 65 536 tellinger.
+    - `t1`/`t2` er 16-bit og deles med hovedprogrammet. De må leses atomisk (se C13).
+  alternativer: |
+    - Timer1 med ICP1 (PE0).
+    - Lagre tidsstempler og regn ut i hovedløkken.
+    - Støykansellering med ICNC3 (forsinker 4 klokker).
+  rubrikk:
+    - { punkt: "Riktig clock select for /32 på Timer3", poeng: 3 }
+    - { punkt: "ICES3 for startflanke og flankebytte i ISR", poeng: 4 }
+    - { punkt: "TICIE3 i ETIMSK og riktig ISR-navn", poeng: 3 }
+    - { punkt: "Leser ICR3 og modulær differanse", poeng: 3 }
+    - { punkt: "Nullstiller ICF3 med skriving av 1", poeng: 2 }
+    - { punkt: "volatile på delte variabler", poeng: 2 }
+  dokumenter: [{ dok: atmega162, side: 114 }, { dok: atmega162, side: 131 }, { dok: atmega162, side: 132 }, { dok: atmega162, side: 135 }, { dok: atmega162, side: 137 }, { dok: eksamen-h25, oppg: 12 }]
+
+- id: C13
+  tittel: Atomisk lesing og fastpunktsformel (MAX6666)
+  niva: 3
+  mcu: atmega162
+  tema: [interrupt, atomisk, fastpunkt, eksamen]
+  teori: [T07, T05]
+  lab: []
+  oppgave: |
+    ISR-en i C12 oppdaterer `t1` (høytid) og `t2` (lavtid). MAX6666 gir $T = 235 - 400\cdot\frac{t_1}{t_2}$ °C.
+    Skriv `int16_t MAX6666_Read(void)`, som
+    1. leser `t1` og `t2` **atomisk**,
+    2. returnerer temperaturen i hundredels grader ($T\cdot 100$) med heltallsaritmetikk, uten float,
+    3. returnerer `INT16_MIN` hvis `t2 == 0`.
+  startkode: |
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+    #include <stdint.h>
+
+    extern volatile uint16_t t1, t2;
+
+    int16_t MAX6666_Read(void) {
+        /* TODO */
+        return 0;
+    }
+  fasit: |
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+    #include <stdint.h>
+
+    extern volatile uint16_t t1, t2;
+
+    int16_t MAX6666_Read(void) {
+        uint16_t a, b;
+        uint8_t sreg = SREG;              /* ta vare på I-biten */
+        cli();
+        a = t1;                           /* 16-bit lesing = to instruksjoner: må beskyttes */
+        b = t2;
+        SREG = sreg;                      /* gjenopprett (slår på igjen bare hvis de var på) */
+
+        if (b == 0) return INT16_MIN;
+        /* T·100 = 23500 − 40000·t1/t2. 40000·65535 < 2^32, så uint32_t holder */
+        int32_t t100 = 23500L - (int32_t)((40000UL * a) / b);
+        return (int16_t)t100;
+    }
+  forklaring: |
+    - På AVR leses en 16-bit variabel med **to** 8-bit instruksjoner. Kommer interruptet mellom dem, får du lav byte fra én måling og høy byte fra en annen. Derfor `cli()` med lagring og gjenoppretting av SREG (eller `ATOMIC_BLOCK(ATOMIC_RESTORESTATE)` fra `util/atomic.h`).
+    - `t1` og `t2` må dessuten leses **samtidig**, slik at de hører til samme periode.
+    - **Fastpunkt:** multipliser med 100 før divisjon. `40000UL * a` tvinger 32-bit aritmetikk. Uten `UL` regner AVR i 16-bit `int`, og det renner over. Det er en av feilene i F04/F06.
+    - Løsningsforslaget til H25 bruker samme formel med 32-bit heltall.
+  alternativer: |
+    - `ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { a = t1; b = t2; }`.
+    - Kopier til en struct i ISR-en og sett et `volatile`-flagg, og les i hovedløkken.
+    - float er mulig, men tungt på AVR uten FPU.
+  rubrikk:
+    - { punkt: "Atomisk lesing med SREG/cli eller ATOMIC_BLOCK", poeng: 5 }
+    - { punkt: "Begge verdier i samme kritiske seksjon", poeng: 2 }
+    - { punkt: "32-bit mellomregning uten overflow", poeng: 4 }
+    - { punkt: "Riktig formel ×100", poeng: 4 }
+    - { punkt: "Håndterer t2 = 0", poeng: 2 }
+  dokumenter: [{ dok: eksamen-h25, oppg: 12 }]
+
+- id: C14
+  tittel: Servo-PWM med Timer1 fast PWM (mode 15) på ATmega162
+  niva: 3
+  mcu: atmega162
+  tema: [timer, pwm, servo]
+  teori: [T08, T15]
+  lab: [L7]
+  oppgave: |
+    F_CPU = **8 MHz**. Lag et 50 Hz servosignal på **OC1B (PE2)** med Timer1 i **fast PWM mode 15** (TOP = OCR1A), ikke-inverterende.
+    - `servo_init()`: oppsett med 1,5 ms startpuls.
+    - `servo_set_us(us)`: pulsbredde i µs, begrenset til 900–2100 µs.
+  startkode: |
+    #include <avr/io.h>
+    #include <stdint.h>
+
+    void servo_init(void) { /* TODO */ }
+    void servo_set_us(uint16_t us) { (void)us; /* TODO */ }
+  fasit: |
+    #include <avr/io.h>
+    #include <stdint.h>
+
+    void servo_init(void) {
+        DDRE  |= (1 << PE2);                                        /* OC1B ut */
+        TCCR1A = (1 << COM1B1) | (1 << WGM11) | (1 << WGM10);       /* ikke-inv. på OC1B, WGM 1111 */
+        TCCR1B = (1 << WGM13) | (1 << WGM12) | (1 << CS11);         /* mode 15, clk/8 → 1 MHz (1 µs) */
+        OCR1A  = 19999;                                             /* TOP: 20 000 µs = 50 Hz */
+        OCR1B  = 1500;                                              /* 1,5 ms midtstilling */
+    }
+
+    void servo_set_us(uint16_t us) {
+        if (us < 900)  us = 900;
+        if (us > 2100) us = 2100;
+        OCR1B = us;                                                 /* dobbeltbufret, oppdateres ved BOTTOM */
+    }
+  forklaring: |
+    - **Mode 15** (WGM13:0 = 1111) er fast PWM med **OCR1A som TOP** (tabell 56 s. 130). Kanal A blir da opptatt som TOP, og utgangen må tas fra OC1B.
+    - $f = \dfrac{f_{clk}}{N(1+\text{TOP})} = \dfrac{8\cdot10^6}{8\cdot 20\,000} = 50$ Hz. Med N = 8 er én telling 1 µs, så OCR1B = pulsbredden i µs.
+    - COM1B1:0 = 10 gir ikke-inverterende: høy fra BOTTOM til compare match. Høytiden er (OCR1B + 1) tellinger, altså 1 µs mer. Det er neglisjerbart her.
+    - Programvaregrensen beskytter servoen (labmanual 3.7.7).
+  alternativer: |
+    - **Mode 14** (TOP = ICR1) frigjør OCR1A, slik at både OC1A og OC1B kan lage PWM med samme periode (E22 brukte mode 15, E21 mode 14).
+    - Prescaler 64 gir 8 µs oppløsning (TOP = 2499), som er grovere.
+  rubrikk:
+    - { punkt: "Riktige WGM-bit fordelt på TCCR1A og TCCR1B", poeng: 3 }
+    - { punkt: "COM1B1 (ikke-inverterende på OC1B) og PE2 som utgang", poeng: 2 }
+    - { punkt: "Prescaler og TOP gir 50 Hz, med utregning", poeng: 3 }
+    - { punkt: "Pulsbredde og grenser i servo_set_us", poeng: 2 }
+  dokumenter: [{ dok: atmega162, side: 120 }, { dok: atmega162, side: 128 }, { dok: atmega162, side: 130 }]
+
+- id: C15
+  tittel: Pulstelling med Timer1 på ekstern klokke (H24-stil)
+  niva: 3
+  mcu: atmega162
+  tema: [timer, teller]
+  teori: [T08, T09]
+  lab: []
+  oppgave: |
+    En lyssensor med frekvensutgang (f.eks. TSL235) er koblet til **T1 (PB1)**. F_CPU = 4,9152 MHz.
+    - Timer1 skal **telle stigende flanker** på T1.
+    - Timer3 skal gi et interrupt hver **100 ms** (CTC). I ISR-en leses og nullstilles TCNT1, og frekvensen lagres i Hz.
+  startkode: |
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+    #include <stdint.h>
+
+    volatile uint32_t freq_hz = 0;
+
+    void counter_init(void) {
+        /* TODO: Timer1 ekstern klokke, Timer3 CTC 10 Hz */
+    }
+
+    /* TODO: ISR */
+  fasit: |
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+    #include <stdint.h>
+
+    volatile uint32_t freq_hz = 0;
+
+    void counter_init(void) {
+        DDRB  &= ~(1 << PB1);                                 /* T1 inngang */
+        TCCR1A = 0;
+        TCCR1B = (1 << CS12) | (1 << CS11) | (1 << CS10);     /* ekstern klokke på T1, stigende flanke */
+        TCNT1  = 0;
+
+        TCCR3A = 0;
+        TCCR3B = (1 << WGM32) | (1 << CS31) | (1 << CS30);    /* CTC, clk/64 → 76 800 Hz */
+        OCR3A  = 7679;                                        /* 76 800 / 7680 = 10 Hz */
+        ETIMSK |= (1 << OCIE3A);
+    }
+
+    ISR(TIMER3_COMPA_vect) {
+        uint16_t n = TCNT1;               /* antall flanker siste 100 ms */
+        TCNT1 = 0;
+        freq_hz = (uint32_t)n * 10;       /* pulser per 0,1 s → Hz */
+    }
+  forklaring: |
+    - CS12:0 = **111** gir ekstern klokke på T1, stigende flanke (tabell 57 s. 132). Timeren blir da en **teller**.
+    - Timer3: $1 + \text{OCR3A} = \dfrac{4\,915\,200}{64\cdot 10} = 7680$, så OCR3A = 7679. **OCIE3A** ligger i **ETIMSK** (s. 135).
+    - Maks målbar frekvens med 16-bit teller over 100 ms er 655 kHz. Den eksterne klokken samples av systemklokken og må være godt under $f_{clk}/2$.
+    - `freq_hz` er 32-bit og må leses atomisk i hovedprogrammet.
+  alternativer: |
+    - Mål **perioden** med input capture for lave frekvenser (bedre oppløsning).
+    - La TCNT1 gå fritt og regn differanse, i stedet for å nullstille (unngår tap av flanker mens du skriver).
+  rubrikk:
+    - { punkt: "Timer1 med ekstern klokke (CS12:0 = 111)", poeng: 3 }
+    - { punkt: "Timer3 CTC 10 Hz med riktig OCR3A", poeng: 3 }
+    - { punkt: "OCIE3A i ETIMSK og riktig ISR", poeng: 2 }
+    - { punkt: "Leser, nullstiller og skalerer til Hz", poeng: 2 }
+  dokumenter: [{ dok: atmega162, side: 132 }, { dok: atmega162, side: 135 }]
+
+- id: C16
+  tittel: Pakking av måledata i CAN-meldinger
+  niva: 2
+  mcu: generisk
+  tema: [can, bitoperasjoner, eksamen]
+  teori: [T12, T05]
+  lab: [L5, L6]
+  oppgave: |
+    En sensornode har én temperatur (`int16_t`, hundredels grader) og fire trykk (`uint16_t`). Alt skal sendes over CAN med **big-endian** byte-rekkefølge (MSB først).
+    1. `pack_u16_be(buf, v)` og `unpack_u16_be(buf)`.
+    2. `make_messages(temp, p[4], &m_temp, &m_press)`: temperaturen i én melding (ID 0x101, 2 byte) og alle fire trykk i en annen (ID 0x102, 8 byte).
+  startkode: |
+    #include <stdint.h>
+
+    typedef struct { uint16_t id; uint8_t length; uint8_t data[8]; } can_msg_t;
+
+    void pack_u16_be(uint8_t *buf, uint16_t v) { (void)buf; (void)v; /* TODO */ }
+    uint16_t unpack_u16_be(const uint8_t *buf) { (void)buf; return 0; /* TODO */ }
+    void make_messages(int16_t temp, const uint16_t p[4], can_msg_t *mt, can_msg_t *mp) {
+        (void)temp; (void)p; (void)mt; (void)mp; /* TODO */
+    }
+  fasit: |
+    #include <stdint.h>
+
+    typedef struct { uint16_t id; uint8_t length; uint8_t data[8]; } can_msg_t;
+
+    void pack_u16_be(uint8_t *buf, uint16_t v) {
+        buf[0] = (uint8_t)(v >> 8);       /* MSB først */
+        buf[1] = (uint8_t)(v & 0xFF);
+    }
+
+    uint16_t unpack_u16_be(const uint8_t *buf) {
+        return (uint16_t)(((uint16_t)buf[0] << 8) | buf[1]);
+    }
+
+    void make_messages(int16_t temp, const uint16_t p[4], can_msg_t *mt, can_msg_t *mp) {
+        mt->id = 0x101;
+        mt->length = 2;
+        pack_u16_be(mt->data, (uint16_t)temp);   /* tos komplement bevares */
+
+        mp->id = 0x102;
+        mp->length = 8;                           /* 4 × 2 byte = maks lengde */
+        for (uint8_t i = 0; i < 4; i++)
+            pack_u16_be(&mp->data[2 * i], p[i]);
+    }
+  test: |
+    int main(void) {
+        uint8_t b[2];
+        pack_u16_be(b, 0x1234); assert(b[0] == 0x12 && b[1] == 0x34);
+        assert(unpack_u16_be(b) == 0x1234);
+        can_msg_t a, c; uint16_t p[4] = {1000, 0xABCD, 0, 65535};
+        make_messages(-2550, p, &a, &c);
+        assert(a.id == 0x101 && a.length == 2);
+        assert((int16_t)unpack_u16_be(a.data) == -2550);
+        assert(c.id == 0x102 && c.length == 8);
+        assert(c.data[2] == 0xAB && c.data[3] == 0xCD && c.data[6] == 0xFF);
+        for (int i = 0; i < 4; i++) assert(unpack_u16_be(&c.data[2*i]) == p[i]);
+        puts("C16 ok"); return 0;
+    }
+  forklaring: |
+    - En CAN-dataramme har **maks 8 byte**. 2 + 4·2 = 10 byte går ikke i én melding, så H25 oppg. 13 brukte to ID-er.
+    - Skift og maske gir en **bestemt byte-rekkefølge** uavhengig av CPU-arkitekturen. `memcpy` av en struct ville gitt little-endian på både AVR og ARM og eventuelt padding.
+    - Negative tall: tos komplement-bitmønsteret sendes uendret og tolkes tilbake med cast til `int16_t`.
+    - Lavere ID gir høyere prioritet. Velg ID-er etter hvor viktig meldingen er.
+  alternativer: |
+    - Union med `uint8_t data[8]` og `uint16_t w[4]` (handout CanMsg), men den gir maskinens endianness.
+    - Komprimer: f.eks. 12 bit per trykk gir 4·12 = 48 bit, og da får temperaturen plass i samme melding.
+  rubrikk:
+    - { punkt: "Korrekt big-endian pakking med skift og maske", poeng: 3 }
+    - { punkt: "Korrekt utpakking med cast før skift", poeng: 2 }
+    - { punkt: "Respekterer 8-byte-grensen (to meldinger)", poeng: 3 }
+    - { punkt: "Riktige ID-er og length", poeng: 2 }
+  dokumenter: [{ dok: can20b }, { dok: eksamen-h25, oppg: 13 }]
+
+- id: C17
+  tittel: Sensornode – hovedprogram (H25 oppg. 13)
+  niva: 3
+  mcu: atmega162
+  tema: [arkitektur, timer, can, eksamen]
+  teori: [T07, T08, T12]
+  lab: [L9]
+  oppgave: |
+    F_CPU = **6,5536 MHz**. Skriv hovedprogrammet til en sensornode som **hver 100 ms** (10 Hz):
+    1. leser temperatur (`MAX6666_Read()`) og fire trykk (`pressure_read(i)`),
+    2. sender dem over CAN som i C16 (`make_messages` + `can_send`).
+
+    Bruk **Timer1 i CTC** med compare A-interrupt som bare setter et flagg. Funksjonene under er gitt.
+  startkode: |
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+    #include <stdint.h>
+
+    typedef struct { uint16_t id; uint8_t length; uint8_t data[8]; } can_msg_t;
+    int16_t MAX6666_Read(void);
+    uint16_t pressure_read(uint8_t i);
+    void make_messages(int16_t temp, const uint16_t p[4], can_msg_t *mt, can_msg_t *mp);
+    void can_init(void);
+    void can_send(const can_msg_t *m);
+
+    int main(void) {
+        /* TODO */
+        while (1) { }
+    }
+  fasit: |
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+    #include <stdint.h>
+
+    typedef struct { uint16_t id; uint8_t length; uint8_t data[8]; } can_msg_t;
+    int16_t MAX6666_Read(void);
+    uint16_t pressure_read(uint8_t i);
+    void make_messages(int16_t temp, const uint16_t p[4], can_msg_t *mt, can_msg_t *mp);
+    void can_init(void);
+    void can_send(const can_msg_t *m);
+
+    static volatile uint8_t sample_flag = 0;
+
+    ISR(TIMER1_COMPA_vect) {
+        sample_flag = 1;
+    }
+
+    static void timer1_init(void) {
+        TCCR1A = 0;
+        TCCR1B = (1 << WGM12) | (1 << CS11) | (1 << CS10);   /* CTC, clk/64 = 102 400 Hz */
+        OCR1A  = 10239;                                      /* 102 400 / 10 240 = 10 Hz */
+        TIFR   = (1 << OCF1A);
+        TIMSK |= (1 << OCIE1A);
+    }
+
+    int main(void) {
+        can_init();
+        timer1_init();
+        sei();                                               /* etter all init */
+
+        while (1) {
+            if (sample_flag) {
+                sample_flag = 0;
+                int16_t t = MAX6666_Read();
+                uint16_t p[4];
+                for (uint8_t i = 0; i < 4; i++) p[i] = pressure_read(i);
+                can_msg_t mt, mp;
+                make_messages(t, p, &mt, &mp);
+                can_send(&mt);
+                can_send(&mp);
+            }
+        }
+    }
+  forklaring: |
+    - Dette er løsningen fra H25: TCCR1B = (1<<WGM12)|(1<<CS11)|(1<<CS10), OCR1A = 10239, OCIE1A i TIMSK og nullstilt OCF1A.
+    - $1+\text{OCR1A} = \dfrac{6\,553\,600}{64\cdot 10} = 10\,240$.
+    - **Arkitektur:** ISR-en setter bare et `volatile` flagg. Målinger og CAN-sending (som kan ta tid og bruke SPI) skjer i hovedløkken.
+    - **Init-rekkefølge:** periferier først og `sei()` til slutt, slik at ingen interrupt kommer før systemet er klart.
+  alternativer: |
+    - Prescaler 256: OCR1A = 2559.
+    - Send bare ved endring, eller bruk lavere rate for temperatur.
+  rubrikk:
+    - { punkt: "Timer1 CTC med riktig prescaler/OCR1A for 10 Hz", poeng: 4 }
+    - { punkt: "OCIE1A, riktig ISR og volatile flagg", poeng: 4 }
+    - { punkt: "Init-rekkefølge og sei() etter init", poeng: 2 }
+    - { punkt: "Hovedløkke som sjekker og nullstiller flagg", poeng: 3 }
+    - { punkt: "Leser alle sensorer og sender to meldinger (8-byte-grense)", poeng: 4 }
+  dokumenter: [{ dok: atmega162, side: 130 }, { dok: atmega162, side: 134 }, { dok: eksamen-h25, oppg: 13 }]

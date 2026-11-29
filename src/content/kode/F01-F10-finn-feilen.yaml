@@ -1,0 +1,463 @@
+- id: F01
+  type: finnfeil
+  tittel: "Finn feilen: MCU-en resetter hver gang timeren går over"
+  niva: 2
+  mcu: atmega162
+  tema: [timer, interrupt]
+  teori: [T07, T08]
+  lab: [L9]
+  oppgave: |
+    Programmet skal toggle PB0 ved hver overflow på **Timer0**. I stedet starter MCU-en på nytt med noen millisekunders mellomrom. Finn og rett feilen.
+  hint: Sammenlign hvilken timer som konfigureres og hvilken vektor ISR-en er knyttet til.
+  startkode: |
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+
+    ISR(TIMER1_OVF_vect) {
+        PORTB ^= (1 << PB0);
+    }
+
+    int main(void) {
+        DDRB |= (1 << PB0);
+        TCCR0 = (1 << CS02) | (1 << CS00);   /* normal, clk/1024 */
+        TIMSK |= (1 << TOIE0);
+        sei();
+        while (1) { }
+    }
+  fasit: |
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+
+    ISR(TIMER0_OVF_vect) {                   /* riktig vektor for Timer0 overflow */
+        PORTB ^= (1 << PB0);
+    }
+
+    int main(void) {
+        DDRB |= (1 << PB0);
+        TCCR0 = (1 << CS02) | (1 << CS00);   /* normal, clk/1024 */
+        TIMSK |= (1 << TOIE0);
+        sei();
+        while (1) { }
+    }
+  forklaring: |
+    **Feil:** interruptet for Timer0 overflow er aktivert (TOIE0), men ISR-en er definert for `TIMER1_OVF_vect`. Når Timer0 går over, finnes det ingen handler. avr-libc sender da en udefinert vektor til `__bad_interrupt`, som hopper til reset-vektoren, og MCU-en starter på nytt.
+    **Lærdom:** vektornavn, enable-bit og flagg må høre til **samme** timer. Lignende forvekslinger (TOV1 i stedet for TOV0) finnes i kursmateriell og løsningsforslag (se avviksregisteret).
+  rubrikk:
+    - { punkt: "Identifiserer feil vektor", poeng: 5 }
+    - { punkt: "Forklarer hvorfor det gir reset (__bad_interrupt)", poeng: 5 }
+  dokumenter: [{ dok: atmega162, side: 57 }, { dok: atmega162, side: 102 }]
+
+- id: F02
+  tittel: "Finn feilen: flagg forsvinner"
+  type: finnfeil
+  niva: 3
+  mcu: atmega162
+  tema: [timer, flagg]
+  teori: [T08]
+  lab: [L9]
+  oppgave: |
+    Hovedløkken poller **to** flagg fra Timer1 (OCF1A og TOV1) uten interrupt. Av og til «forsvinner» TOV1-hendelser. Finn feilen.
+  hint: Hvordan nullstilles et interruptflagg på AVR, og hva gjør read-modify-write med de andre bitene?
+  startkode: |
+    #include <avr/io.h>
+    #include <stdint.h>
+
+    volatile uint16_t overflows = 0, matches = 0;
+
+    void poll_timer1(void) {
+        if (TIFR & (1 << OCF1A)) {
+            matches++;
+            TIFR |= (1 << OCF1A);
+        }
+        if (TIFR & (1 << TOV1)) {
+            overflows++;
+            TIFR |= (1 << TOV1);
+        }
+    }
+  fasit: |
+    #include <avr/io.h>
+    #include <stdint.h>
+
+    volatile uint16_t overflows = 0, matches = 0;
+
+    void poll_timer1(void) {
+        if (TIFR & (1 << OCF1A)) {
+            matches++;
+            TIFR = (1 << OCF1A);             /* skriv 1 bare til denne biten */
+        }
+        if (TIFR & (1 << TOV1)) {
+            overflows++;
+            TIFR = (1 << TOV1);
+        }
+    }
+  forklaring: |
+    **Feil:** flagg i TIFR nullstilles ved å **skrive 1**. `TIFR |= (1 << OCF1A)` leser TIFR (der TOV1 kanskje alt er 1), ORer inn OCF1A og skriver tilbake. Da skrives 1 også til TOV1, og den hendelsen slettes før den er behandlet.
+    **Rett:** `TIFR = (1 << OCF1A);`, siden å skrive 0 til de andre bitene ikke påvirker dem (DS162 s. 135).
+    Løsningsforslagene bruker `TIFR |= …` ved init. Det er ufarlig der, men feil som vane.
+  rubrikk:
+    - { punkt: "Ser at |= nullstiller andre satte flagg", poeng: 6 }
+    - { punkt: "Retter til direkte skriving av 1", poeng: 4 }
+  dokumenter: [{ dok: atmega162, side: 135 }]
+
+- id: F03
+  tittel: "Finn feilen: koden kompilerer ikke for ATmega162"
+  type: finnfeil
+  niva: 1
+  mcu: atmega162
+  tema: [timer]
+  teori: [T08]
+  lab: []
+  startkode_kompilerer: false
+  oppgave: |
+    Koden er hentet fra et eksempel for en nyere AVR. Den kompilerer ikke med `-mmcu=atmega162`. Rett den slik at Timer1-compare A-interruptet aktiveres og flagget nullstilles.
+  hint: ATmega162 har ett felles maske- og flaggregister for Timer0, Timer1 og Timer2.
+  startkode: |
+    #include <avr/io.h>
+
+    void timer1_irq_on(void) {
+        TIFR1  = (1 << OCF1A);
+        TIMSK1 |= (1 << OCIE1A);
+    }
+  fasit: |
+    #include <avr/io.h>
+
+    void timer1_irq_on(void) {
+        TIFR   = (1 << OCF1A);      /* ATmega162: TIFR (felles) */
+        TIMSK |= (1 << OCIE1A);     /* ATmega162: TIMSK (felles) */
+    }
+  forklaring: |
+    **Feil:** `TIFR1`/`TIMSK1` finnes på nyere AVR-er (f.eks. ATmega328P). ATmega162 har felles **TIMSK/TIFR** for T/C0–2, og **ETIMSK/ETIFR** for Timer3 (DS162 s. 134–137).
+    Denne feilen finnes i et løsningsforslag (E23). På eksamen er registernavnene fra **ATmega162-databladet** det som gjelder.
+  rubrikk:
+    - { punkt: "Riktig register for ATmega162", poeng: 10 }
+  dokumenter: [{ dok: atmega162, side: 134 }, { dok: atmega162, side: 135 }]
+
+- id: F04
+  tittel: "Finn feilen: feil frekvens fra beregnet OCR"
+  type: finnfeil
+  niva: 2
+  mcu: atmega162
+  tema: [heltall, timer]
+  teori: [T05, T08]
+  lab: []
+  oppgave: |
+    Funksjonen skal regne ut OCR1A for CTC-frekvensen `f` med prescaler 64 ved F_CPU = 4,9152 MHz. For f = 10 Hz skal svaret være 7679, men det blir feil. Finn feilen.
+  hint: Hvor stor er F_CPU / 64? Hvor mye får plass i en uint16_t?
+  startkode: |
+    #include <stdint.h>
+    #define F_CPU 4915200UL
+
+    uint16_t ocr_for(uint16_t f) {
+        uint16_t timer_hz = F_CPU / 64;
+        return timer_hz / f - 1;
+    }
+  fasit: |
+    #include <stdint.h>
+    #define F_CPU 4915200UL
+
+    uint16_t ocr_for(uint16_t f) {
+        uint32_t timer_hz = F_CPU / 64;      /* 76 800 > 65 535: trenger 32 bit */
+        return (uint16_t)(timer_hz / f - 1);
+    }
+  forklaring: |
+    **Feil:** $4\,915\,200/64 = 76\,800$ får ikke plass i `uint16_t` (maks 65 535). Verdien blir $76\,800 - 65\,536 = 11\,264$, og resultatet blir 1125 i stedet for 7679.
+    **Rett:** bruk `uint32_t` for mellomresultatet. Kompilatoren advarer bare av og til (`-Wconversion`).
+  rubrikk:
+    - { punkt: "Finner overflow i 16-bit mellomresultat", poeng: 6 }
+    - { punkt: "Retter med 32-bit type", poeng: 4 }
+  dokumenter: []
+
+- id: F05
+  tittel: "Finn feilen: hovedløkken ser aldri flagget"
+  type: finnfeil
+  niva: 2
+  mcu: atmega162
+  tema: [volatile, interrupt]
+  teori: [T05, T07]
+  lab: [L9]
+  oppgave: |
+    Med `-Os` henger programmet i `while (!data_ready)`, selv om ISR-en kjører (sjekket med LED). Finn feilen.
+  hint: Hva antar kompilatoren om en variabel som ikke endres i løkken?
+  startkode: |
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+    #include <stdint.h>
+
+    uint8_t data_ready = 0;
+    uint8_t rx;
+
+    ISR(USART0_RXC_vect) {
+        rx = UDR0;
+        data_ready = 1;
+    }
+
+    uint8_t wait_byte(void) {
+        while (!data_ready) { }
+        data_ready = 0;
+        return rx;
+    }
+  fasit: |
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+    #include <stdint.h>
+
+    volatile uint8_t data_ready = 0;         /* endres i ISR */
+    volatile uint8_t rx;
+
+    ISR(USART0_RXC_vect) {
+        rx = UDR0;
+        data_ready = 1;
+    }
+
+    uint8_t wait_byte(void) {
+        while (!data_ready) { }
+        data_ready = 0;
+        return rx;
+    }
+  forklaring: |
+    **Feil:** uten `volatile` kan kompilatoren lese `data_ready` én gang til et register og løkke på kopien. Den «vet» ikke at en ISR kan endre variabelen.
+    **Rett:** variabler som deles med ISR (eller er maskinvareregistre/minnemappet I/O) skal være `volatile`. Dette spørres det om i H25 oppg. 1.
+  rubrikk:
+    - { punkt: "Identifiserer manglende volatile", poeng: 6 }
+    - { punkt: "Forklarer optimaliseringen", poeng: 4 }
+  dokumenter: []
+
+- id: F06
+  tittel: "Finn feilen: 32-bit-verdien fra fire byte blir feil"
+  type: finnfeil
+  niva: 2
+  mcu: atmega162
+  tema: [heltall, bitoperasjoner]
+  teori: [T05]
+  lab: [L5]
+  oppgave: |
+    `be32()` skal sette sammen fire mottatte CAN-byte (big-endian) til en `uint32_t`. På AVR blir de to øverste bytene alltid feil. Finn feilen.
+  hint: Hvilken type har `b[0]` etter heltallspromotering på AVR, og hvor mange bit har den?
+  startkode: |
+    #include <stdint.h>
+
+    uint32_t be32(const uint8_t *b) {
+        return (b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3];
+    }
+  fasit: |
+    #include <stdint.h>
+
+    uint32_t be32(const uint8_t *b) {
+        return ((uint32_t)b[0] << 24) | ((uint32_t)b[1] << 16)
+             | ((uint32_t)b[2] << 8)  |  (uint32_t)b[3];
+    }
+  forklaring: |
+    **Feil:** `b[0]` promoteres til `int`, som er **16 bit på AVR**. Å skifte 24 eller 16 plasser i en 16-bit `int` er udefinert eller gir 0, og bitene går tapt før resultatet konverteres til 32 bit. avr-gcc advarer: «left shift count >= width of type».
+    **Rett:** cast til `uint32_t` **før** skiftet. Samme problem gjelder `1 << 20` (bruk `1UL << 20`).
+    Koden virker på en PC, der `int` er 32 bit, men det skjuler feilen.
+  rubrikk:
+    - { punkt: "Forklarer int-promotering til 16 bit", poeng: 5 }
+    - { punkt: "Cast før skift", poeng: 5 }
+  dokumenter: []
+
+- id: F07
+  tittel: "Finn feilen: tilfeldige verdier fra IO-kortet"
+  type: finnfeil
+  niva: 2
+  mcu: atmega162
+  tema: [spi]
+  teori: [T10]
+  lab: [L4, L5]
+  oppgave: |
+    Etter at CAN ble lagt til, gir `io_read_buttons()` av og til tull. MCP2515 bruker samme SPI-buss. Finn feilen.
+  hint: Hvem driver MISO når begge CS-linjene er lave?
+  startkode: |
+    #include <avr/io.h>
+    #include <stdint.h>
+    #define F_CPU 4915200UL
+    #include <util/delay.h>
+
+    uint8_t spi_transfer(uint8_t d);
+    #define IO_CS  PB4
+    #define CAN_CS PB2
+
+    uint8_t can_status(void) {
+        PORTB &= ~(1 << CAN_CS);
+        spi_transfer(0xA0);
+        return spi_transfer(0x00);          /* CS frigjøres ikke */
+    }
+
+    uint8_t io_read_buttons(void) {
+        PORTB &= ~(1 << IO_CS);
+        spi_transfer(0x04);
+        _delay_us(40);
+        uint8_t r = spi_transfer(0x00);
+        PORTB |= (1 << IO_CS);
+        return r;
+    }
+  fasit: |
+    #include <avr/io.h>
+    #include <stdint.h>
+    #define F_CPU 4915200UL
+    #include <util/delay.h>
+
+    uint8_t spi_transfer(uint8_t d);
+    #define IO_CS  PB4
+    #define CAN_CS PB2
+
+    uint8_t can_status(void) {
+        PORTB &= ~(1 << CAN_CS);
+        spi_transfer(0xA0);
+        uint8_t s = spi_transfer(0x00);
+        PORTB |= (1 << CAN_CS);             /* frigjør slaven */
+        return s;
+    }
+
+    uint8_t io_read_buttons(void) {
+        PORTB &= ~(1 << IO_CS);
+        spi_transfer(0x04);
+        _delay_us(40);
+        uint8_t r = spi_transfer(0x00);
+        PORTB |= (1 << IO_CS);
+        return r;
+    }
+  forklaring: |
+    **Feil:** `can_status()` lar CAN_CS stå lav. Ved neste `io_read_buttons()` er **to slaver valgt samtidig**. Begge driver MISO (konflikt), og MCP2515 tolker også IO-kommandoen. IO-manualen advarer mot nettopp dette.
+    **Rett:** hver funksjon skal frigjøre CS når transaksjonen er ferdig. Gjør det i ett lag (`spi_select`/`spi_deselect`), så det ikke kan glemmes. En READ STATUS-instruksjon avsluttes av at CS går høy.
+  rubrikk:
+    - { punkt: "Finner CS som ikke frigjøres", poeng: 5 }
+    - { punkt: "Forklarer MISO-konflikt og feiltolkning", poeng: 5 }
+  dokumenter: [{ dok: ioboard, kap: "3" }]
+
+- id: F08
+  tittel: "Finn feilen: Node 2 kommer aldri på bussen"
+  type: finnfeil
+  niva: 3
+  mcu: generisk
+  tema: [can, bittiming]
+  teori: [T12]
+  lab: [L6]
+  oppgave: |
+    En student vil ha 16 TQ på SAM3X: Sync 1 + Prop 8 + PS1 7 + PS2 0, og skriver CAN_BR under. Node 2 synkroniserer aldri. Finn feilen og lag en gyldig fordeling med samme bitlengde og samplingspunkt nærmest mulig 87,5 %.
+  hint: Hva sier databladet om minste verdi for PHASE2? Og hvor mange bit har PROPAG og PHASE1?
+  startkode: |
+    #include <stdint.h>
+
+    /* BRP = 41, PROPAG = 7 (8 TQ), PHASE1 = 6 (7 TQ), PHASE2 = 0 */
+    const uint32_t can_br = (41u << 16) | (7u << 8) | (6u << 4) | 0u;
+  fasit: |
+    #include <stdint.h>
+
+    /* BRP = 41, PROPAG = 6 (7 TQ), PHASE1 = 5 (6 TQ), PHASE2 = 1 (2 TQ): 1+7+6+2 = 16 TQ, SP = 87,5 % */
+    const uint32_t can_br = (41u << 16) | (6u << 8) | (5u << 4) | 1u;   /* = 0x00290651 */
+  forklaring: |
+    **Feil:** PHASE2 = 0 er **ikke tillatt** på SAM3X (DS3X s. 1224). PS2 må være minst informasjonsbehandlingstiden, 2 TQ, altså PHASE2 ≥ 1. Med PS2 = 0 TQ er det heller ikke plass til resynkronisering etter samplingspunktet.
+    **Rett:** 1 + 7 + 6 + 2 = 16 TQ med samplingspunkt 14/16 = 87,5 %. Det matcher MCP2515-oppsettet (CNF = 0x03/0xAE/0x01), se C23.
+  rubrikk:
+    - { punkt: "Ser at PHASE2 = 0 er ugyldig", poeng: 5 }
+    - { punkt: "Gyldig fordeling med 16 TQ og riktig samplingspunkt", poeng: 5 }
+  dokumenter: [{ dok: sam3x, side: 1224 }]
+
+- id: F09
+  tittel: "Finn feilen: tapte CAN-meldinger og treg respons"
+  type: finnfeil
+  niva: 2
+  mcu: atmega162
+  tema: [interrupt, isr-design]
+  teori: [T07]
+  lab: [L9]
+  oppgave: |
+    Ekstern interrupt INT0 fra MCP2515 skal håndtere mottatte meldinger. Systemet mister meldinger, og UART-utskrift og OLED oppfører seg rart. Finn designfeilene i ISR-en og skriv den om.
+  hint: Hvor lang tid tar printf ved 9600 baud? Hva skjer hvis hovedløkken er midt i en SPI-overføring når ISR-en starter?
+  startkode: |
+    #define F_CPU 4915200UL
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+    #include <util/delay.h>
+    #include <stdio.h>
+    #include <stdint.h>
+
+    uint8_t mcp2515_read(uint8_t addr);
+    void mcp2515_bit_modify(uint8_t addr, uint8_t mask, uint8_t data);
+
+    ISR(INT0_vect) {
+        uint8_t d = mcp2515_read(0x66);        /* RXB0D0 */
+        printf("Mottatt: %u\n", d);
+        _delay_ms(50);
+        mcp2515_bit_modify(0x2C, 0x01, 0x00);  /* nullstill RX0IF */
+    }
+  fasit: |
+    #define F_CPU 4915200UL
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+    #include <stdio.h>
+    #include <stdint.h>
+
+    uint8_t mcp2515_read(uint8_t addr);
+    void mcp2515_bit_modify(uint8_t addr, uint8_t mask, uint8_t data);
+
+    volatile uint8_t can_pending = 0;
+
+    ISR(INT0_vect) {
+        can_pending = 1;                       /* kort: bare marker hendelsen */
+    }
+
+    void can_service(void) {                   /* kalles fra hovedløkken */
+        if (!can_pending) return;
+        can_pending = 0;
+        uint8_t d = mcp2515_read(0x66);        /* RXB0D0 */
+        mcp2515_bit_modify(0x2C, 0x01, 0x00);  /* nullstill RX0IF */
+        printf("Mottatt: %u\n", d);
+    }
+  forklaring: |
+    **Feil:**
+    1. `printf` i ISR: ved 9600 baud tar ~13 tegn ≈ 13 ms, og den kan også kollidere med printf i hovedløkken.
+    2. `_delay_ms(50)` i ISR blokkerer alle andre interrupts (globalt avslått i AVR-ISR), og nye meldinger går tapt.
+    3. SPI-trafikk i ISR kan bryte inn i en pågående SPI-transaksjon i hovedløkken (OLED/IO).
+
+    **Rett:** ISR-en setter et `volatile` flagg, og hovedløkken gjør arbeidet. «ISR-kjøretid er viktig» er påstanden fra H23 oppg. 6.
+  rubrikk:
+    - { punkt: "Påpeker blokkerende kall (printf/delay) i ISR", poeng: 4 }
+    - { punkt: "Påpeker SPI-konflikt", poeng: 3 }
+    - { punkt: "Flagg i ISR og arbeid i hovedløkken", poeng: 3 }
+  dokumenter: [{ dok: labmanual, kap: "2.2.5" }]
+
+- id: F10
+  tittel: "Finn feilen: sei() på feil sted"
+  type: finnfeil
+  niva: 1
+  mcu: atmega162
+  tema: [interrupt]
+  teori: [T07]
+  lab: []
+  startkode_kompilerer: false
+  oppgave: |
+    Koden kompilerer ikke. Rett den slik at interrupts slås på etter at timeren er konfigurert.
+  hint: Kan en funksjon kalles utenfor en funksjon i C?
+  startkode: |
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+
+    sei();
+
+    int main(void) {
+        TCCR1B = (1 << WGM12) | (1 << CS11) | (1 << CS10);
+        OCR1A  = 767;
+        TIMSK |= (1 << OCIE1A);
+        while (1) { }
+    }
+  fasit: |
+    #include <avr/io.h>
+    #include <avr/interrupt.h>
+
+    ISR(TIMER1_COMPA_vect) { }
+
+    int main(void) {
+        TCCR1B = (1 << WGM12) | (1 << CS11) | (1 << CS10);
+        OCR1A  = 767;
+        TIMSK |= (1 << OCIE1A);
+        sei();                       /* etter init, inne i en funksjon */
+        while (1) { }
+    }
+  forklaring: |
+    **Feil:** `sei()` er en makro for en instruksjon og må stå inne i en funksjon. På filnivå er bare deklarasjoner tillatt. Den samme plasseringsfeilen finnes i et løsningsforslag (E23).
+    **I tillegg:** når OCIE1A er på, må det finnes en ISR. Ellers gir det reset via `__bad_interrupt` (se F01). Og `sei()` skal komme **etter** at alle periferier er konfigurert.
+  rubrikk:
+    - { punkt: "Flytter sei() inn i main etter init", poeng: 6 }
+    - { punkt: "Legger til ISR for aktivert interrupt", poeng: 4 }
+  dokumenter: [{ dok: atmega162, side: 57 }]

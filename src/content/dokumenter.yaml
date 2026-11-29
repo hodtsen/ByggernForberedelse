@@ -1,0 +1,380 @@
+# Dokumentbibliotek – datakilde for bibliotekssiden og for «dokumenter»-referanser i kapitler/oppgaver.
+# Regler (planning/09): ingen NTNU-PDF-er (forelesninger, labslides, eksamener) publiseres. De vises med tilgang: canvas.
+# Offentlige dokumenter lenkes til kursets egen offentlige kopi (ttk4155.github.io) eller produsentens offisielle side.
+# sidetall = trykt sidetall i angitt versjon. Dyplenke #page=N forutsetter at PDF-sidetall = trykt sidetall (sjekkes i Fase 4).
+
+- id: atmega162
+  navn: ATmega162-datablad
+  type: datablad
+  kategori: Node 1
+  versjon: "2513L–AVR–03/2013"
+  beskrivelse: Komplett datablad for ATmega162. Registre, timere, SPI, USART, XMEM og interrupts. Det er dette databladet som gis som vedlegg på eksamen.
+  url: https://ttk4155.github.io/docs/datasheets/ATmega162-Microcontroller.pdf
+  kilde: Kursets nettside (produsentdokument)
+  tilgang: offentlig
+  kapitler: [T04, T05, T06, T07, T08, T10, T11, L1, L2, L3, L4, L5]
+  sider:
+    - { side: 26, til: 33, tema: "External Memory Interface (XMEM)", kapittel: T06 }
+    - { side: 30, tema: "MCUCR – SRE", kapittel: L2 }
+    - { side: 32, tema: "Tabell 4 – XMM2:0, frigjorte PORTC-pinner (JTAG)", kapittel: T06 }
+    - { side: 46, tema: "JTAG/On-chip debug og sleep", kapittel: T16 }
+    - { side: 57, til: 59, tema: "Interruptvektorer", kapittel: T07 }
+    - { side: 61, tema: "GICR", kapittel: T07 }
+    - { side: 63, til: 70, tema: "I/O-porter (DDRx, PORTx, PINx, PUD)", kapittel: T07 }
+    - { side: 84, tema: "MCUCR – ISC (eksterne interrupts)", kapittel: T07 }
+    - { side: 100, til: 103, tema: "Timer/Counter0: TCCR0, tabell 51, TIMSK/TIFR", kapittel: T08 }
+    - { side: 114, tema: "Input capture – nullstill ICF etter flankebytte", kapittel: T08 }
+    - { side: 119, tema: "CTC-modus (16-bit), frekvensformel", kapittel: T08 }
+    - { side: 120, tema: "Fast PWM (16-bit)", kapittel: T08 }
+    - { side: 128, til: 132, tema: "TCCR1A/B, TCCR3A/B, tabell 56 (WGM), 57/58 (klokkevalg)", kapittel: T08 }
+    - { side: 134, til: 137, tema: "TIMSK, ETIMSK, TIFR, ETIFR", kapittel: T08 }
+    - { side: 151, tema: "Tabell 64 – klokkevalg Timer2", kapittel: T08 }
+    - { side: 157, til: 165, tema: "SPI (SPCR s. 162, tabell 68 s. 163, SPSR s. 164)", kapittel: T10 }
+    - { side: 166, til: 196, tema: "USART (baud s. 169, UBRRH/UCSRC s. 184, tabell 82 s. 196)", kapittel: T11 }
+    - { side: 207, tema: "MCUCSR – JTD", kapittel: T16 }
+    - { side: 264, tema: "DC-karakteristikk (VIH, VOL, pull-up)", kapittel: T02 }
+    - { side: 304, til: 306, tema: "Register Summary", kapittel: T05 }
+
+- id: sam3x
+  navn: SAM3X/SAM3A-datablad (ATSAM3X8E)
+  type: datablad
+  kategori: Node 2
+  versjon: "Atmel-11057C, 23-Mar-15"
+  beskrivelse: Datablad for Cortex-M3-MCU-en på Arduino Due. PMC, PIO, TC/QDEC, PWM, CAN, ADC og UART.
+  url: https://ttk4155.github.io/docs/datasheets/SAM3X-SAM3A-Microcontroller-Datasheet.pdf
+  kilde: Kursets nettside (produsentdokument)
+  tilgang: offentlig
+  kapitler: [T04, T07, T09, T12, T15, L6, L7, L8]
+  sider:
+    - { side: 38, til: 39, tema: "Tabell 9-1 – Peripheral identifiers (PID)", kapittel: T07 }
+    - { side: 40, til: 43, tema: "Tabell 9-2 til 9-4 – pinnemultipleksing PIOA/B/C", kapittel: T07 }
+    - { side: 265, tema: "WDT_MR (WDDIS)", kapittel: L6 }
+    - { side: 537, tema: "PMC_PCER0/1", kapittel: T07 }
+    - { side: 621, tema: "Fig. 31-3 – PIO-kontrolleren", kapittel: T07 }
+    - { side: 768, tema: "UART_BRGR", kapittel: T11 }
+    - { side: 858, til: 859, tema: "Tabell 36-4 – TC-pinner (TIOA6/TIOB6)", kapittel: T15 }
+    - { side: 871, tema: "Kvadraturdekoder (QDEC)", kapittel: T15 }
+    - { side: 901, tema: "TC_BMR (QDEN, POSEN)", kapittel: T15 }
+    - { side: 973, tema: "Tabell 38-2 – PWM-pinner (PWMH0/PWMH1)", kapittel: T15 }
+    - { side: 978, tema: "PWM-komparator: periode og duty", kapittel: T15 }
+    - { side: 1223, til: 1224, tema: "CAN_BR – bit-timing", kapittel: T12 }
+    - { side: 1319, tema: "ADC – 43.5.3", kapittel: T09 }
+
+- id: labmanual
+  navn: Labmanual TTK4155
+  type: manual
+  kategori: Lab
+  versjon: "6.1.5"
+  beskrivelse: Hele labprosjektet. Komponenter, feilsøking, C-tips og øving 1–8. Plattformen henviser til seksjonsnumre.
+  url: https://github.com/TTK4155/lab_manual/releases
+  kilde: Kursets offentlige GitHub-release
+  tilgang: offentlig
+  kapitler: [L0, L1, L2, L3, L4, L5, L6, L7, L8, L9]
+  seksjoner:
+    - { kap: "2.1.10", tema: "Feilsøking av maskinvare" }
+    - { kap: "2.2.3–2.2.5", tema: "Porter, bitmanipulasjon, polling og interrupts" }
+    - { kap: "3.1", tema: "Øving 1" }
+    - { kap: "3.2", tema: "Øving 2" }
+    - { kap: "3.3", tema: "Øving 3" }
+    - { kap: "3.4", tema: "Øving 4" }
+    - { kap: "3.5", tema: "Øving 5" }
+    - { kap: "3.6", tema: "Øving 6" }
+    - { kap: "3.7", tema: "Øving 7" }
+    - { kap: "3.8", tema: "Øving 8 (PID lign. 1–2)" }
+
+- id: ioboard
+  navn: TTK4155 User I/O-board
+  type: manual
+  kategori: Node 1
+  versjon: nettside
+  beskrivelse: Pinout, SPI-kommandoer (0x01–0x07), timingkrav og OLED-init for IO-kortet.
+  url: https://www.itk.ntnu.no/doc/ttk4155-user-io-board/
+  kilde: NTNU ITK (offentlig nettside)
+  tilgang: offentlig
+  kapitler: [L3, L4]
+  merknad: PDF-utskriften i Canvas kutter skjemaene. Bruk nettsiden.
+
+- id: motorshield
+  navn: TTK4155 Motor Shield v26
+  type: manual
+  kategori: Node 2
+  versjon: v26
+  beskrivelse: Pinout for Node 2-shieldet (DRV8871, encoder, servo, CAN), og bakgrunn om motordrivere og decay-moduser.
+  url: https://www.itk.ntnu.no/doc/ttk4155-motor-shield/v26/
+  kilde: NTNU ITK (offentlig nettside)
+  tilgang: offentlig
+  kapitler: [T15, L6, L7, L8]
+
+- id: mcp2515
+  navn: MCP2515 CAN-kontroller
+  type: datablad
+  kategori: Kommunikasjon
+  versjon: "DS21801G"
+  beskrivelse: Frittstående CAN-kontroller med SPI. Bit-timing (kap. 5), moduser (kap. 10) og instruksjonssett (kap. 12).
+  url: https://ttk4155.github.io/docs/datasheets/MCP2515-CAN-Controller.pdf
+  kilde: Kursets nettside (produsentdokument)
+  tilgang: offentlig
+  kapitler: [T12, L5, L6]
+  seksjoner:
+    - { kap: "5", tema: "Bit-timing, CNF1–3" }
+    - { kap: "10", tema: "Moduser (REQOP/OPMOD)" }
+    - { kap: "12", tema: "SPI-instruksjoner" }
+
+- id: mcp2551
+  navn: MCP2551 CAN-transceiver
+  type: datablad
+  kategori: Kommunikasjon
+  beskrivelse: Høyhastighets CAN-transceiver på Node 1 (Rs-pinne for slew-rate).
+  url: https://ttk4155.github.io/docs/datasheets/MCP2551-CAN-Transceiver.pdf
+  kilde: Kursets nettside (produsentdokument)
+  tilgang: offentlig
+  kapitler: [T12, L6]
+
+- id: max156
+  navn: MAX155/MAX156 ADC
+  type: datablad
+  kategori: Node 1
+  versjon: "19-2949 rev. 2"
+  beskrivelse: 8-bit parallell SAR-ADC på minnebussen. Konfigurasjonsregister, MODE-pinne, BUSY og referanse.
+  url: https://ttk4155.github.io/docs/datasheets/MAX155-MAX156-ADCs.pdf
+  kilde: Kursets nettside (produsentdokument)
+  tilgang: offentlig
+  kapitler: [T09, L3]
+
+- id: ssd1309
+  navn: SSD1309 OLED-kontroller
+  type: datablad
+  kategori: Node 1
+  beskrivelse: Kommandoer for OLED-en (A1, C8, AF, 20, B0, 00/10).
+  url: https://ttk4155.github.io/docs/datasheets/oled-controller-SSD1309.pdf
+  kilde: Kursets nettside (produsentdokument)
+  tilgang: offentlig
+  kapitler: [L4]
+
+- id: latch
+  navn: SN74ALS573C D-latch
+  type: datablad
+  kategori: Node 1
+  beskrivelse: Transparent 8-bit latch som demultiplekser AD0–AD7.
+  url: https://ttk4155.github.io/docs/datasheets/Latch-sn74als573c.pdf
+  kilde: Kursets nettside (produsentdokument)
+  tilgang: offentlig
+  kapitler: [T06, L2]
+
+- id: nand
+  navn: SN74HC00 NAND
+  type: datablad
+  kategori: Node 1
+  beskrivelse: Fire NAND-porter for adressedekoding.
+  url: https://ttk4155.github.io/docs/datasheets/NAND-Gate-sn74hc00.pdf
+  kilde: Kursets nettside (produsentdokument)
+  tilgang: offentlig
+  kapitler: [T06, L2]
+
+- id: sram
+  navn: IDT7164 SRAM
+  type: datablad
+  kategori: Node 1
+  beskrivelse: 8K × 8 statisk RAM med /CS1 og CS2.
+  url: https://ttk4155.github.io/docs/datasheets/SRAM-IDT-7164SL.pdf
+  kilde: Kursets nettside (produsentdokument)
+  tilgang: offentlig
+  kapitler: [T06, L2]
+
+- id: max233
+  navn: MAX233 RS-232-transceiver
+  type: datablad
+  kategori: Node 1
+  beskrivelse: Nivåomformer mellom TTL og RS-232 med interne kondensatorer.
+  url: https://ttk4155.github.io/docs/datasheets/RS232-Transceiver-MAX233.pdf
+  kilde: Kursets nettside (produsentdokument)
+  tilgang: offentlig
+  kapitler: [T11, L1]
+
+- id: lm7805
+  navn: MC7805 / LM7805 spenningsregulator
+  type: datablad
+  kategori: Forsyning
+  beskrivelse: Lineær 5 V-regulator for Node 1.
+  url: https://ttk4155.github.io/docs/datasheets/Voltage-Regulator-MC7805.pdf
+  kilde: Kursets nettside (produsentdokument)
+  tilgang: offentlig
+  kapitler: [T03, L1]
+  alias: [mc7805]
+
+- id: drv8871
+  navn: TI DRV8871 motordriver
+  type: datablad
+  kategori: Node 2
+  versjon: "SLVSCY9B"
+  beskrivelse: H-bro med intern strømregulering, brukt på Motor Shield v26. Sannhetstabell IN1/IN2 og sleep.
+  url: https://www.ti.com/lit/gpn/drv8871
+  kilde: Texas Instruments (produsent)
+  tilgang: offentlig
+  kapitler: [T15, L8]
+
+- id: a3959
+  navn: Allegro A3959 motordriver (eldre shield)
+  type: datablad
+  kategori: Node 2
+  beskrivelse: Phase/enable-motordriver beskrevet i labmanual v6.1.5. Gruppen brukte DRV8871.
+  url: https://ttk4155.github.io/docs/datasheets/A3959-DMOS-full-bridge-PWM-motor-driver.pdf
+  kilde: Kursets nettside (produsentdokument)
+  tilgang: offentlig
+  kapitler: [T15, L8]
+
+- id: an228
+  navn: "AN228: A CAN Physical Layer Discussion"
+  type: appnote
+  kategori: Kommunikasjon
+  beskrivelse: Fysisk lag, terminering og transceivere (Microchip).
+  url: https://ttk4155.github.io/docs/user-guides/AN228-A-CAN-physical-layer-discussion.pdf
+  kilde: Kursets nettside (produsentdokument)
+  tilgang: offentlig
+  kapitler: [T12, L6]
+
+- id: an713
+  navn: "AN713: Controller Area Network (CAN) Basics"
+  type: appnote
+  kategori: Kommunikasjon
+  beskrivelse: Innføring i CAN (Microchip).
+  url: https://ttk4155.github.io/docs/user-guides/AN713-CAN-Basics.pdf
+  kilde: Kursets nettside (produsentdokument)
+  tilgang: offentlig
+  kapitler: [T12]
+
+- id: avr042
+  navn: "AVR042: AVR Hardware Design Considerations"
+  type: appnote
+  kategori: Node 1
+  beskrivelse: Forsyning, avkobling, reset-krets og krystall for AVR.
+  url: https://ttk4155.github.io/docs/user-guides/AVR042-AVR-hardware-design-considerations.pdf
+  kilde: Kursets nettside (produsentdokument)
+  tilgang: offentlig
+  kapitler: [T02, L1]
+
+- id: i2c
+  navn: "UM10204: I²C-bus specification and user manual"
+  type: spesifikasjon
+  kategori: Kommunikasjon
+  versjon: "Rev. 4 (13.02.2012) i kurset. NXP publiserer nå rev. 7"
+  beskrivelse: I²C-spesifikasjonen fra NXP. Kurset bruker rev. 4. Lenken går til NXPs gjeldende versjon.
+  url: https://www.nxp.com/docs/en/user-guide/UM10204.pdf
+  kilde: NXP (utgiver)
+  tilgang: offentlig
+  kapitler: [T10]
+
+- id: rs485
+  navn: "The RS-485 Design Guide (SLLA272)"
+  type: appnote
+  kategori: Kommunikasjon
+  versjon: "SLLA272D (mai 2021)"
+  beskrivelse: Signalnivåer, terminering, failsafe og nettverksdesign for RS-485 (Texas Instruments).
+  url: https://www.ti.com/lit/pdf/slla272
+  kilde: Texas Instruments (utgiver)
+  tilgang: offentlig
+  kapitler: [T11]
+
+- id: usb
+  navn: USB in a NutShell
+  type: artikkel
+  kategori: Kommunikasjon
+  beskrivelse: Innføring i USB (C. Peacock, Beyond Logic).
+  url: https://www.beyondlogic.org/usbnutshell/usb1.shtml
+  kilde: Beyond Logic (forfatter)
+  tilgang: offentlig
+  kapitler: [T13]
+
+- id: linreg
+  navn: Linear and Switching Voltage Regulator Fundamentals
+  type: artikkel
+  kategori: Forsyning
+  versjon: "C. Simpson, National Semiconductor. TI-arkiv: SNVA558"
+  beskrivelse: Lineære regulatorer (standard, LDO, quasi-LDO) og svitsjeregulatorer (buck, boost, buck-boost, flyback). Reading material «Linear_Reg» og «Switching_Reg» er de to delene av dette papiret.
+  url: https://www.ti.com/lit/pdf/snva558
+  kilde: Texas Instruments (arkiv for National Semiconductor)
+  tilgang: offentlig
+  kapitler: [T03]
+  alias: [swreg]
+
+- id: can20b
+  navn: Bosch CAN Specification 2.0, Part B
+  type: spesifikasjon
+  kategori: Kommunikasjon
+  versjon: "Sep. 1991"
+  beskrivelse: Rammeformater, bit stuffing, feilhåndtering og bit-timing. Gis som vedlegg på eksamen (H25).
+  url: null
+  kilde: Canvas (reading material)
+  tilgang: canvas
+  kapitler: [T12]
+  merknad: Bosch har ingen stabil offisiell nedlastingslenke. Bruk kopien i Canvas. Plattformen gjengir innholdet med egne ord.
+
+- id: forelesninger
+  navn: Forelesningsfoiler L1–L14 (H26)
+  type: kursmateriell
+  kategori: Kursmateriell
+  beskrivelse: Forelesningene til Jo Arve Alfredsen. Plattformen henviser til «Forelesning X s. Y».
+  url: null
+  kilde: Canvas
+  tilgang: canvas
+  kapitler: [T01, T02, T03, T04, T05, T06, T07, T08, T09, T10, T11, T12, T13, T14, T16]
+
+- id: labforelesninger
+  navn: Labforelesninger LL1–LL4 (H26)
+  type: kursmateriell
+  kategori: Kursmateriell
+  beskrivelse: Labforelesningene til Tord Natlandsmyr.
+  url: null
+  kilde: Canvas
+  tilgang: canvas
+  kapitler: [L0, L1, L2, L3, L4, L5, L6, L7, L8]
+
+- id: eksamen-h25
+  navn: Eksamen H25 med løsningskommentarer
+  type: eksamen
+  kategori: Eksamen
+  beskrivelse: Representativ for årets eksamen (forelesning 14). Plattformens eksamenssett følger samme struktur.
+  url: null
+  kilde: Canvas
+  tilgang: canvas
+  kapitler: []
+
+- id: eksamen-h24
+  navn: Eksamen H24 med løsningsforslag
+  type: eksamen
+  kategori: Eksamen
+  beskrivelse: Inspera-format.
+  url: null
+  kilde: Canvas
+  tilgang: canvas
+  kapitler: []
+
+- id: eksamen-h23
+  navn: Eksamen H23 med løsningsforslag
+  type: eksamen
+  kategori: Eksamen
+  beskrivelse: Inspera-format.
+  url: null
+  kilde: Canvas
+  tilgang: canvas
+  kapitler: []
+
+- id: eksamen-h22
+  navn: Eksamen H22 med løsningsforslag og kommentarer
+  type: eksamen
+  kategori: Eksamen
+  beskrivelse: Inspera-format.
+  url: null
+  kilde: Canvas
+  tilgang: canvas
+  kapitler: []
+
+- id: eksamen-h21
+  navn: Eksamen H21 – løsningsforslag
+  type: eksamen
+  kategori: Eksamen
+  beskrivelse: Eldre skriftlig format.
+  url: null
+  kilde: Canvas
+  tilgang: canvas
+  kapitler: []

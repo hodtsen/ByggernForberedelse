@@ -7,7 +7,7 @@ nr: 10
 lab: [L4, L5]
 teori: [T02, T05, T12]
 kode: [C08, C09, C10, C11, F07]
-dokumenter: [atmega162, i2c, labmanual, iokort, mcp2515, ssd1309]
+dokumenter: [atmega162, i2c, labmanual, ioboard, mcp2515, ssd1309]
 kilder:
   - "Forelesning 6 (s. 11–30), 7 (s. 2–19), 9 (s. 18–31), 10 (s. 2–17) – Canvas"
   - "Labforelesning 2 (s. 26–43), 3 (s. 14–22) – Canvas"
