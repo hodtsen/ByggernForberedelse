@@ -1,0 +1,71 @@
+- id: L7-01
+  type: mc
+  niva: 1
+  sporsmal: Hvorfor anbefaler labmanualen PWM-periferien og ikke TC for servoen på Node 2?
+  alternativer:
+    - tekst: TC-basert PWM har tidligere gitt merkbar hakking i servoen, og PWM-modulen krever lite oppsett
+      riktig: true
+    - tekst: TC kan ikke lage 50 Hz
+      riktig: false
+    - tekst: PWM-modulen gir 5 V-utgang
+      riktig: false
+    - tekst: TC er reservert for CAN
+      riktig: false
+  kilde: Labmanual 3.7.6
+
+- id: L7-02
+  type: num
+  niva: 2
+  sporsmal: Servo-driveren bruker $t = 1500 + 6\cdot p$ µs for $p \in [-100, 100]$. En feil i Node 1 sender p = −120. Hvilken pulsbredde [µs] gir driveren med riktig sikkerhetsgrense?
+  svar: 900
+  toleranse: 0
+  forklaring: Uten grense ville pulsen blitt 780 µs, som er utenfor 0,9–2,1 ms. Driveren må klemme til 900 µs.
+  kilde: Labmanual 3.7.7 pkt. 2
+
+- id: L7-03
+  type: multi
+  niva: 2
+  sporsmal: Hvilke tiltak gjør måldeteksjonen med IR robust?
+  alternativer:
+    - tekst: Digitalt lavpassfilter (glidende middel eller IIR)
+      riktig: true
+    - tekst: Terskel med hysterese
+      riktig: true
+    - tekst: Dødtid etter et registrert mål
+      riktig: true
+    - tekst: Koble fotodioden direkte til 5 V på en ADC-pinne for maks signal
+      riktig: false
+      hvorfor: SAM3X tåler maks 3,3 V.
+    - tekst: Øke ADC-ens samplingsfrekvens uten filter
+      riktig: false
+  kilde: Labmanual 3.7.7, labforelesning 4
+
+- id: L7-04
+  type: mc
+  niva: 2
+  sporsmal: Fotodioden gir 0,2 V når strålen brytes og 4,5 V når den treffer. Hva gjør du før signalet går til SAM3X?
+  alternativer:
+    - tekst: Skalerer det ned til maks 3,3 V, f.eks. med op-amp eller spenningsdeler med buffer
+      riktig: true
+    - tekst: Kobler det direkte til ADC-en og setter ADC_MR til 5 V-modus
+      riktig: false
+    - tekst: Kobler det til en digital pinne med pull-up
+      riktig: false
+    - tekst: Ingenting, fordi ADC-en metter trygt
+      riktig: false
+  kilde: Labmanual 3.7.4, labforelesning 4
+
+- id: L7-05
+  type: tf
+  niva: 1
+  sporsmal: Sant eller usant?
+  pastander:
+    - tekst: Servo-signalet på shield v26 ligger på PB13 (PWMH1, periferi B).
+      svar: true
+    - tekst: Servoen får forsyning fra Arduinoens 5 V.
+      svar: false
+    - tekst: PWM_CDTYUPD oppdaterer duty ved starten av neste periode.
+      svar: true
+    - tekst: Et mobilkamera kan brukes for å sjekke at IR-LED-en lyser.
+      svar: true
+  kilde: Motor Shield v26 kap. 5, labforelesning 4

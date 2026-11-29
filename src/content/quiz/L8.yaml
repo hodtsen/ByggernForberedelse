@@ -1,0 +1,71 @@
+- id: L8-01
+  type: mc
+  niva: 2
+  sporsmal: Med bare P-regulering stopper vognen litt før målet ved små referanseendringer. Hva er årsaken, og hva hjelper?
+  alternativer:
+    - tekst: Friksjon gir et dødbånd. Pådraget $K_p e$ blir for lite til å overvinne det. Integralvirkning bygger opp pådraget.
+      riktig: true
+    - tekst: Encoderen har for lav oppløsning. Bytt encoder.
+      riktig: false
+    - tekst: PWM-frekvensen er for høy. Senk den.
+      riktig: false
+    - tekst: D-leddet mangler
+      riktig: false
+  kilde: Labmanual 3.8.5
+
+- id: L8-02
+  type: mc
+  niva: 2
+  sporsmal: Regulatoren svinger med økende amplitude straks den slås på, selv med liten $K_p$. Hva er mest sannsynlig?
+  alternativer:
+    - tekst: Feil fortegn i tilbakekoblingen (DIR eller encoder-retning byttet), som gir positiv tilbakekobling
+      riktig: true
+    - tekst: For lite integralledd
+      riktig: false
+    - tekst: For høy samplingsfrekvens
+      riktig: false
+    - tekst: Strømgrensen i DRV8871
+      riktig: false
+  kilde: "[U]"
+
+- id: L8-03
+  type: num
+  niva: 2
+  sporsmal: Motor-PWM på kanal 0 skal gå på 20 kHz med PWM-klokke = MCK = 84 MHz (CPRE = MCK/1, venstrejustert). Hvilken CPRD trengs?
+  svar: 4200
+  toleranse: 0
+  forklaring: $\text{CPRD} = \frac{\text{MCK}}{X\cdot f} = \frac{84\cdot 10^6}{1\cdot 20\,000} = 4200$. Duty 50 % gir CDTY = 2100.
+  kilde: DS3X 38.6.2.2 [U]
+
+- id: L8-04
+  type: multi
+  niva: 1
+  sporsmal: Hvilke påstander om solenoidkretsen er riktige?
+  alternativer:
+    - tekst: En flyback-diode over reléspolen hindrer spenningstopper når strømmen brytes.
+      riktig: true
+    - tekst: Releet styres via en transistor fordi MCU-pinnen ikke kan levere spolestrømmen.
+      riktig: true
+    - tekst: Solenoiden kan kobles direkte til en SAM3X-pinne.
+      riktig: false
+    - tekst: Pulsen skal bare være lang nok til å treffe ballen.
+      riktig: true
+    - tekst: Avkoblingskondensatoren må tåle spenningen den sitter på.
+      riktig: true
+  kilde: Labmanual 3.8.2, 3.8.4–3.8.5
+
+- id: L8-05
+  type: mc
+  niva: 1
+  sporsmal: Hva er minstekravet til reguleringen i øving 8?
+  alternativer:
+    - tekst: En lukket posisjonssløyfe med tilbakekobling fra encoderen. PI er tilstrekkelig.
+      riktig: true
+    - tekst: Åpen sløyfe der joysticken styrer hastigheten
+      riktig: false
+    - tekst: Full PID med optimal tuning
+      riktig: false
+    - tekst: En hastighetsregulator er nok
+      riktig: false
+      hvorfor: Labmanualen sier at også da må en posisjonsregulator implementeres.
+  kilde: Labmanual 3.8.4 pkt. 4–5

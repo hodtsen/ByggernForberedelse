@@ -1,0 +1,52 @@
+- id: L9-01
+  type: match
+  niva: 2
+  sporsmal: Koble symptomet til den mest sannsynlige årsaken.
+  par:
+    - venstre: Node 2 resetter med jevne mellomrom uten last
+      hoyre: Watchdog ikke deaktivert
+    - venstre: JTAG mister forbindelsen etter xmem_init()
+      hoyre: XMM2 ikke satt (PC4–PC7 brukes som adresselinjer)
+    - venstre: Søppel på RS-232-terminalen
+      hoyre: Feil F_CPU/UBRR eller CKDIV8-fuse
+    - venstre: can_tx() henger på Node 2
+      hoyre: Ingen ACK (Node 1 ikke i normal modus, eller ulik bit-timing)
+    - venstre: Node 2 resetter når solenoiden slår
+      hoyre: Manglende flyback-diode over reléspolen
+    - venstre: Alle fire ADC-kanaler gir samme verdi
+      hoyre: Manglende volatile på ADC-pekeren
+  kilde: Labmanual 2.1.10, 3.x tips
+
+- id: L9-02
+  type: mc
+  niva: 2
+  sporsmal: Hvorfor bør en MCP2515-interrupt på Node 1 bare sette et flagg, i stedet for å lese meldingen over SPI i ISR-en?
+  alternativer:
+    - tekst: Hovedløkken kan være midt i en SPI-overføring til OLED eller IO-board. En SPI-transaksjon fra ISR-en ville blandet seg inn og ødelagt begge.
+      riktig: true
+    - tekst: SPI fungerer ikke med interrupts slått av
+      riktig: false
+    - tekst: MCP2515 tillater bare lesing fra hovedprogrammet
+      riktig: false
+    - tekst: Det sparer flashminne
+      riktig: false
+  forklaring: Alternativet er å slå av MCP2515-interruptet mens hovedløkken bruker SPI, men flagg + lesing i hovedløkken er enklest og mest robust.
+  kilde: "[U] etter labmanual 2.2.5"
+
+- id: L9-03
+  type: multi
+  niva: 1
+  sporsmal: Hvilke av disse er gode begrunnelser for valg i Byggern?
+  alternativer:
+    - tekst: Maskinvare-kvadraturdekoder brukes for at ingen pulser skal tapes og CPU-en skal avlastes.
+      riktig: true
+    - tekst: PWM-periferien brukes for servoen fordi TC-PWM ga hakking.
+      riktig: true
+    - tekst: Krystallen 4,9152 MHz er valgt for å få høyest mulig CPU-ytelse.
+      riktig: false
+      hvorfor: Den er valgt for å gi 0 % baudfeil.
+    - tekst: CAN-bussen termineres i begge ender for å hindre refleksjoner.
+      riktig: true
+    - tekst: Partiell adressedekoding gir mer adresserom.
+      riktig: false
+  kilde: Labmanual, labforelesning 1–4

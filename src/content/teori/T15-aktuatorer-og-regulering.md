@@ -91,6 +91,10 @@ En DC-motor styres i hastighet med **middelspenningen**, altså PWM. Motorens in
 3. **Alt av:** motorstrømmen må et sted. Den går gjennom frihjulsdiodene tilbake til forsyningen (bulk-kondensator). Dette er **fast decay / coast**.
 4. **Resirkulering** (begge høye eller begge lave transistorer): motoren kortsluttes. Den virker som generator og **bremser**. Dette er **slow decay / brake**.
 
+```widget
+hbro
+```
+
 **Grensesnitt:**
 - **Phase/enable:** én PWM for hastighet + én retningspinne. Eldre shield-revisjoner med Allegro **A3959** bruker dette.
 - **Parallell:** én PWM per side av broen (IN1/IN2). **TI DRV8871** på shield v26 bruker dette.

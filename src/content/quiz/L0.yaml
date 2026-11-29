@@ -1,0 +1,126 @@
+- id: L0-01
+  type: slots
+  niva: 2
+  figur: node1
+  sporsmal: Plasser kretsene i blokkdiagrammet for **Node 1**. Noen etiketter er distraktorer.
+  luker:
+    - { id: reg, beskrivelse: "Fra ekstern forsyning (8–12 V) til 5 V for hele noden", riktig: lm7805 }
+    - { id: mcu, beskrivelse: "Hovedprosessor med ekstern buss, SPI og UART", riktig: atmega162 }
+    - { id: rs232, beskrivelse: "Mellom MCU-ens UART og PC-en (DB9)", riktig: max233 }
+    - { id: latch, beskrivelse: "Holder lav adressebyte når ALE faller", riktig: latch }
+    - { id: cs, beskrivelse: "Lager chip select fra adresselinjene", riktig: cslogic }
+    - { id: sram, beskrivelse: "Eksternt dataminne på bussen", riktig: sram }
+    - { id: adc, beskrivelse: "Parallell A/D-omformer på bussen, får joystick-signalene", riktig: adc }
+    - { id: canctrl, beskrivelse: "SPI-slave som håndterer CAN-protokollen", riktig: canctrl }
+    - { id: cantrx, beskrivelse: "Mellom CAN-kontrolleren og CANH/CANL", riktig: cantrx }
+    - { id: iomcu, beskrivelse: "SPI-slave på User-I/O board som leser knapper og touch", riktig: avr128 }
+    - { id: oled, beskrivelse: "Grafisk skjerm på SPI-bussen", riktig: oled }
+    - { id: joy, beskrivelse: "Analog inngang med to potensiometre", riktig: joystick }
+    - { id: btn, beskrivelse: "Digitale innganger lest av I/O-board-MCU-en", riktig: buttons }
+  etiketter:
+    - { id: lm7805, tekst: "LM7805" }
+    - { id: atmega162, tekst: "ATMEGA162" }
+    - { id: max233, tekst: "MAX233" }
+    - { id: latch, tekst: "LATCH" }
+    - { id: cslogic, tekst: "CS LOGIC" }
+    - { id: sram, tekst: "SRAM" }
+    - { id: adc, tekst: "ADC" }
+    - { id: canctrl, tekst: "CAN CONTROLLER" }
+    - { id: cantrx, tekst: "CAN TRANSCEIVER" }
+    - { id: avr128, tekst: "AVR128DA64" }
+    - { id: oled, tekst: "OLED" }
+    - { id: joystick, tekst: "JOYSTICK" }
+    - { id: buttons, tekst: "BUTTONS" }
+    - { id: servo, tekst: "SERVO" }
+    - { id: solenoid, tekst: "SOLENOID" }
+    - { id: encoder, tekst: "ENCODER" }
+    - { id: flash, tekst: "FLASH" }
+    - { id: eeprom, tekst: "EEPROM" }
+    - { id: dac, tekst: "DAC" }
+    - { id: sam, tekst: "ATSAM3X8E" }
+    - { id: canfilter, tekst: "CAN FILTER" }
+  forklaring: Se fig. 2 i labmanualen. Distraktorene (SERVO, SOLENOID, ENCODER, ATSAM3X8E) hører til Node 2 eller spillbrettet, eller finnes ikke i systemet (FLASH, EEPROM, DAC, CAN FILTER).
+  kilde: Eksamen H25 oppg. 4, H24 oppg. 3, H23 oppg. 10 (Canvas)
+
+- id: L0-02
+  type: slots
+  niva: 2
+  figur: node2
+  sporsmal: Plasser blokkene og signalene i blokkdiagrammet for **Node 2**.
+  luker:
+    - { id: mcu, beskrivelse: "Hovedprosessor på Arduino Due", riktig: sam }
+    - { id: usb, beskrivelse: "USB-til-UART-bro mot PC", riktig: m16u2 }
+    - { id: cantrx, beskrivelse: "Mellom CANTX0/CANRX0 og CANH/CANL", riktig: cantrx }
+    - { id: drv, beskrivelse: "H-bro mellom MCU og DC-motor", riktig: motordriver }
+    - { id: sig_drv, beskrivelse: "Signal fra MCU til motordriveren", riktig: pwmdir }
+    - { id: encconn, beskrivelse: "Kontakt for motorens posisjonsgiver", riktig: encconn }
+    - { id: sig_enc, beskrivelse: "Signal fra encoder-kontakten til MCU", riktig: quad }
+    - { id: servoconn, beskrivelse: "Kontakt for racket-servoen", riktig: servoconn }
+    - { id: sig_servo, beskrivelse: "Signal fra MCU til servo-kontakten", riktig: pwm }
+  etiketter:
+    - { id: sam, tekst: "ATSAM3X8E" }
+    - { id: m16u2, tekst: "ATMEGA16U2" }
+    - { id: cantrx, tekst: "CAN TRANSCEIVER" }
+    - { id: motordriver, tekst: "MOTOR DRIVER" }
+    - { id: pwmdir, tekst: "PWM+DIR SIGNAL" }
+    - { id: encconn, tekst: "ENCODER CONNECTOR" }
+    - { id: quad, tekst: "QUAD. SIGNAL" }
+    - { id: servoconn, tekst: "SERVO CONNECTOR" }
+    - { id: pwm, tekst: "PWM SIGNAL" }
+    - { id: canctrl, tekst: "CAN CONTROLLER" }
+    - { id: opamp, tekst: "OPAMP" }
+    - { id: relay, tekst: "RELAY" }
+    - { id: dac, tekst: "DAC" }
+    - { id: spi, tekst: "SPI" }
+    - { id: display, tekst: "DISPLAY" }
+  forklaring: SAM3X har innebygd CAN-kontroller, så shieldet trenger bare en transceiver (MCP2562). Motordriveren får PWM + DIR. Encoderen gir kvadratursignal til TC2. Servoen får PWM.
+  kilde: Eksamen H25 oppg. 5, H24 oppg. 4 (Canvas)
+
+- id: L0-03
+  type: match
+  niva: 1
+  sporsmal: Hvilket signal eller hvilken buss går mellom disse blokkene?
+  par:
+    - venstre: ATmega162 ↔ MCP2515
+      hoyre: SPI
+    - venstre: MCP2551 ↔ MCP2562
+      hoyre: CANH/CANL (differensielt)
+    - venstre: ATmega162 ↔ SRAM/ADC
+      hoyre: Multiplekset parallellbuss med ALE, /RD, /WR
+    - venstre: Node 1 ↔ PC
+      hoyre: RS-232
+    - venstre: Node 2 ↔ PC
+      hoyre: USB via ATmega16U2
+    - venstre: IR-krets → SAM3X
+      hoyre: Analog spenning til intern ADC
+  kilde: Labmanual fig. 2
+
+- id: L0-04
+  type: mc
+  niva: 1
+  sporsmal: Hvorfor har Node 1 både MCP2515 og MCP2551, mens Node 2 bare har MCP2562?
+  alternativer:
+    - tekst: ATmega162 har ingen CAN-kontroller, så den trenger MCP2515 (protokoll) + transceiver. SAM3X har innebygd CAN-kontroller og trenger bare transceiver.
+      riktig: true
+    - tekst: MCP2562 er både kontroller og transceiver
+      riktig: false
+    - tekst: Node 2 bruker ikke CAN
+      riktig: false
+    - tekst: MCP2515 er nødvendig for å terminere bussen
+      riktig: false
+  kilde: Labmanual 3.5–3.6, labforelesning 3
+
+- id: L0-05
+  type: mc
+  niva: 2
+  sporsmal: Hva er hovedfordelen med å lagdele programvaren (SPI → MCP2515 → CAN)?
+  alternativer:
+    - tekst: Hvert lag bruker bare laget under. SPI-driveren gjenbrukes for OLED, IO-board og CAN, og lagene kan testes hver for seg.
+      riktig: true
+    - tekst: Koden kjører raskere
+      riktig: false
+    - tekst: Det er påkrevd av C-standarden
+      riktig: false
+    - tekst: Det gjør at interrupts ikke trengs
+      riktig: false
+  kilde: Labmanual 2.2.1, 3.4.3

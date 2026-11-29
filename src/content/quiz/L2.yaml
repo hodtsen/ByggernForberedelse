@@ -1,0 +1,83 @@
+- id: L2-01
+  type: mc
+  niva: 1
+  sporsmal: Hva er oppgaven til 74ALS573 i Node 1?
+  alternativer:
+    - tekst: Holde lav adressebyte (A0–A7) stabil etter at ALE faller, mens PORTA brukes til data
+      riktig: true
+    - tekst: Lage chip select for SRAM og ADC
+      riktig: false
+    - tekst: Forsterke databussen
+      riktig: false
+    - tekst: Lagre data som skal skrives til SRAM
+      riktig: false
+  kilde: Labmanual 3.2.4
+
+- id: L2-02
+  type: fields
+  niva: 2
+  sporsmal: |
+    Du skriver til adresse **0x1A7C** med XMM2:0 = 100 (12-bit buss) og anbefalt kart (ADC A11 = 0, SRAM A11 = 1).
+  felter:
+    - etikett: Adresse på den eksterne bussen (hex, 3 siffer)
+      svar: ["0xA7C", "A7C"]
+      normaliser: hex
+    - etikett: Byte som latchen holder (hex)
+      svar: ["0x7C", "7C"]
+      normaliser: hex
+    - etikett: Enhet som velges (SRAM/ADC)
+      svar: ["SRAM"]
+      normaliser: tekst
+  forklaring: 0x1A7C har bit 12 (A12) maskert bort, så bussen ser 0xA7C. A11 = 1 (0xA = 1010), som gir SRAM. Latchen holder lav byte 0x7C.
+  kilde: "[U] etter labmanual 3.2.5"
+
+- id: L2-03
+  type: mc
+  niva: 2
+  sporsmal: SRAM-testen gir et lite antall feil på tilfeldige adresser, og antallet varierer mellom kjøringer. Hva er mest sannsynlig?
+  alternativer:
+    - tekst: Støy, f.eks. manglende avkobling, lange ledninger eller glitch på ALE
+      riktig: true
+    - tekst: Feil CS-polaritet
+      riktig: false
+      hvorfor: Feil polaritet gir feil på (nesten) alle adresser.
+    - tekst: En adresselinje er løs
+      riktig: false
+      hvorfor: Det gir et systematisk mønster, f.eks. at bestemte blokker speiles.
+    - tekst: SRE er ikke satt
+      riktig: false
+  kilde: Labmanual 2.1.2, 3.2.8
+
+- id: L2-04
+  type: multi
+  niva: 1
+  sporsmal: Hvilke påstander om XMEM-oppsettet er riktige?
+  alternativer:
+    - tekst: SRE i MCUCR aktiverer det eksterne minnegrensesnittet.
+      riktig: true
+    - tekst: XMM2 = 1 i SFIOR frigjør PC4–PC7, slik at JTAG kan brukes samtidig.
+      riktig: true
+    - tekst: Etter maskeringen er det eksterne adresserommet 12 bit (4 KiB).
+      riktig: true
+    - tekst: Begge chip enable-inngangene på SRAM kan stå åpne.
+      riktig: false
+    - tekst: Pekeren til ekstern adresse trenger ikke volatile.
+      riktig: false
+  kilde: Labforelesning 2, DS162 tabell 4 s. 32
+
+- id: L2-05
+  type: fields
+  niva: 2
+  sporsmal: 3 KiB-varianten (labmanual 3.2.7) gir ADC 0x1000–0x13FF og SRAM 0x1400–0x1FFF. Fyll inn.
+  felter:
+    - etikett: Størrelse på ADC-området (byte)
+      svar: ["1024"]
+      normaliser: tall
+    - etikett: Størrelse på SRAM-området (byte)
+      svar: ["3072"]
+      normaliser: tall
+    - etikett: Hvor mange NAND-porter trengs for A11 + A10?
+      svar: ["3"]
+      normaliser: tall
+  forklaring: $A_{11}+A_{10} = \text{NAND}(\overline{A_{11}}, \overline{A_{10}})$, der hver inversjon er en NAND med kortsluttede innganger. Det gir tre porter.
+  kilde: Labmanual 3.2.7, [U]

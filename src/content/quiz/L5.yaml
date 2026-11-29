@@ -1,0 +1,78 @@
+- id: L5-01
+  type: match
+  niva: 1
+  sporsmal: Koble MCP2515-instruksjonen til instruksjonsbyten.
+  par:
+    - venstre: RESET
+      hoyre: "0xC0"
+    - venstre: READ
+      hoyre: "0x03"
+    - venstre: WRITE
+      hoyre: "0x02"
+    - venstre: BIT MODIFY
+      hoyre: "0x05"
+    - venstre: RTS for TXB0
+      hoyre: "0x81"
+    - venstre: READ STATUS
+      hoyre: "0xA0"
+  kilde: MCP2515 DS21801G tabell 12-1
+
+- id: L5-02
+  type: code
+  niva: 2
+  sporsmal: Sett MCP2515 i loopback-modus uten å endre de andre bitene i CANCTRL.
+  kode: |
+    mcp2515_bit_modify({{1}}, {{2}}, {{3}});
+  luker:
+    - valg: ["CANCTRL", "CANSTAT", "CNF1", "CANINTF"]
+      riktig: 0
+    - valg: ["0xE0", "0x40", "0xFF", "0x07"]
+      riktig: 0
+    - valg: ["0x40", "0x00", "0x80", "0x20"]
+      riktig: 0
+  forklaring: REQOP er bit 7:5 (maske 0xE0). Loopback = 010, altså 0100 0000 = 0x40. Normal = 0x00, config = 0x80.
+  kilde: MCP2515 DS21801G kap. 10, labforelesning 3
+
+- id: L5-03
+  type: fields
+  niva: 2
+  sporsmal: Standard-ID **0x123** skal skrives til TXB0SIDH og TXB0SIDL. Fyll inn verdiene (hex).
+  felter:
+    - etikett: TXB0SIDH = id >> 3
+      svar: ["0x24", "24"]
+      normaliser: hex
+    - etikett: TXB0SIDL = (id & 0x07) << 5
+      svar: ["0x60", "60"]
+      normaliser: hex
+  forklaring: 0x123 = 001 0010 0011. De øverste 8 bitene (SID10–3) = 0010 0100 = 0x24. De nederste 3 bitene (SID2–0) = 011, som flyttes til bit 7:5 og gir 0110 0000 = 0x60.
+  kilde: MCP2515 DS21801G kap. 3 [U]
+
+- id: L5-04
+  type: mc
+  niva: 2
+  sporsmal: Node 1 mottar den første CAN-meldingen, men ingen flere. /INT forblir lav. Hva er mest sannsynlig?
+  alternativer:
+    - tekst: RX0IF i CANINTF blir ikke nullstilt etter lesing, så bufferen frigjøres aldri
+      riktig: true
+    - tekst: Feil bit-timing
+      riktig: false
+    - tekst: Bussen er ikke terminert
+      riktig: false
+    - tekst: SPI-klokken er for høy
+      riktig: false
+  kilde: MCP2515 DS21801G kap. 4, [U]
+
+- id: L5-05
+  type: tf
+  niva: 1
+  sporsmal: Sant eller usant om MCP2515?
+  pastander:
+    - tekst: CNF1–3 kan bare skrives i configuration-modus.
+      svar: true
+    - tekst: I loopback-modus sendes meldingene ut på bussen og ACK-es av Node 2.
+      svar: false
+    - tekst: MCP2515 trenger egen krystall (16 MHz i labben).
+      svar: true
+    - tekst: Etter reset kan man sjekke at OPMOD i CANSTAT er 100 som enkel selvtest av SPI-koblingen.
+      svar: true
+  kilde: Labmanual 3.5–3.6, labforelesning 3

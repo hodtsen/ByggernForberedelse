@@ -1,0 +1,90 @@
+- id: L1-01
+  type: multi
+  niva: 1
+  sporsmal: Hvilke tre ting må være på plass før en MCU kan starte å kjøre kode?
+  alternativer:
+    - tekst: Stabil forsyningsspenning
+      riktig: true
+    - tekst: Klokkekilde
+      riktig: true
+    - tekst: Reset-krets
+      riktig: true
+    - tekst: RS-232-driver
+      riktig: false
+    - tekst: Ekstern SRAM
+      riktig: false
+  kilde: Labmanual 3.1, labforelesning 1
+
+- id: L1-02
+  type: num
+  niva: 1
+  sporsmal: ATmega162 kjører på 4,9152 MHz. Hvilken UBRR-verdi gir 9600 baud i normal modus (U2X0 = 0)?
+  svar: 31
+  toleranse: 0
+  forklaring: $\text{UBRR} = \frac{f_{osc}}{16\cdot\text{BAUD}} - 1 = \frac{4\,915\,200}{153\,600} - 1 = 32 - 1 = 31$. Divisjonen går opp, så baudfeilen er 0 %.
+  kilde: DS162 s. 169 (tabell 82 s. 196)
+
+- id: L1-03
+  type: mc
+  niva: 1
+  sporsmal: Hvorfor trengs MAX233 mellom ATmega162 og PC-en?
+  alternativer:
+    - tekst: MCU-en har TTL-nivåer (0/5 V), mens RS-232 bruker inverterte, høyere spenninger (±3 … ±15 V). MAX233 omformer nivåene.
+      riktig: true
+    - tekst: MAX233 implementerer UART-protokollen
+      riktig: false
+      hvorfor: UART-protokollen ligger i USART0 i MCU-en. MAX233 er bare en nivåomformer.
+    - tekst: Den øker baudraten
+      riktig: false
+    - tekst: Den gir galvanisk isolasjon
+      riktig: false
+  kilde: Labmanual 3.1, forelesning 11
+
+- id: L1-04
+  type: code
+  niva: 2
+  sporsmal: Fullfør `uart_putchar` slik at den ikke overskriver et tegn som fortsatt sendes.
+  kode: |
+    int uart_putchar(char c, FILE *f) {
+        while (!(UCSR0A & (1 << {{1}})));
+        {{2}} = c;
+        return 0;
+    }
+  luker:
+    - valg: ["UDRE0", "RXC0", "TXC0", "U2X0"]
+      riktig: 0
+    - valg: ["UDR0", "UBRR0L", "UCSR0B", "SPDR"]
+      riktig: 0
+  forklaring: UDRE0 (USART Data Register Empty) settes når UDR0 er klar for et nytt tegn.
+  kilde: DS162 s. 186
+
+- id: L1-05
+  type: mc
+  niva: 2
+  sporsmal: Du skriver `UCSR0C = (1<<UCSZ01)|(1<<UCSZ00);` på ATmega162. Hva skjer?
+  alternativer:
+    - tekst: Skrivingen havner i UBRR0H fordi URSEL0 = 0, så baudraten endres og rammeformatet forblir uendret
+      riktig: true
+    - tekst: Rammeformatet settes til 8 databit
+      riktig: false
+    - tekst: Kompilatoren gir feilmelding
+      riktig: false
+    - tekst: UART-en slås av
+      riktig: false
+  forklaring: UCSR0C og UBRR0H deler I/O-adresse. Bit 7 URSEL0 = 1 velger UCSR0C.
+  kilde: DS162 s. 184 og 189
+
+- id: L1-06
+  type: tf
+  niva: 1
+  sporsmal: Sant eller usant om oppkoblingen i øving 1?
+  pastander:
+    - tekst: Krystallen skal ha 22 pF lastkondensatorer fra hvert bein til GND.
+      svar: true
+    - tekst: TXD på ATmega162 kobles til R1OUT på MAX233.
+      svar: false
+    - tekst: Avkoblingskondensatorer skal sitte nær forsyningspinnene på hver IC.
+      svar: true
+    - tekst: Med CKDIV8-fusen programmert kjører MCU-en på 1/8 av krystallfrekvensen, og UART-en gir søppel.
+      svar: true
+  kilde: Labmanual 3.1.4–3.1.5

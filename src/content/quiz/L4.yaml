@@ -1,0 +1,89 @@
+- id: L4-01
+  type: mc
+  niva: 1
+  sporsmal: Hvorfor er det farlig å ha IO_CS og CS til MCP2515 lave samtidig?
+  alternativer:
+    - tekst: Begge kan drive MISO samtidig, og det gir konflikt (kortslutning)
+      riktig: true
+    - tekst: SCK blir dobbelt så rask
+      riktig: false
+    - tekst: MOSI kan bare gå til én enhet
+      riktig: false
+    - tekst: Det er ufarlig fordi SPI er en multi-master-buss
+      riktig: false
+  kilde: User-I/O board-manual kap. 3, labmanual 3.5
+
+- id: L4-02
+  type: fields
+  niva: 2
+  sporsmal: Du skal lese knappene fra IO-kortet. Fyll inn.
+  felter:
+    - etikett: Kommandobyte (hex)
+      svar: ["0x04", "04", "4"]
+      normaliser: hex
+    - etikett: Antall databyte som leses
+      svar: ["3"]
+      normaliser: tall
+    - etikett: Minste ventetid etter kommandobyten [µs]
+      svar: ["40"]
+      normaliser: tall
+    - etikett: Minste ventetid mellom databytene [µs]
+      svar: ["2"]
+      normaliser: tall
+  kilde: User-I/O board-manual 3.2
+
+- id: L4-03
+  type: num
+  niva: 2
+  sporsmal: Nav-byten fra IO-kortet er `[0 0 0 Up Down Left Right Btn]` (MSB → LSB). Du leser 0x12. Hvilken bitposisjon (0–7) er satt som betyr «Up»?
+  svar: 4
+  toleranse: 0
+  forklaring: 0x12 = 0001 0010. Bit 4 = Up og bit 1 = Right. Altså er Up og Right trykket samtidig (diagonalt).
+  kilde: User-I/O board-manual 3.2
+
+- id: L4-04
+  type: match
+  niva: 2
+  sporsmal: Koble SSD1309-kommandoen til funksjonen.
+  par:
+    - venstre: "0xAF"
+      hoyre: Display på
+    - venstre: "0xA1"
+      hoyre: Segment remap (speil horisontalt)
+    - venstre: "0xC8"
+      hoyre: Snu skanneretning (speil vertikalt)
+    - venstre: "0xB3"
+      hoyre: Velg side 3 (page-modus)
+    - venstre: "0x10 | (kol >> 4)"
+      hoyre: Høy nibble av kolonneadressen
+  kilde: User-I/O board-manual 3.1, SSD1309-datablad
+
+- id: L4-05
+  type: mc
+  niva: 1
+  sporsmal: Hvorfor legges fonten i `PROGMEM`?
+  alternativer:
+    - tekst: Den er stor og konstant. I flash slipper den å bruke av den lille interne SRAM-en (1 KiB)
+      riktig: true
+    - tekst: Flash er raskere enn SRAM
+      riktig: false
+    - tekst: OLED-en kan bare lese fra flash
+      riktig: false
+    - tekst: Det er påkrevd for printf
+      riktig: false
+  kilde: Labmanual 3.4.5, labforelesning 2
+
+- id: L4-06
+  type: mc
+  niva: 2
+  sporsmal: SPI-driveren på ATmega162 slutter plutselig å fungere, og MSTR i SPCR er nullstilt. Hva er sannsynlig årsak?
+  alternativer:
+    - tekst: PB4 (SS) er konfigurert som inngang og ble trukket lav, så AVR-en gikk over til slave-modus
+      riktig: true
+    - tekst: SPIF ble ikke lest
+      riktig: false
+    - tekst: Feil SPI-modus
+      riktig: false
+    - tekst: For lav klokkefrekvens
+      riktig: false
+  kilde: DS162 s. 162–163
