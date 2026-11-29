@@ -1,0 +1,152 @@
+- id: T09-01
+  type: mc
+  niva: 1
+  sporsmal: Hvilket alternativ beskriver best den kvalitative forskjellen mellom en ADC i freerun (kontinuerlig) modus og i polled modus?
+  alternativer:
+    - tekst: Freerun garanterer ferskere data enn polled modus, men bruker mer energi.
+      riktig: true
+      hvorfor: I freerun konverterer ADC-en hele tiden. Polled slår den bare på ved behov.
+    - tekst: Polled modus er raskere og mer energieffektiv enn freerun.
+      riktig: false
+    - tekst: Freerun er litt tregere, men bruker mye mindre energi.
+      riktig: false
+    - tekst: Forskjellen er bare hvor vanskelig oppsettet er.
+      riktig: false
+  kilde: Eksamen H25 oppg. 1 (Canvas)
+
+- id: T09-02
+  type: mc
+  niva: 1
+  sporsmal: I single-ended modus måles spenningen på en ADC-kanal relativt til …
+  alternativer:
+    - tekst: jord
+      riktig: true
+    - tekst: den analoge referansespenningen
+      riktig: false
+    - tekst: en annen kanal
+      riktig: false
+      hvorfor: Det er differensiell måling.
+    - tekst: ADC-ens forsyningsspenning
+      riktig: false
+  kilde: Eksamen H25 oppg. 1 (Canvas)
+
+- id: T09-03
+  type: mc
+  niva: 1
+  sporsmal: I single-ended modus er den største målbare spenningen typisk gitt av …
+  alternativer:
+    - tekst: den analoge referansespenningen
+      riktig: true
+      hvorfor: Høyeste kode svarer til $V_{in} \approx V_{REF}$. Referansen kan, men trenger ikke, være forsyningsspenningen.
+    - tekst: ADC-ens forsyningsspenning
+      riktig: false
+    - tekst: jord
+      riktig: false
+    - tekst: en egen kanal for maksimal spenning
+      riktig: false
+  kilde: Eksamen H25 oppg. 1 (Canvas)
+
+- id: T09-04
+  type: num
+  niva: 1
+  sporsmal: En 10-bit ADC har $V_{REF} = 5{,}0$ V. Hvilken kode (desimal, trunkert) gir en inngangsspenning på 3,3 V?
+  svar: 675
+  toleranse: 0
+  forklaring: $\lfloor 3{,}3/5{,}0\cdot1024\rfloor = \lfloor 675{,}84\rfloor = 675$.
+  kilde: Kapittel 9
+
+- id: T09-05
+  type: num
+  niva: 1
+  sporsmal: Et 6 V PWM-signal har «på»-tid 2 ms og «av»-tid 10 ms. Hva er den ekvivalente analoge spenningen (V)?
+  svar: 1
+  toleranse: 0.01
+  enhet: V
+  forklaring: $6\cdot 2/(2+10) = 1$ V.
+  kilde: Eksamen H25 oppg. 1 (Canvas)
+
+- id: T09-06
+  type: mc
+  niva: 1
+  sporsmal: Hva er et viktig kriterium for at et PWM-signal skal kunne emulere en analog spenning?
+  alternativer:
+    - tekst: PWM-frekvensen er mye høyere enn båndbredden (den inverse tidskonstanten) til forbrukeren av signalet.
+      riktig: true
+      hvorfor: Filteret eller den mekaniske tregheten må midle ut pulsene. Eksamen formulerte dette som at frekvensen er «significantly higher than the time constant».
+    - tekst: På-tiden overstiger aldri 2,1 ms.
+      riktig: false
+      hvorfor: Det er en servobegrensning.
+    - tekst: PWM-frekvensen ligger utenfor det hørbare området.
+      riktig: false
+    - tekst: PWM-frekvensen er mye lavere enn forbrukerens tidskonstant.
+      riktig: false
+  kilde: Eksamen H25 oppg. 1 (Canvas)
+
+- id: T09-07
+  type: mc
+  niva: 1
+  sporsmal: Når du styrer en servo som den i labben, hvilken egenskap ved inngangssignalet bestemmer akselposisjonen?
+  alternativer:
+    - tekst: Aktiv («på»)-tid, altså pulsbredden
+      riktig: true
+      hvorfor: 1,5 ms gir midtstilling, selv om 50 Hz ikke er helt eksakt.
+    - tekst: PWM-frekvensen
+      riktig: false
+    - tekst: Duty cycle (%)
+      riktig: false
+      hvorfor: Duty cycle henger sammen med pulsbredden, men servoen ser etter varigheten.
+    - tekst: Spenningsnivået
+      riktig: false
+  kilde: Eksamen H25 oppg. 1 (Canvas), LL4 s. 11
+
+- id: T09-08
+  type: fields
+  niva: 2
+  sporsmal: |
+    En motordriver har et strømspeil som gir $I_{PROPI}$ = 1575 µA per ampere motorstrøm. Strømmen går gjennom en motstand til jord, og spenningen måles av en 12-bit ADC med 3,3 V referanse. Maks motorstrøm 4,1 A skal gi 3,3 V.
+  felter:
+    - etikett: Motstand (Ω, nærmeste heltall)
+      svar: ["511"]
+      normaliser: tall
+      toleranse: 1
+    - etikett: Oppløsning (mA per ADC-kode, én desimal)
+      svar: ["1.0", "1"]
+      normaliser: tall
+      toleranse: 0.05
+  forklaring: $R = 3{,}3/(4{,}1\cdot1575\cdot10^{-6}) = 511\ \Omega$. Oppløsning $= 4{,}1\text{ A}/4096 = 1{,}0$ mA per kode.
+  kilde: Eksamen H24 oppg. 9 (Canvas)
+
+- id: T09-09
+  type: multi
+  niva: 2
+  sporsmal: Hvilke påstander om MAX156 i labben er riktige?
+  alternativer:
+    - tekst: Den trenger en ekstern klokke, som kan lages med en timer på ATmega162.
+      riktig: true
+    - tekst: Den kobles på minnebussen og trenger bare chip select fra adressedekoderen, ingen adresselinjer.
+      riktig: true
+    - tekst: Resultatene for flere kanaler leses med påfølgende RD-pulser.
+      riktig: true
+    - tekst: Den har 12-bit oppløsning.
+      riktig: false
+      hvorfor: 8 bit.
+    - tekst: Den har SPI-grensesnitt.
+      riktig: false
+      hvorfor: Parallelt grensesnitt.
+  kilde: Labmanual 3.3.3–3.3.5, LL2 s. 21
+
+- id: T09-10
+  type: mc
+  niva: 2
+  sporsmal: IR-fotodioden gir en strøm som avhenger av lyset. Hvordan gjøres den om til et signal som SAM3X-ADC-en kan måle trygt?
+  alternativer:
+    - tekst: Motstand som gjør strømmen om til spenning, en op-amp-buffer, og kontroll av at signalet holder seg innenfor 0–3,3 V.
+      riktig: true
+    - tekst: Koble dioden direkte til en ADC-pinne og aktiver pull-up.
+      riktig: false
+    - tekst: Bruk en 5 V spenningsfølger rett inn på ADC-en.
+      riktig: false
+      hvorfor: SAM3X er ikke 5 V-tolerant.
+    - tekst: Bruk en kondensator i serie.
+      riktig: false
+  kilde: LL4 s. 15–17, labmanual 3.7.4

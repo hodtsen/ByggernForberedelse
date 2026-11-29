@@ -1,0 +1,154 @@
+- id: T15-01
+  type: mc
+  niva: 1
+  sporsmal: Hva bestemmer posisjonen til en standard hobbyservo?
+  alternativer:
+    - tekst: Pulsbredden (ca. 1–2 ms) i et signal med periode ca. 20 ms
+      riktig: true
+    - tekst: Duty cycle i prosent, uavhengig av periode
+      riktig: false
+    - tekst: Frekvensen til PWM-signalet
+      riktig: false
+    - tekst: Middelspenningen over servoen
+      riktig: false
+  forklaring: Servoen dekoder pulsbredden. 1,5 ms gir midtstilling. I labben skal pulsen alltid holdes innenfor 0,9–2,1 ms.
+  kilde: Eksamen H25 oppg. 1, labforelesning 4
+
+- id: T15-02
+  type: fields
+  niva: 2
+  sporsmal: |
+    SAM3X PWM-kanal 1 skal gi servosignal. MCK = 84 MHz, prescaler X = 32 (CPRE = MCK/32), venstrejustert, CPOL = 1 (høytid = CDTY tellinger).
+  felter:
+    - etikett: PWM-klokke [MHz]
+      svar: ["2.625"]
+      normaliser: tall
+      toleranse: 0.001
+    - etikett: CPRD for 20 ms
+      svar: ["52500"]
+      normaliser: tall
+    - etikett: CDTY for 1,5 ms (heltall)
+      svar: ["3937", "3938"]
+      normaliser: tall
+    - etikett: CDTY for 2,1 ms (heltall)
+      svar: ["5512", "5513"]
+      normaliser: tall
+  forklaring: |
+    $84/32 = 2{,}625$ MHz. $T = X\cdot\text{CPRD}/\text{MCK}$ gir $\text{CPRD} = 0{,}020\cdot 2\,625\,000 = 52\,500$.
+    1,5 ms gir $1500\cdot 2{,}625 = 3937{,}5$, og 2,1 ms gir $5512{,}5$. Begge avrundinger godtas.
+  kilde: DS3X 38.6.2.2 [U]
+
+- id: T15-03
+  type: match
+  niva: 2
+  sporsmal: Koble inngangene til DRV8871 (IN1, IN2) til tilstanden til H-broen.
+  par:
+    - venstre: IN1 = 0, IN2 = 0
+      hoyre: Coast (Hi-Z, fast decay), sleep etter ca. 1 ms
+    - venstre: IN1 = 1, IN2 = 0
+      hoyre: Forover (OUT1 høy, OUT2 lav)
+    - venstre: IN1 = 0, IN2 = 1
+      hoyre: Revers (OUT1 lav, OUT2 høy)
+    - venstre: IN1 = 1, IN2 = 1
+      hoyre: Brems (begge lave, slow decay)
+  kilde: TI DRV8871 (SLVSCY9B) tabell 1 [S]
+
+- id: T15-04
+  type: multi
+  niva: 2
+  sporsmal: Hvilke påstander om motordriveren på Motor Shield v26 er riktige?
+  alternativer:
+    - tekst: En NOR-port gjør PWM + DIR om til de to inngangene på DRV8871.
+      riktig: true
+    - tekst: Når PWM er lav, coaster motoren (fast decay).
+      riktig: true
+    - tekst: Med slow decay ville motoren gitt mindre moment per duty cycle enn med fast decay.
+      riktig: false
+      hvorfor: Det er motsatt. Slow decay gir mer strøm og moment per duty cycle.
+    - tekst: Strømbegrensningen er hardkodet til ca. 1,9 A.
+      riktig: true
+    - tekst: MOTOR PWM kommer fra PB12 (PWMH0, periferi B).
+      riktig: true
+  kilde: Motor Shield v26 kap. 3 og «About motor drivers»
+
+- id: T15-05
+  type: mc
+  niva: 1
+  sporsmal: Hvordan bestemmer en kvadraturencoder rotasjonsretningen?
+  alternativer:
+    - tekst: Ut fra om kanal A leder eller ligger etter kanal B (de er faseforskjøvet 90°)
+      riktig: true
+    - tekst: Ut fra pulsfrekvensen
+      riktig: false
+    - tekst: Ut fra en egen retningskanal
+      riktig: false
+    - tekst: Den kan ikke bestemme retning, bare hastighet
+      riktig: false
+  kilde: Labmanual 3.8.1
+
+- id: T15-06
+  type: tf
+  niva: 1
+  sporsmal: Sant eller usant?
+  pastander:
+    - tekst: Motorens encoder i labben er inkrementell, så posisjonen må kalibreres ved oppstart.
+      svar: true
+    - tekst: På SAM3X brukes TC2 kanal 0 (TIOA6/TIOB6 på PC25/PC26) som maskinvaredekoder for encoderen.
+      svar: true
+    - tekst: Reléspolen som driver solenoiden trenger ikke flyback-diode fordi releet er mekanisk.
+      svar: false
+    - tekst: Arduino-pinne D4 er koblet til både PC26 og PA29 på Due, så PA29 må ikke brukes til noe annet.
+      svar: true
+  kilde: Motor Shield v26 kap. 4, labforelesning 4
+
+- id: T15-07
+  type: mc
+  niva: 2
+  sporsmal: Hvorfor bør PI-regulatoren kjøres fra en timer-interrupt i stedet for en løkke med `delay`?
+  alternativer:
+    - tekst: I- og D-leddet forutsetter konstant, kjent samplingstid T. En løkke med delay gir varierende T.
+      riktig: true
+    - tekst: Timeren gjør regulatoren raskere enn CPU-en
+      riktig: false
+    - tekst: delay() fungerer ikke på ARM
+      riktig: false
+    - tekst: Fordi P-leddet trenger tidsstempel
+      riktig: false
+  forklaring: Løsningsforslagene i H24 og H25 sier nettopp dette. $T\sum e$ og $\Delta e/T$ blir feil hvis T varierer.
+  kilde: Eksamen H24, H25 (Canvas)
+
+- id: T15-08
+  type: code
+  niva: 2
+  sporsmal: Fullfør den diskrete PI-regulatoren (samplingstid `T`).
+  kode: |
+    float pi_step(float ref, float meas) {
+        static float sum = 0;
+        float error = {{1}};
+        sum += {{2}};
+        return Kp * error + {{3}} * sum;
+    }
+  luker:
+    - valg: ["ref - meas", "meas - ref", "ref + meas", "ref * meas"]
+      riktig: 0
+    - valg: ["error", "T", "Kp", "ref"]
+      riktig: 0
+    - valg: ["T * Ki", "Ki / T", "Kd / T", "Kp * Ki"]
+      riktig: 0
+  forklaring: $u[n] = K_p e[n] + T K_i \sum e[i]$ (labmanual lign. 2). Man kan også integrere $T\cdot e$ direkte i sum og bruke bare $K_i$.
+  kilde: Labmanual 3.8.3, eksamen H22
+
+- id: T15-09
+  type: mc
+  niva: 2
+  sporsmal: Hva er hensikten med anti-windup?
+  alternativer:
+    - tekst: Hindre at integralleddet vokser ukontrollert mens pådraget er i metning, slik at man unngår stor oversving
+      riktig: true
+    - tekst: Redusere støy i D-leddet
+      riktig: false
+    - tekst: Øke båndbredden til regulatoren
+      riktig: false
+    - tekst: Hindre at encoderen teller feil
+      riktig: false
+  kilde: "[S] Standard reguleringsteknikk"

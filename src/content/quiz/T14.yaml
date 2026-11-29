@@ -1,0 +1,72 @@
+- id: T14-01
+  type: num
+  niva: 2
+  sporsmal: En kanal har båndbredde 1 MHz og signal-støy-forhold S/N = 15 (lineært). Hva er den teoretiske kanalkapasiteten i Mbit/s?
+  svar: 4
+  toleranse: 0.01
+  enhet: Mbit/s
+  forklaring: $C = 10^6\cdot\log_2(1+15) = 10^6\cdot 4 = 4$ Mbit/s.
+  kilde: Forelesning 13 s. 17
+
+- id: T14-02
+  type: mc
+  niva: 1
+  sporsmal: Hvorfor moduleres RC-5-signalet på en 36 kHz bærebølge?
+  alternativer:
+    - tekst: Slik at mottakerens båndpassfilter kan skille signalet fra annet lys (sol, lamper)
+      riktig: true
+    - tekst: For å øke rekkevidden til flere kilometer
+      riktig: false
+    - tekst: Fordi IR-LED-er bare kan lyse på 36 kHz
+      riktig: false
+    - tekst: For å spre signalet over et bredt frekvensbånd
+      riktig: false
+  kilde: Forelesning 13 s. 11
+
+- id: T14-03
+  type: match
+  niva: 2
+  sporsmal: Koble teknologien til egenskapen.
+  par:
+    - venstre: Bluetooth (klassisk)
+      hoyre: FHSS med 79 kanaler og 1600 hopp/s, piconet
+    - venstre: ZigBee
+      hoyre: Lav effekt og enkel stakk, mesh-topologi, 20–250 kbit/s
+    - venstre: Wi-Fi 802.11b
+      hoyre: DSSS i 2,4 GHz, 1–11 Mbit/s, aksesspunkt
+    - venstre: LoRaWAN
+      hoyre: LPWAN med lang rekkevidde og svært lav datarate
+  kilde: Forelesning 13
+
+- id: T14-04
+  type: multi
+  niva: 1
+  sporsmal: Hvilke påstander om spread spectrum er riktige?
+  alternativer:
+    - tekst: Signalets energi spres over et mye bredere bånd enn basisbåndet.
+      riktig: true
+    - tekst: Sender og mottaker bruker samme pseudotilfeldige kode (PRN).
+      riktig: true
+    - tekst: Teknikken gjør signalet mer sårbart for jamming.
+      riktig: false
+    - tekst: Mange brukere kan dele samme frekvensbånd.
+      riktig: true
+    - tekst: DSSS hopper mellom bærefrekvenser.
+      riktig: false
+      hvorfor: Det er FHSS. DSSS XOR-er data med PRN-koden.
+  kilde: Forelesning 13 s. 16–23
+
+- id: T14-05
+  type: mc
+  niva: 1
+  sporsmal: Hvilken begrensning gjelder typisk for utstyr i 868 MHz ISM-båndet i Europa?
+  alternativer:
+    - tekst: Begrenset sendeeffekt (≤ 14 dBm) og airtime (≤ 1 %)
+      riktig: true
+    - tekst: Det krever lisens fra Nkom
+      riktig: false
+    - tekst: Bare militært utstyr er tillatt
+      riktig: false
+    - tekst: Ingen begrensninger
+      riktig: false
+  kilde: Forelesning 13 s. 14

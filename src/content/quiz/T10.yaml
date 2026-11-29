@@ -1,0 +1,231 @@
+- id: T10-01
+  type: gen
+  niva: 2
+  generator: spi
+  params: { modus: 1, master: "01001101", slave: "01000010" }
+  sporsmal: Se SPI-bølgeformen. Bussen er konfigurert til **mode 1**. Hva sender de to enhetene (binært, MSB først)?
+  kilde: Eksamen H25 oppg. 7 (Canvas)
+
+- id: T10-02
+  type: gen
+  niva: 2
+  generator: spi
+  params: { modus: 0, master: "11011110", slave: "10101101" }
+  sporsmal: Bussen er konfigurert til **mode 0**. Hva sender master og slave?
+  kilde: Eksamen H24 oppg. 5 (Canvas)
+
+- id: T10-03
+  type: gen
+  niva: 2
+  generator: spi
+  params: { modus: 0, master: "01010111", slave: "11001101" }
+  sporsmal: Med **SPI mode 0**, hva sender slaven og hva sender masteren?
+  kilde: Eksamen H23 oppg. 8 (Canvas)
+
+- id: T10-04
+  type: code
+  niva: 1
+  sporsmal: Fyll inn egenskapene til SPI.
+  kode: |
+    For en MCU med N tilkoblede brikker består standard-SPI av {{1}} felles busslinjer pluss {{2}} chip select-signaler.
+    SPI er en {{3}}, {{4}} buss.
+    SPI er {{5}}, og maksimal overføringshastighet er {{6}}, men er i praksis begrenset av {{7}}.
+  luker:
+    - valg: ["3", "1", "2", "4", "N", "N+1"]
+      riktig: 0
+    - valg: ["N", "N-1", "0", "N+1", "1"]
+      riktig: 0
+    - valg: ["single-master", "multi-master", "no-master", "hybrid-master"]
+      riktig: 0
+    - valg: ["synkron", "asynkron", "parallell", "differensiell"]
+      riktig: 0
+    - valg: ["full dupleks", "halv dupleks", "simplex", "enveis"]
+      riktig: 0
+    - valg: ["ikke standardisert", "400 kbps", "12 Mbps", "1 Mbps", "100 kbps"]
+      riktig: 0
+    - valg: ["masterens klokke", "slavens klokke", "bussspenningen", "pakkestørrelsen"]
+      riktig: 0
+  forklaring: SCK, MOSI og MISO er felles, og hver slave har sin egen /SS. Bare masteren lager klokken, så den bestemmer maks hastighet. I labben tåler MCP2515 10 MHz, men ATmega162 kan bare gi $f_{osc}/2 \approx 2{,}46$ MHz.
+  kilde: Eksamen H25 oppg. 6 (Canvas)
+
+- id: T10-05
+  type: code
+  niva: 1
+  sporsmal: Fyll inn egenskapene til I2C.
+  kode: |
+    I2C-bussen består av {{1}} busslinjer.
+    I2C er en {{2}} buss.
+    I2C er {{3}} og støtter {{4}} kbit/s i Standard-mode og {{5}} kbit/s i Fast-mode.
+    I2C-overføringer avgrenses av {{6}}.
+  luker:
+    - valg: ["2", "3", "4", "1", "2 + 1"]
+      riktig: 0
+    - valg: ["multi-master", "single-master", "no-master", "master-agnostic"]
+      riktig: 0
+    - valg: ["bidireksjonal", "full dupleks", "enveis", "asynkron"]
+      riktig: 0
+    - valg: ["100", "50", "400", "115.2", "19.2"]
+      riktig: 0
+    - valg: ["400", "1000", "3400", "100", "200"]
+      riktig: 0
+    - valg: ["START- og STOP-betingelser", "start- og stoppbit", "ACK-bit", "kortslutning av busslinjene"]
+      riktig: 0
+  forklaring: SDA og SCL er de to linjene. Data går begge veier, men ikke samtidig (halv dupleks). START og STOP er *betingelser* (SDA endres mens SCL er høy), ikke ekstra bit som i UART.
+  kilde: Eksamen H24 oppg. 6 (Canvas)
+
+- id: T10-06
+  type: code
+  niva: 2
+  sporsmal: Fullfør SPI-initialiseringen for ATmega162 (mode 0, master, SCK = $f_{osc}/4$, PB4 som slave select).
+  kode: |
+    void SPI_Init(void) {
+        DDRB |= (1 << PB5) | (1 << PB7) | (1 << PB4);
+        PORTB |= (1 << PB4);
+        SPCR = {{1}};
+        SPSR &= ~(1 << {{2}});
+    }
+    uint8_t SPI_Transfer(uint8_t b) {
+        {{3}} = b;
+        while (!(SPSR & (1 << {{4}})));
+        return SPDR;
+    }
+  luker:
+    - valg: ["(1<<SPE) | (1<<MSTR)", "(1<<SPE) | (1<<MSTR) | (1<<CPHA)", "(1<<MSTR)", "(1<<SPE) | (1<<SPR0)"]
+      riktig: 0
+    - valg: ["SPI2X", "WCOL", "SPIF", "SPE"]
+      riktig: 0
+    - valg: ["SPDR", "SPCR", "SPSR", "UDR0"]
+      riktig: 0
+    - valg: ["SPIF", "WCOL", "SPI2X", "SPIE"]
+      riktig: 0
+  forklaring: SPE aktiverer SPI og MSTR gjør enheten til master. CPOL = CPHA = 0 gir mode 0, og SPR1:0 = 00 med SPI2X = 0 gir $f_{osc}/4$. Å skrive SPDR starter overføringen, og SPIF i SPSR blir 1 når den er ferdig.
+  kilde: Eksamen H25 oppg. 11 (Canvas), DS162 s. 162–164
+
+- id: T10-07
+  type: mc
+  niva: 2
+  sporsmal: Hvorfor må masteren sende en «dummy byte» for å lese fra en SPI-slave?
+  alternativer:
+    - tekst: SPI er et skiftregister i ring. Klokken genereres bare av masteren når den sender, og samtidig som én byte sendes, mottas én byte.
+      riktig: true
+    - tekst: Slaven trenger en byte for å vite at den er valgt.
+      riktig: false
+      hvorfor: Det er /SS sin jobb.
+    - tekst: Dummy-byten sletter slavens bufferregister.
+      riktig: false
+    - tekst: Det trengs bare i mode 3.
+      riktig: false
+  kilde: LL2 s. 28–33, LL3 s. 20
+
+- id: T10-08
+  type: mc
+  niva: 2
+  sporsmal: ATmega162 er SPI-master. Du bruker PB3 som chip select og lar PB4 (/SS) stå som inngang uten tilkobling. SPI-en slutter av og til å virke. Hvorfor?
+  alternativer:
+    - tekst: Hvis /SS (PB4) er inngang og blir trukket lav, går AVR-en over i slavemodus (MSTR nullstilles).
+      riktig: true
+      hvorfor: Sett PB4 som utgang, eller hold den høy.
+    - tekst: PB3 kan ikke brukes som chip select.
+      riktig: false
+    - tekst: SPI krever at alle slaver er valgt samtidig.
+      riktig: false
+    - tekst: SPR1:0 må være 11.
+      riktig: false
+  kilde: DS162 s. 159–160
+
+- id: T10-09
+  type: multi
+  niva: 1
+  sporsmal: Hvilke påstander om I2C er riktige?
+  alternativer:
+    - tekst: SDA kan bare endres mens SCL er lav, unntatt ved START og STOP.
+      riktig: true
+    - tekst: En START-betingelse er at SDA går fra høy til lav mens SCL er høy.
+      riktig: true
+    - tekst: Bussdriverne er push-pull-utganger som driver både høyt og lavt.
+      riktig: false
+      hvorfor: Open drain/collector med pull-up (wired-AND).
+    - tekst: Etter hver byte kommer en 9. klokkepuls der mottakeren svarer med ACK eller NACK.
+      riktig: true
+    - tekst: Når to mastere sender samtidig, blir begge meldingene ødelagt.
+      riktig: false
+      hvorfor: Arbitreringen er ikke-destruktiv. Masteren som sender 1, men leser 0, trekker seg.
+  kilde: Forelesning 10 s. 4–11, UM10204 3.1
+
+- id: T10-10
+  type: slots
+  niva: 1
+  figur: i2c
+  sporsmal: Her er et eksempel på en I2C-buss. Plasser etikettene riktig.
+  luker:
+    - id: m
+      beskrivelse: Enheten som starter overføringer og lager klokken
+      riktig: master
+    - id: s1
+      beskrivelse: Adressert enhet 1
+      riktig: slave1
+    - id: s2
+      beskrivelse: Adressert enhet 2
+      riktig: slave2
+    - id: rp
+      beskrivelse: Motstander fra busslinjene til VDD
+      riktig: pullup
+    - id: lines
+      beskrivelse: Navn på de to busslinjene
+      riktig: sclsda
+  etiketter:
+    - { id: master, tekst: "Master" }
+    - { id: slave1, tekst: "Slave 1" }
+    - { id: slave2, tekst: "Slave 2" }
+    - { id: pullup, tekst: "Pull-up-motstander" }
+    - { id: sclsda, tekst: "SCL / SDA" }
+    - { id: term, tekst: "Termineringsmotstander" }
+    - { id: pulldown, tekst: "Pull-down-motstander" }
+    - { id: mosi, tekst: "MISO / MOSI" }
+    - { id: can, tekst: "I2C H / I2C L" }
+    - { id: gw, tekst: "Gateway" }
+  forklaring: I2C har to open drain-linjer med pull-up til VDD. Termineringsmotstander hører til CAN og RS-485. MISO/MOSI hører til SPI.
+  kilde: Eksamen H23 oppg. 9 (Canvas)
+
+- id: T10-11
+  type: match
+  niva: 1
+  sporsmal: Koble bussen til egenskapen.
+  par:
+    - venstre: 1-Wire
+      hoyre: Én datalinje, kan gi parasittisk strøm, unik 64-bit ID
+    - venstre: I2C
+      hoyre: To open drain-linjer, 7/10-bit adresse, multi-master
+    - venstre: SPI
+      hoyre: Chip select per enhet, full dupleks, > 10 Mbit/s mulig
+    - venstre: MicroWire
+      hoyre: Delmengde av SPI mode 0, ofte tre ledninger med felles SIO
+  kilde: Forelesning 10 s. 15–17
+
+- id: T10-12
+  type: num
+  niva: 2
+  sporsmal: ATmega162 kjører på 4,9152 MHz. Hva er den høyeste SCK-frekvensen (i kHz) den kan generere som SPI-master?
+  svar: 2457.6
+  toleranse: 0.5
+  enhet: kHz
+  forklaring: Med SPI2X = 1 og SPR1:0 = 00 er SCK = $f_{osc}/2 = 2457{,}6$ kHz (DS162 Table 68).
+  kilde: DS162 s. 163, eksamen H25 oppg. 6 (kommentar)
+
+- id: T10-13
+  type: mc
+  niva: 2
+  sporsmal: IO-kortet på Node 1 svarer med tilfeldige verdier når du leser joysticken (kommando 0x03). SPI-koden virker mot OLED-en. Hva bør du sjekke først?
+  alternativer:
+    - tekst: At det er minst 40 µs mellom kommandobyte og første databyte, og minst 2 µs mellom databytene.
+      riktig: true
+      hvorfor: IO-board-manualen krever denne timingen. Bruk `_delay_us()` eller lavere SCK.
+    - tekst: At MISO er koblet til OLED-en.
+      riktig: false
+      hvorfor: OLED-en har ingen MISO.
+    - tekst: At D/C er høy.
+      riktig: false
+      hvorfor: D/C gjelder bare displayet.
+    - tekst: At SPI-modus er 3.
+      riktig: false
+  kilde: User IO-board-manual, SPI commands

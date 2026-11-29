@@ -1,0 +1,117 @@
+- id: T11-01
+  type: num
+  niva: 1
+  sporsmal: ATmega162 kjører på 4,9152 MHz. Hvilken UBRR-verdi gir 9600 baud i normal modus (U2X = 0)?
+  svar: 31
+  toleranse: 0
+  forklaring: $\text{UBRR} = 4\,915\,200/(16\cdot9600) - 1 = 32 - 1 = 31$. Divisjonen går opp, så feilen er 0 %.
+  kilde: DS162 s. 169
+
+- id: T11-02
+  type: num
+  niva: 2
+  sporsmal: Med $f_{osc} = 4{,}0$ MHz og U2X = 0 – hva blir feilen i prosent for 57 600 baud med beste heltallige UBRR? (Svar med én desimal, uten fortegn.)
+  svar: 8.5
+  toleranse: 0.1
+  enhet: "%"
+  forklaring: $4\,000\,000/(16\cdot57600) - 1 = 3{,}34$, som avrundes til UBRR = 3. Faktisk baud $= 4\,000\,000/(16\cdot4) = 62\,500$, og $62\,500/57\,600 - 1 = 8{,}5\,\%$. Det er altfor mye. Derfor brukes «UART-krystaller».
+  kilde: Forelesning 11 s. 7, DS162 Table 82
+
+- id: T11-03
+  type: mc
+  niva: 2
+  sporsmal: Du skriver `UCSR0C = (1<<UCSZ01) | (1<<UCSZ00);` på ATmega162 for å sette 8 databit. Etterpå er baudraten feil. Hvorfor?
+  alternativer:
+    - tekst: UCSR0C deler adresse med UBRR0H. Uten URSEL0 = 1 ble verdien skrevet til UBRR0H.
+      riktig: true
+    - tekst: UCSZ01 og UCSZ00 setter baudraten.
+      riktig: false
+    - tekst: Man må alltid skrive UCSR0C før UBRR.
+      riktig: false
+    - tekst: 8 databit krever U2X = 1.
+      riktig: false
+  kilde: DS162 s. 189–190
+
+- id: T11-04
+  type: multi
+  niva: 1
+  sporsmal: Hvilke påstander om UART-rammen er riktige?
+  alternativer:
+    - tekst: Startbitet er alltid lavt, og linjen er høy i hvile.
+      riktig: true
+    - tekst: Data sendes med MSB først.
+      riktig: false
+      hvorfor: LSB først.
+    - tekst: Mottakeren synkroniserer seg på den fallende flanken i startbitet for hver ramme.
+      riktig: true
+    - tekst: En klokkelinje sendes med for å synkronisere mottakeren.
+      riktig: false
+      hvorfor: UART er asynkron. Det er nettopp derfor parametrene må avtales.
+    - tekst: Med 8N1 tar én byte 10 bitperioder.
+      riktig: true
+  kilde: Forelesning 11 s. 5
+
+- id: T11-05
+  type: tf
+  niva: 1
+  sporsmal: Sant eller usant?
+  pastander:
+    - tekst: RS-232 og RS-422 er begge serielle grensesnitt med balanserte signaler.
+      svar: false
+      hvorfor: RS-232 er ubalansert (single-ended).
+    - tekst: RS-485 støtter multipoint-nettverk med flere drivere på samme buss.
+      svar: true
+    - tekst: En RS-485-buss bør termineres med ca. 120 Ω i begge ender.
+      svar: true
+    - tekst: RS-485 definerer en komplett kommunikasjonsprotokoll med adressering.
+      svar: false
+      hvorfor: RS-485 er bare en elektrisk standard. Protokoller som Modbus bygger på den.
+    - tekst: Med 2-tråds RS-485 kan bare én node sende om gangen (halv dupleks).
+      svar: true
+  kilde: Eksamen H23 oppg. 2, forelesning 10–11, TI SLLA272D
+
+- id: T11-06
+  type: mc
+  niva: 1
+  sporsmal: Hva er forskjellen på UART og RS-232?
+  alternativer:
+    - tekst: UART er grensesnittet og protokollen for asynkron overføring. RS-232 definerer de elektriske egenskapene (spenningsnivåer, signalering, kabler).
+      riktig: true
+      hvorfor: LL1 s. 30.
+    - tekst: De er to navn på det samme.
+      riktig: false
+    - tekst: RS-232 er synkron, UART er asynkron.
+      riktig: false
+    - tekst: UART kan bare brukes med RS-485.
+      riktig: false
+  kilde: LL1 s. 30
+
+- id: T11-07
+  type: mc
+  niva: 2
+  sporsmal: Hvorfor har krystaller som 4,9152 MHz og 7,3728 MHz så «rare» verdier?
+  alternativer:
+    - tekst: De er heltallsmultipler av 16 × standard baudrater, slik at UBRR blir et heltall og baudratefeilen 0 %.
+      riktig: true
+    - tekst: De er billigere å produsere.
+      riktig: false
+    - tekst: De gir høyest mulig CPU-ytelse.
+      riktig: false
+    - tekst: De kreves av JTAG.
+      riktig: false
+  kilde: Forelesning 11 s. 7
+
+- id: T11-08
+  type: match
+  niva: 2
+  sporsmal: Koble standarden til riktig egenskap.
+  par:
+    - venstre: RS-232
+      hoyre: Ubalansert, punkt-til-punkt, logisk 1 = negativ spenning
+    - venstre: RS-422
+      hoyre: Differensiell, én driver og opptil 10 mottakere
+    - venstre: RS-485
+      hoyre: Differensiell multipoint, inntil 32 unit loads
+    - venstre: LIN
+      hoyre: Én tråd, master/slave (1+15), UART-basert, ca. 20 kbit/s
+  kilde: Forelesning 9–11

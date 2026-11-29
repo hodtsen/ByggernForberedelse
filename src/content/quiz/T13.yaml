@@ -1,0 +1,62 @@
+- id: T13-01
+  type: match
+  niva: 1
+  sporsmal: Koble USB-overføringstypen til riktig garanti og bruk.
+  par:
+    - venstre: Control
+      hoyre: Enumerering og konfigurasjon, alltid endepunkt 0
+    - venstre: Interrupt
+      hoyre: Små meldinger med garantert latens (f.eks. tastatur)
+    - venstre: Bulk
+      hoyre: Store datamengder med garantert levering, men uten båndbreddegaranti
+    - venstre: Isochronous
+      hoyre: Strømming med garantert båndbredde, uten ny sending ved feil
+  kilde: Forelesning 12 s. 10
+
+- id: T13-02
+  type: mc
+  niva: 1
+  sporsmal: Hva betyr det at USB er «host-sentrisk»?
+  alternativer:
+    - tekst: Alle transaksjoner startes av hosten med en token-pakke. Enheter kan ikke sende på eget initiativ.
+      riktig: true
+    - tekst: Hosten må alltid være en PC.
+      riktig: false
+    - tekst: Hver enhet har sin egen host.
+      riktig: false
+    - tekst: Enheter kan sende interrupts direkte til hosten når de vil.
+      riktig: false
+      hvorfor: «Interrupt»-overføringer er polling fra hosten med fast intervall.
+  kilde: Forelesning 12 s. 11
+
+- id: T13-03
+  type: mc
+  niva: 2
+  sporsmal: Hvordan skiller CSMA/CD i klassisk Ethernet seg fra CAN-arbitrering?
+  alternativer:
+    - tekst: I CSMA/CD ødelegges begge meldingene ved kollisjon og nodene venter tilfeldig tid (ikke-deterministisk). CAN-arbitrering er ikke-destruktiv, og vinneren fortsetter uten tap.
+      riktig: true
+    - tekst: Begge er ikke-destruktive.
+      riktig: false
+    - tekst: CAN bruker tilfeldig backoff, Ethernet bruker prioritet.
+      riktig: false
+    - tekst: Ethernet har deterministisk latens, CAN har ikke.
+      riktig: false
+  kilde: Forelesning 12 s. 21–22
+
+- id: T13-04
+  type: tf
+  niva: 1
+  sporsmal: Sant eller usant?
+  pastander:
+    - tekst: USB har en tiered star-topologi med huber.
+      svar: true
+    - tekst: En USB-transaksjon består av token-, data- og handshake-pakker, der data- og handshake-pakkene er valgfrie.
+      svar: true
+    - tekst: Isochronous-overføringer sendes på nytt ved feil.
+      svar: false
+    - tekst: På Arduino Due fungerer ATmega16U2 som USB-til-UART-bro for SAM3X.
+      svar: true
+    - tekst: Svitsjet Ethernet med full dupleks har fortsatt kollisjoner på hver port.
+      svar: false
+  kilde: Forelesning 11–12, labmanual 3.6.1

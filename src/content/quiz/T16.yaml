@@ -1,0 +1,93 @@
+- id: T16-01
+  type: match
+  niva: 1
+  sporsmal: Koble industristandarden til beskrivelsen.
+  par:
+    - venstre: VMEbus
+      hoyre: Asynkront multi-master-bakplan (Motorola 68K-basert), luftfart og forsvar
+    - venstre: CompactPCI
+      hoyre: Synkron, passiv 32-bit PCI-buss på Eurocard-bakplan, populær i telekom
+    - venstre: PC/104
+      hoyre: Selvstablende ISA-buss med kompakte kort (ca. 90 × 96 mm)
+    - venstre: SBC
+      hoyre: Én komplett datamaskin på ett kort, f.eks. Raspberry Pi
+  kilde: Forelesning 14 s. 9–14
+
+- id: T16-02
+  type: mc
+  niva: 2
+  sporsmal: Etter at du har kalt `xmem_init()` på ATmega162 (SRE = 1 uten maskering), mister Atmel-ICE forbindelsen. Hva er den mest sannsynlige årsaken?
+  alternativer:
+    - tekst: Den eksterne bussen bruker PC4–PC7 som A12–A15. Det er de samme pinnene som JTAG (TCK/TMS/TDO/TDI), så adresserommet må maskes med XMM2.
+      riktig: true
+    - tekst: SRAM-brikken trekker for mye strøm
+      riktig: false
+    - tekst: SRE slår av klokken til CPU-en
+      riktig: false
+    - tekst: JTAG fungerer aldri samtidig med UART
+      riktig: false
+  kilde: DS162 pin-konfigurasjon og tabell 4 (s. 32), labmanual øving 2
+
+- id: T16-03
+  type: mc
+  niva: 1
+  sporsmal: Node 2 (SAM3X) resetter seg med jevne mellomrom uten at koden gjør noe galt. Hva sjekker du først?
+  alternativer:
+    - tekst: At watchdogen er deaktivert (WDT_MR = WDDIS) eller blir matet
+      riktig: true
+    - tekst: At CAN-bussen er terminert
+      riktig: false
+    - tekst: At printf er implementert
+      riktig: false
+    - tekst: At ADC-en er i freerun
+      riktig: false
+  forklaring: SAM3X-watchdogen er aktiv etter reset. En manglende flyback-diode på reléspolen kan også gi reset når solenoiden brukes (labforelesning 4).
+  kilde: Labmanual øving 6, tips
+
+- id: T16-04
+  type: multi
+  niva: 1
+  sporsmal: Hva kan JTAG-grensesnittet brukes til?
+  alternativer:
+    - tekst: On-chip debugging (breakpoints, stegvis kjøring, lese registre)
+      riktig: true
+    - tekst: Programmering av flash, EEPROM, fuses og lock bits
+      riktig: true
+    - tekst: Boundary scan for å teste loddeforbindelser
+      riktig: true
+    - tekst: Høyhastighets dataoverføring til sluttbrukere
+      riktig: false
+  kilde: DS162 s. 1 (features), labmanual 2.1.9
+
+- id: T16-05
+  type: tf
+  niva: 1
+  sporsmal: Sant eller usant om feilsøking i labben?
+  pastander:
+    - tekst: En inngang som ikke er koblet til, leses alltid som 0.
+      svar: false
+    - tekst: Kontinuitetstesten skal gjøres pinne til pinne med strømmen av.
+      svar: true
+    - tekst: Med lang tidsbase sampler oscilloskopet med høyere rate.
+      svar: false
+    - tekst: Single-shot trigger lagrer data fra én enkelt triggerhendelse.
+      svar: true
+    - tekst: Optimalisering bør slås av når man stepper gjennom kode, men _delay_ms() krever optimalisering.
+      svar: true
+  kilde: Labmanual 2.1.10–2.1.12, 2.2.8
+
+- id: T16-06
+  type: mc
+  niva: 2
+  sporsmal: Et selskap skal lage 50 enheter av en avansert maskinsynsrobot og trenger Linux, Ethernet og USB-kamera. Hva er mest fornuftig?
+  alternativer:
+    - tekst: Kjøpe en industriell SBC med god programvarestøtte, og vurdere robusthet og leveringssikkerhet
+      riktig: true
+    - tekst: Designe egen MCU-krets fra bunnen av for å spare kostnad
+      riktig: false
+    - tekst: Bruke en ATmega162 med ekstern SRAM
+      riktig: false
+    - tekst: Bygge et VME-rack med 21 kort
+      riktig: false
+  forklaring: Ved lavt volum og høye krav til programvare veier utviklingskostnaden tyngst, så en ferdig SBC er mest fornuftig. Egen maskinvare lønner seg ved store volum eller spesielle krav.
+  kilde: Forelesning 14 s. 8–15 [U]
