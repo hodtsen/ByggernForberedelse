@@ -3,7 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0e1626" />
+    <meta name="theme-color" content="#0d1524" />
+    <script>
+      // Velg tema før første tegning, så siden ikke blinker: lagret valg, ellers systemets innstilling.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('byggern.tema'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      })();
+    </script>
     <meta name="description" content="Eksamensforberedelse i TTK4155 Industrielle og innbygde datasystemers konstruksjon (Byggern), NTNU: teori, lab, kodeoppgaver og øvingseksamener." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>Byggern – eksamensforberedelse TTK4155</title>

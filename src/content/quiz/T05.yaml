@@ -3,17 +3,18 @@
   niva: 1
   sporsmal: Hva betyr nøkkelordet `volatile` i C?
   alternativer:
-    - tekst: Variabelen kan endres utenfor det skopet den brukes i, f.eks. av maskinvare eller en ISR.
+    - tekst: Verdien kan endres utenfor programflyten, f.eks. av en ISR.
       riktig: true
-      hvorfor: Kompilatoren må derfor lese og skrive minnet ved hver tilgang.
-    - tekst: Variabelen lagres i PROGMEM.
+      hvorfor: Kompilatoren må derfor lese og skrive minnet ved hver tilgang i stedet for å gjenbruke en verdi i et register.
+    - tekst: Variabelen lagres i Flash (PROGMEM) i stedet for i SRAM.
       riktig: false
-    - tekst: Kompilatoren får lov til å optimalisere variabelen bort for å spare minne.
+      hvorfor: Det gjør `PROGMEM`. volatile sier ingenting om hvor variabelen lagres.
+    - tekst: Kompilatoren kan fjerne tilganger som ser unødvendige ut.
       riktig: false
-      hvorfor: Det er motsatt. volatile hindrer slike optimaliseringer.
-    - tekst: Variabelen lagres i flyktig minne som RAM.
+      hvorfor: Det er motsatt. volatile hindrer nettopp slike optimaliseringer.
+    - tekst: Variabelen ligger i flyktig minne og mister verdien ved reset.
       riktig: false
-      hvorfor: Alle vanlige variabler ligger i RAM. Det er ikke det volatile betyr.
+      hvorfor: Alle vanlige variabler ligger i RAM og mister verdien ved strømbrudd. Det er ikke det volatile betyr.
   kilde: Eksamen H25 oppg. 1 (Canvas)
 
 - id: T05-02
@@ -21,16 +22,18 @@
   niva: 1
   sporsmal: En variabel deklareres som `static int var = 0;` inne i en funksjon og inkrementeres én gang per kall. Hva skjer?
   alternativer:
-    - tekst: Variabelen beholder verdien mellom kall og teller dermed antall kall.
+    - tekst: Den beholder verdien mellom kall og teller dermed antall kall.
       riktig: true
-    - tekst: Den starter alltid på 0 og blir aldri større enn 1.
+      hvorfor: En static lokal variabel ligger i det statiske minneområdet og initialiseres bare én gang, før programmet starter.
+    - tekst: Den settes til 0 ved hvert kall, så den blir aldri større enn 1.
       riktig: false
-      hvorfor: Initialiseringen skjer bare én gang.
-    - tekst: Variabelen blir global og tilgjengelig fra andre filer.
+      hvorfor: Initialiseringen av en static variabel skjer bare én gang, ikke ved hvert kall.
+    - tekst: Den blir global og kan brukes fra andre filer med extern.
       riktig: false
-      hvorfor: Den er fortsatt bare synlig i funksjonen.
-    - tekst: Det gir kompileringsfeil, siden static ikke er lov i funksjoner.
+      hvorfor: Den er fortsatt bare synlig inne i funksjonen. Det er levetiden som endres, ikke synligheten.
+    - tekst: Den legges på stakken og får tilfeldig verdi etter første kall.
       riktig: false
+      hvorfor: Det gjelder vanlige lokale variabler uten initialisering. En static variabel ligger ikke på stakken.
   kilde: Eksamen H25 oppg. 1 (Canvas)
 
 - id: T05-03
@@ -40,13 +43,16 @@
   alternativer:
     - tekst: Ja, så lenge den er det siste medlemmet.
       riktig: true
-      hvorfor: Flexible array member (C99), f.eks. `char payload[];` til slutt.
+      hvorfor: Det heter flexible array member (C99), f.eks. `char payload[];` til slutt. Plassen allokeres sammen med structen.
     - tekst: Ja, så lenge den er det første medlemmet.
       riktig: false
+      hvorfor: Kompilatoren må kjenne posisjonen til alle senere medlemmer. Det går bare hvis den ukjente lengden kommer til slutt.
     - tekst: Nei, det gir alltid feil.
       riktig: false
+      hvorfor: C99 tillater det som flexible array member når det står sist.
     - tekst: Det avhenger av kompilatorinnstillingene.
       riktig: false
+      hvorfor: Det er definert i C-standarden fra C99, ikke et valg i kompilatoren.
   kilde: Eksamen H25 oppg. 1 (Canvas)
 
 - id: T05-04
@@ -54,15 +60,18 @@
   niva: 2
   sporsmal: Hva skjer hvis en variabel deklarert som `unsigned` senere brukes som en signed verdi (eller tildeles et negativt tall)?
   alternativer:
-    - tekst: Kompilatoren tillater det, men det kan gi logiske feil eller udefinert/uventet oppførsel.
+    - tekst: Det er lov, men kan gi logiske feil og uventet oppførsel.
       riktig: true
-      hvorfor: Et negativt tall tolkes som et stort positivt tall (toerkomplement).
-    - tekst: Ingenting spesielt, så lenge bredden er den samme.
+      hvorfor: Et negativt tall blir et stort positivt tall (toerkomplement). En test som `x < 0` blir da alltid usann.
+    - tekst: Ingenting spesielt, så lenge variablene har samme bitbredde.
       riktig: false
-    - tekst: Kompilatoren fanger det alltid og gir feil.
+      hvorfor: "Samme bredde gir samme bitmønster, men tolkningen endres: −1 blir 255 i en `uint8_t`."
+    - tekst: Kompilatoren stopper det alltid med en feilmelding.
       riktig: false
-    - tekst: Fortegnet endres automatisk.
+      hvorfor: C konverterer implisitt mellom signed og unsigned. Du får høyst en advarsel, f.eks. med `-Wsign-conversion`.
+    - tekst: Fortegnet bevares, og variabelen blir signed automatisk.
       riktig: false
+      hvorfor: Typen er fast. Den negative verdien konverteres til et stort positivt tall (modulo $2^n$).
   kilde: Eksamen H25 oppg. 1 (Canvas)
 
 - id: T05-05
@@ -74,11 +83,11 @@
     PORTB {{2}} (1 << PB3);
     PORTB {{3}} (1 << PB0);
   luker:
-    - valg: ["|=", "=", "&=", "^="]
+    - valg: [ "|=", "=", "&=", "^=" ]
       riktig: 0
-    - valg: ["|=", "=", "&= ~", "^="]
+    - valg: [ "|=", "=", "&= ~", "^=" ]
       riktig: 0
-    - valg: ["&= ~", "|=", "=", "^="]
+    - valg: [ "&= ~", "|=", "=", "^=" ]
       riktig: 0
   forklaring: "`|=` setter bitet uten å røre resten. `&= ~(1<<n)` nullstiller bit n. `=` ville overskrevet alle andre bit."
   kilde: Labmanual 2.2.4
@@ -87,7 +96,7 @@
   type: text
   niva: 1
   sporsmal: Hva blir verdien av `x` (i hex) etter `uint8_t x = 0xA5; x &= ~(1 << 5); x |= (1 << 1);`?
-  svar: ["0x87", "87"]
+  svar: [ "0x87", "87" ]
   normaliser: hex
   forklaring: 0xA5 = 1010 0101. Nullstill bit 5 → 1000 0101 = 0x85. Sett bit 1 → 1000 0111 = 0x87.
   kilde: Labmanual 2.2.4
@@ -99,16 +108,16 @@
   alternativer:
     - tekst: "`((uint16_t)(msb & 0x03) << 8) | lsb`"
       riktig: true
-      hvorfor: Masker bort udefinerte bit, cast før skift og OR inn den lave byten (H25 oppg. 11).
-    - tekst: "`(msb << 8) & lsb`"
+      hvorfor: Masker bort de udefinerte bitene, cast før skift, og OR inn den lave byten (H25 oppg. 11).
+    - tekst: "`((uint16_t)msb << 8) | (uint16_t)lsb`"
       riktig: false
-      hvorfor: AND i stedet for OR, og ingen maskering.
-    - tekst: "`msb | (lsb << 8)`"
+      hvorfor: Mangler maskering. De udefinerte bitene 2–7 i msb havner i resultatet.
+    - tekst: "`((uint16_t)(msb & 0x03) << 8) & lsb`"
       riktig: false
-      hvorfor: Byter i feil rekkefølge.
-    - tekst: "`(msb & 0x03) + lsb`"
+      hvorfor: AND i stedet for OR. Den høye delen og lsb overlapper ikke, så resultatet blir alltid 0.
+    - tekst: "`((uint16_t)(lsb & 0x03) << 8) | msb`"
       riktig: false
-      hvorfor: MSB-bitene er ikke skiftet.
+      hvorfor: Byte-ne er byttet om. Det er msb som skal skiftes opp.
   kilde: Eksamen H25 oppg. 11 (Canvas)
 
 - id: T05-08
@@ -118,13 +127,16 @@
   alternativer:
     - tekst: Lesingen tar to 8-bit-operasjoner, så en ISR kan komme midt imellom og gi en blanding av gammel og ny verdi.
       riktig: true
+      hvorfor: AVR er 8-bit, så en 16-bit lesing blir to instruksjoner, og interruptet kan komme mellom dem.
     - tekst: "`volatile` alene garanterer at lesingen er atomisk."
       riktig: false
       hvorfor: volatile hindrer bare optimalisering, ikke avbrudd.
     - tekst: Å lagre SREG, kjøre `cli()`, lese og gjenopprette SREG gir en trygg lesing.
       riktig: true
+      hvorfor: Med interrupts av kan ikke ISR-en endre verdien midt i lesingen. Å gjenopprette SREG bevarer I-bitets tidligere tilstand.
     - tekst: "`ATOMIC_BLOCK(ATOMIC_RESTORESTATE)` fra `<util/atomic.h>` gjør det samme."
       riktig: true
+      hvorfor: "Makroen gjør nettopp dette: lagrer SREG, kjører cli() og gjenoppretter SREG etter blokken."
   kilde: Eksamen H25 oppg. 12 (Canvas), avr-libc
 
 - id: T05-09
@@ -132,16 +144,18 @@
   niva: 2
   sporsmal: Hvorfor brukes fastpunktsaritmetikk i stedet for `float` på ATmega162?
   alternativer:
-    - tekst: ATmega162 har ingen FPU, så flyttall må emuleres i programvare. Det er tregt og tar mye programminne.
+    - tekst: Den har ingen FPU, så flyttall må emuleres i programvare.
       riktig: true
-      hvorfor: LL1 og H23-fasiten.
-    - tekst: C på AVR støtter ikke float.
+      hvorfor: Emulert float er tregt og tar mye Flash. Fastpunkt bruker heltallsinstruksjonene CPU-en allerede har (LL1, H23-fasit).
+    - tekst: avr-gcc støtter ikke datatypen float på AVR.
       riktig: false
-      hvorfor: Det støttes, men emuleres.
-    - tekst: Fastpunkt gir alltid høyere presisjon enn float.
+      hvorfor: float støttes, men regnes ut med programvarerutiner.
+    - tekst: Fastpunkt gir alltid bedre presisjon enn float.
       riktig: false
-    - tekst: Float kan ikke brukes i hovedløkken.
+      hvorfor: Fastpunkt har fast oppløsning og lite verdiområde. float har bedre relativ presisjon over store verdiområder.
+    - tekst: float-variabler kan ikke deles mellom ISR-er og hovedløkken.
       riktig: false
+      hvorfor: Det finnes ingen slik regel, men delte variabler over 8 bit (også float) må leses atomisk.
   kilde: LL1, eksamen H23/H25
 
 - id: T05-10
@@ -158,13 +172,17 @@
   niva: 2
   sporsmal: "Hvorfor er `PIOA->PIO_SODR = PIO_SODR_P1;` på SAM3X tryggere enn `PORTA |= (1<<PA1);` på AVR når en ISR også endrer andre pinner på samme port?"
   alternativer:
-    - tekst: SODR påvirker bare bitene som skrives som 1, i én skriveoperasjon uten read-modify-write.
+    - tekst: SODR endrer bare bitene som skrives 1, uten å lese først.
       riktig: true
-    - tekst: SAM3X har ingen interrupts.
+      hvorfor: Bitene som skrives 0, påvirkes ikke. Det finnes ingen read-modify-write som en ISR kan avbryte.
+    - tekst: SODR slår av interrupts automatisk mens registeret skrives.
       riktig: false
-    - tekst: "`|=` på AVR er ulovlig for porter."
+      hvorfor: Det gjør det ikke. Tryggheten kommer av at det ikke er noen lesing før skrivingen.
+    - tekst: På SAM3X kan ISR-er aldri avbryte skriving til PIO-registre.
       riktig: false
-    - tekst: SODR deaktiverer interrupts automatisk.
+      hvorfor: Interrupts kan komme mellom alle instruksjoner. Problemet med `|=` er sekvensen lese–endre–skrive, ikke selve skrivingen.
+    - tekst: "`|=` på et portregister gir kompileringsfeil på AVR."
       riktig: false
+      hvorfor: "`PORTA |= ...` er lovlig og vanlig. Det kan bli én SBI-instruksjon, men ellers blir det lese–endre–skrive."
   kilde: Labmanual 2.2.4 fig. 12
   forklaring: SAM3X har egne set- og clear-registre. Det gjør at én skriving bare påvirker valgte bit. På AVR blir `|=` på et I/O-register i adresseområdet 0x00–0x1F ofte kompilert til én atomisk `SBI`-instruksjon, men generelt (andre registre eller flere bit samtidig) er `|=` en read-modify-write, som kan avbrytes av en ISR.

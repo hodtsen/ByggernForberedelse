@@ -1,0 +1,4 @@
+# Presisering etter kontroll mot DS162 s. 264.
+T02-05:
+  h:
+    1: 'DS162 s. 264: $0{,}7\,V_{CC}$ gjelder bare ved $V_{CC}$ = 1,8–2,4 V. Ved 5 V er grensen $0{,}6\,V_{CC}$ = 3,0 V.'

@@ -1,6 +1,6 @@
 # PROJECT_STATUS – TTK4155 eksamensforberedelse
 
-*Sist oppdatert: 2026-11-29 (slutten av Fase 3)*
+*Sist oppdatert: 2026-11-29 (slutten av Fase 4)*
 
 ## ⏰ Tidsramme
 Eksamen er **lørdag 5. desember 2026 kl. 09:00–13:00** (Inspera, kilde: L1/L14).
@@ -11,8 +11,9 @@ Eksamen er **lørdag 5. desember 2026 kl. 09:00–13:00** (Inspera, kilde: L1/L1
 ## Nåværende fase
 - **Fase 1 – Analyse: FERDIG.**
 - **Fase 2 – Faglig innhold: FERDIG** (godkjent).
-- **Fase 3 – Nettside: FERDIG**, venter på godkjenning. Kildekoden er på `main`, men nettsiden er **ikke publisert** ennå.
-- Neste: Fase 4 (QA og publisering på GitHub Pages). Ikke start før Petter har godkjent.
+- **Fase 3 – Nettside: FERDIG** (godkjent).
+- **Fase 4 – QA, forbedringer og publisering: FERDIG.** Bygget nettside ligger på grenen `gh-pages`. Petter slår på Pages selv (Settings → Pages → «Deploy from a branch» → `gh-pages` / root). Adresse: https://hodtsen.github.io/ByggernForberedelse/
+- Videre oppdateringer: endre innhold i `src/content/`, kjør testene og `scripts/deploy.sh`.
 
 ## Fase 3 – leveranser
 | Del | Innhold | Filer |
@@ -36,6 +37,9 @@ Eksamen er **lørdag 5. desember 2026 kl. 09:00–13:00** (Inspera, kilde: L1/L1
 | Generatorer | 1600 genererte oppgaver godtar sin egen fasit | `node scripts/gentest.mjs` |
 | Retting | Alle 192 spørsmål gir 1 med fasit og 0 med tomt svar | `node scripts/gradetest.mjs` |
 | Røyktest | 82 ruter i Chrome: ingen JS-feil, ingen KaTeX-feil, ingen tomme sider eller ødelagte widgets | `python3 scripts/smoke.py` (krever `npx vite preview --port 4173`) |
+| Retting | Se over |
+| Kontrast | Alle tekstfarger i begge temaer ≥ 4,5:1 | `node scripts/contrast.mjs` |
+| Lengdeskjevhet | Riktig svar lengst i 9 av 76 flervalg | `node scripts/bias.mjs` |
 | Interaksjon | 19 sjekker: flervalg, figur-luker, generator, autosave, fasit/diff/rubrikk/tilbakestill, eksamen levert og lagret, tilfeldig sett stabilt, søk, fremdrift, dokumentlenker, mobilmeny | `python3 scripts/e2e.py` |
 | Mobil | Ingen horisontal overflyt ved 360 px på hovedsidene | (del av QA-runden) |
 
@@ -47,21 +51,25 @@ Eksamen er **lørdag 5. desember 2026 kl. 09:00–13:00** (Inspera, kilde: L1/L1
 5. **Kildemerking:** kursinnhold er umerket, supplement er merket [S] og utledninger [U]. Avvik er samlet i `planning/10` (A1–A19).
 6. **Ingen nettleserdialoger:** bekreftelser (lever eksamen, tilbakestill kode, slett fremdrift) skjer i siden.
 
-## Fase 4 – plan
-1. Faglig QA: stikkprøver av sidetall og dyplenker `#page=N` mot PDF-ene, gjennomlesing av kapitler i nettleseren.
-2. Lenkesjekk for eksterne lenker (TI, NXP, Microchip, beyondlogic, kursets GitHub-sider).
-3. Publisering: bygg `dist/` og push til grenen `gh-pages` (git-push fungerer fra dette miljøet; GitHub-API-et for Pages-innstillinger er blokkert). **Petter må kanskje slå på Pages selv:** Settings → Pages → «Deploy from a branch» → `gh-pages` / root.
-4. Verifisering av live-siden (alle ruter, mobil, ingen 404 på ressurser).
+## Fase 4 – leveranser
+| Del | Hva | Filer |
+|---|---|---|
+| Svaralternativer | Alle 101 flervalg- og fleresvarspørsmål er gjennomgått. Før: riktig svar var lengst i 67 av 76 flervalg (snitt 2,5× lengre). Etter: lengst i 9 av 76, snitt 0,99×. Nye distraktorer er vanlige misforståelser. **Alle 279 alternativer og alle 61 sant/usant-påstander har nå forklaring**, og etter «Sjekk svar» vises forklaringen på hvert alternativ | `planning/quiz_revisjon_*.yaml`, `scripts/apply_revisjon.mjs`, `scripts/bias.mjs` |
+| Lys og mørk modus | Lyst tema (kald, lys «labbark») og mørkt tema (instrumentpanel). Følger systemet, kan byttes i toppfeltet og huskes. Logikkanalysatoren på forsiden er mørk i begge. Alle tekstfarger ≥ 4,5:1 (WCAG AA) | `src/styles/app.css`, `src/lib/theme.js`, `scripts/contrast.mjs` |
+| Læringsflyt | Status under kapitteltittel (quiz, kode, lest). «Neste steg» nederst i hvert kapittel: kodeoppgaver, generatorer, feilene dine, labkobling, merk som lest og gå videre. Sidemeny gruppert i Øv og Slå opp. «Repeter feil» på forsiden. Fremdrift viser svakeste kapitler med lenker til øving. Lenke fra spørsmål til kapittel i øvingsarena og eksamensretting | `ChapterPage.jsx`, `Layout.jsx`, `Home.jsx`, `ProgressPage.jsx`, `Feedback.jsx` |
+| Feilrettinger | Filtrert spørsmålsliste fryses mens du svarer (spørsmål forsvant fra «Feil sist» før man rakk å lese forklaringen). Mobil: ingen horisontal overflyt (fremdriftstabellen), snarvei skjult i søkeknappen | `Practice.jsx`, `app.css` |
+| Sidetall | 33 dyplenker kontrollert mot de publiserte PDF-ene på kurssiden (PDF-side = trykt side). Rettet: SAM3X PMC_PCER0 s. 537 → 542 (PCER1 s. 563). T02-05 presisert mot DS162 s. 264 | `dokumenter.yaml` |
+| Lenker | Alle 21 lenker til ttk4155.github.io finnes i kursets repo. itk.ntnu.no (IO-kort, Motor Shield), NXP UM10204, beyondlogic og TI DRV8871 svarer. TI slla272 og snva558 ble ikke kontrollert (tilgang til nettstedet ble ikke godkjent) | – |
+| Publisering | `base: './'` (relative stier, robust mot store/små bokstaver i adressen). `scripts/deploy.sh` bygger og pusher `dist/` til `gh-pages`. Testet med simulert Pages-understi: 82 ruter, 0 feil, 0 manglende ressurser | `vite.config.js`, `scripts/deploy.sh` |
 
-## Kjente usikkerheter (tas i Fase 4)
-- Dyplenker `#page=N` forutsetter at PDF-sidetall = trykt sidetall. Det er sannsynlig for ATmega162, men må stikkprøves.
-- Eksterne lenker må sjekkes: TI (`ti.com/lit/...`), NXP og beyondlogic.
+## Kjente usikkerheter
 - MAX156-referansen (A16) presenteres som usikker: «sjekk gruppens løsning».
 - SSD1309-kommandoene er hentet fra IO-manualen, ikke fra SSD1309-databladet.
 - DRV8871-sannhetstabellen er fra TI-dokumentasjon via søk (A19).
+- TI slla272 og snva558 er ikke kontrollert i Fase 4.
 - Hoved-JS-pakken er ca. 330 kB gzip fordi alt innhold er bakt inn. Det er greit for en statisk side, men kan deles opp om lastetiden blir et problem.
 
 ## Hvordan fortsette i en ny samtale
 1. Les denne filen og `planning/11_innholdsformat.md`.
-2. `npm ci && npx vite build && npx vite preview --port 4173`, deretter `python3 scripts/smoke.py` og `python3 scripts/e2e.py` (Chrome på `/usr/bin/google-chrome`, Python Playwright).
+2. `npm ci && npx vite build && npx vite preview --port 4173` (med `BASE=http://localhost:4173/` for testskriptene), deretter `python3 scripts/smoke.py` og `python3 scripts/e2e.py` (Chrome på `/usr/bin/google-chrome`, Python Playwright).
 3. Faglige detaljer: `planning/04`, `05` og `notes/`. Ikke les PDF-ene på nytt.

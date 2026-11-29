@@ -3,14 +3,18 @@
   niva: 1
   sporsmal: Hvorfor er det farlig å ha IO_CS og CS til MCP2515 lave samtidig?
   alternativer:
-    - tekst: Begge kan drive MISO samtidig, og det gir konflikt (kortslutning)
+    - tekst: Begge kan drive MISO samtidig og gi busskonflikt
       riktig: true
-    - tekst: SCK blir dobbelt så rask
+      hvorfor: Den ene kan drive høyt mens den andre driver lavt. Det gir kortslutning og ødelagte data.
+    - tekst: SCK-frekvensen dobles når to slaver er valgt
       riktig: false
-    - tekst: MOSI kan bare gå til én enhet
+      hvorfor: Det er masteren som lager SCK, uansett hvor mange slaver som er valgt.
+    - tekst: MOSI kan bare drive én slave om gangen
       riktig: false
-    - tekst: Det er ufarlig fordi SPI er en multi-master-buss
+      hvorfor: MOSI er en inngang på alle slavene og kan fint gå til flere. Problemet er MISO.
+    - tekst: Det er ufarlig, fordi SPI er en multi-master-buss med arbitrering
       riktig: false
+      hvorfor: SPI har én master og ingen arbitrering. To aktive slaver på MISO er en konflikt.
   kilde: User-I/O board-manual kap. 3, labmanual 3.5
 
 - id: L4-02
@@ -19,16 +23,16 @@
   sporsmal: Du skal lese knappene fra IO-kortet. Fyll inn.
   felter:
     - etikett: Kommandobyte (hex)
-      svar: ["0x04", "04", "4"]
+      svar: [ "0x04", "04", "4" ]
       normaliser: hex
     - etikett: Antall databyte som leses
-      svar: ["3"]
+      svar: [ "3" ]
       normaliser: tall
     - etikett: Minste ventetid etter kommandobyten [µs]
-      svar: ["40"]
+      svar: [ "40" ]
       normaliser: tall
     - etikett: Minste ventetid mellom databytene [µs]
-      svar: ["2"]
+      svar: [ "2" ]
       normaliser: tall
   kilde: User-I/O board-manual 3.2
 
@@ -63,14 +67,18 @@
   niva: 1
   sporsmal: Hvorfor legges fonten i `PROGMEM`?
   alternativer:
-    - tekst: Den er stor og konstant. I flash slipper den å bruke av den lille interne SRAM-en (1 KiB)
+    - tekst: Fonten er konstant og ville tatt mye av den lille SRAM-en
       riktig: true
-    - tekst: Flash er raskere enn SRAM
+      hvorfor: ATmega162 har bare 1 KiB intern SRAM. Fonten i Flash leses med `pgm_read_byte()`.
+    - tekst: Flash er raskere å lese enn SRAM
       riktig: false
-    - tekst: OLED-en kan bare lese fra flash
+      hvorfor: SRAM er raskere. Lesing fra Flash (LPM) tar flere sykluser.
+    - tekst: OLED-kontrolleren henter fonten direkte fra MCU-ens Flash
       riktig: false
-    - tekst: Det er påkrevd for printf
+      hvorfor: OLED-en får bare data over SPI. MCU-en må lese fonten og sende pikslene.
+    - tekst: printf krever at tegndata ligger i PROGMEM
       riktig: false
+      hvorfor: printf har ingenting med fonten på OLED-en å gjøre.
   kilde: Labmanual 3.4.5, labforelesning 2
 
 - id: L4-06
@@ -78,12 +86,16 @@
   niva: 2
   sporsmal: SPI-driveren på ATmega162 slutter plutselig å fungere, og MSTR i SPCR er nullstilt. Hva er sannsynlig årsak?
   alternativer:
-    - tekst: PB4 (SS) er konfigurert som inngang og ble trukket lav, så AVR-en gikk over til slave-modus
+    - tekst: PB4 (/SS) var inngang og ble trukket lav
       riktig: true
-    - tekst: SPIF ble ikke lest
+      hvorfor: Når /SS er inngang og går lav i mastermodus, nullstilles MSTR (DS162 s. 162–163).
+    - tekst: SPIF ble ikke lest, så neste overføring blokkeres
       riktig: false
-    - tekst: Feil SPI-modus
+      hvorfor: Et ulest SPIF-flagg nullstiller ikke MSTR.
+    - tekst: Feil SPI-modus nullstiller MSTR ved første overføring
       riktig: false
-    - tekst: For lav klokkefrekvens
+      hvorfor: Modusen (CPOL/CPHA) gir feil data, men endrer ikke MSTR.
+    - tekst: For lav SCK gjør at SPI-modulen går i dvale
       riktig: false
+      hvorfor: SCK-frekvensen påvirker bare hastigheten, ikke master/slave-valget.
   kilde: DS162 s. 162–163

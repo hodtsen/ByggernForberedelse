@@ -1,0 +1,56 @@
+# Forklaring til hver sant/usant-påstand (Fase 4). id: {indeks: hvorfor}
+L1-06:
+  0: 'Lastkondensatorene danner oscillatorkretsen sammen med krystallen. Verdien følger labmanualen og krystallens spesifikasjon.'
+  1: 'TXD er en utgang og skal til en driverinngang (T1IN) på MAX233. R1OUT er mottakerens utgang og skal til RXD.'
+  2: 'Korte veier gir lav impedans for de raske strømpulsene IC-en trekker.'
+  3: 'UART-en regnes ut fra full klokke, så den faktiske baudraten blir 1/8 av den forventede.'
+L3-05:
+  0: 'Datalinjene er bussen PA0–PA7. Latchen holder bare adressebyten, så ADC-en leser og skriver data direkte på PORTA.'
+  1: 'Joysticken gir ca. 1–4 V (beskyttet med motstander). Det er touch-signalene som går 0–5 V.'
+  2: 'Knappen kobler bare til GND. Uten pull-up flyter inngangen når knappen ikke er trykket.'
+  3: 'Touch-verdiene kommer som PWM fra AVR128DA64 gjennom et lavpassfilter, så litt rippel er normalt.'
+L5-05:
+  0: 'Bit-timingen kan bare endres i konfigurasjonsmodus, slik at den ikke endres midt i trafikken.'
+  1: 'I loopback går meldingene internt fra sende- til mottaksbuffer og kommer ikke ut på bussen. Ingen ACK trengs.'
+  2: 'MCP2515 lager sine tidskvanta fra egen oscillator. Bit-timingen i labben er regnet ut fra 16 MHz.'
+  3: 'Etter reset står MCP2515 i konfigurasjonsmodus (OPMOD = 100). Å lese det over SPI bekrefter at koblingen virker.'
+L7-05:
+  0: 'Motor Shield-manualen: servoutgangen er PB13, som er PWMH1 på periferi B.'
+  1: 'Servoen får 8,3 V fra buck-omformeren på shieldet, fordi strømtrekket er for ujevnt for Arduinoens 5 V.'
+  2: 'Den nye duty cycle tas i bruk ved neste periodestart, så det blir ingen avkuttede pulser.'
+  3: 'Kamerasensoren ser nær-IR, så en lysende IR-LED vises som et svakt lys på skjermen.'
+T02-04:
+  1: 'Lederne har induktans. Kort vei gir lav impedans for de raske strømpulsene.'
+  2: 'En jordsløyfe danner en lukket sløyfe der et varierende magnetfelt induserer spenning.'
+T03-04:
+  0: 'Bryteren slår av og på, så utgangen får rippel ved svitsjefrekvensen.'
+  2: 'De trenger få komponenter og svitsjer ikke. Ulempen er varmetapet.'
+T03-05:
+  0: 'Høy virkningsgrad gir lengre batteritid.'
+  1: 'Begge parametrene gjelder alle regulatorer: hvor godt utgangen holdes når inngangen eller lasten endres.'
+  2: 'Lav dropout lar regulatoren virke til batterispenningen er nesten nede på utgangsspenningen.'
+  3: 'Buck-regulatorer har høy virkningsgrad og velges nettopp når den er kritisk.'
+T11-05:
+  1: 'Driverne har tri-state, slik at mange noder kan dele samme trådpar.'
+  2: 'Termineringen tilsvarer kabelens impedans og hindrer refleksjoner.'
+  4: 'Samme trådpar brukes i begge retninger, så nodene må bytte på å sende.'
+T12-06:
+  1: 'Den dominante biten vinner uten at noe ødelegges, så vinneren fortsetter uten forsinkelse.'
+  8: 'CAN sikrer konsistens: en feil som oppdages av én node, gir error frame, og da forkaster alle meldingen.'
+T13-04:
+  0: 'Huber forgrener bussen i nivåer ut fra hosten.'
+  1: 'Token-pakken starter alltid transaksjonen. Om data og handshake følger, avhenger av typen. Isokrone overføringer har for eksempel ingen handshake.'
+  2: 'Isokrone overføringer har garantert båndbredde, men ingen retransmisjon. For lyd og video er en sen pakke verdiløs.'
+  3: 'ATmega16U2 på Due-kortet er programmert som USB-til-seriell-omformer for programmeringsporten.'
+  4: 'Med svitsj og full dupleks har hver port sitt eget kollisjonsdomene, så det oppstår ingen kollisjoner.'
+T15-06:
+  0: 'En inkrementell encoder teller bare endringer, så nullpunktet må finnes ved oppstart, f.eks. ved å kjøre til endestopp.'
+  1: 'TC2 kanal 0 kan kjøres i QDEC-modus, og TIOA6/TIOB6 ligger på PC25/PC26.'
+  2: 'Spolen er en induktans uansett. Når strømmen brytes, gir den en spenningstopp som kan ødelegge transistoren.'
+  3: 'To SAM3X-pinner deler samme fysiske Arduino-pinne. Brukes begge, kan de drive mot hverandre.'
+T16-05:
+  0: 'En åpen inngang flyter og kan leses som 0 eller 1 tilfeldig. Bruk pull-up eller pull-down.'
+  1: 'Med strømmen på kan målingen gi feil verdier og i verste fall skade kretsen.'
+  2: 'Et fast antall sampler fordeles over lengre tid, så samplingsraten går ned.'
+  3: 'Single-shot fryser bildet etter første trigger. Det er nyttig for hendelser som skjer én gang.'
+  4: 'Uten optimalisering følger debuggeren koden linje for linje, men _delay_ms() trenger optimalisering for å gi riktig tid.'

@@ -1,7 +1,7 @@
 """Element-skjermbilder for visuell kontroll: python3 scripts/shots.py route selector [index] [navn] ..."""
 import sys, os
 from playwright.sync_api import sync_playwright
-BASE = os.environ.get('BASE', 'http://localhost:4173/ByggernForberedelse/')
+BASE = os.environ.get('BASE', 'http://localhost:4173/')
 args = sys.argv[1:]
 jobs = [args[i:i + 4] for i in range(0, len(args), 4)]
 with sync_playwright() as p:

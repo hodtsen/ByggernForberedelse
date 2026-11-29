@@ -22,14 +22,18 @@
   niva: 2
   sporsmal: Hvorfor bør en MCP2515-interrupt på Node 1 bare sette et flagg, i stedet for å lese meldingen over SPI i ISR-en?
   alternativer:
-    - tekst: Hovedløkken kan være midt i en SPI-overføring til OLED eller IO-board. En SPI-transaksjon fra ISR-en ville blandet seg inn og ødelagt begge.
+    - tekst: Hovedløkken kan være midt i en SPI-overføring
       riktig: true
-    - tekst: SPI fungerer ikke med interrupts slått av
+      hvorfor: En SPI-transaksjon fra ISR-en ville blandet seg inn i overføringen til OLED eller IO-board. Flagg + lesing i hovedløkken er enklest og mest robust.
+    - tekst: SPI-overføringer virker ikke mens interrupts er slått av
       riktig: false
-    - tekst: MCP2515 tillater bare lesing fra hovedprogrammet
+      hvorfor: SPI virker fint med interrupts av. SPIF kan polles.
+    - tekst: MCP2515 tillater bare lesing når /INT er høy
       riktig: false
-    - tekst: Det sparer flashminne
+      hvorfor: Bufferne kan leses når som helst. /INT er lav nettopp når det finnes data.
+    - tekst: Det sparer flash fordi ISR-koden blir kortere
       riktig: false
+      hvorfor: Gevinsten er korrekthet, ikke flash.
   forklaring: Alternativet er å slå av MCP2515-interruptet mens hovedløkken bruker SPI, men flagg + lesing i hovedløkken er enklest og mest robust.
   kilde: "[U] etter labmanual 2.2.5"
 
@@ -40,13 +44,17 @@
   alternativer:
     - tekst: Maskinvare-kvadraturdekoder brukes for at ingen pulser skal tapes og CPU-en skal avlastes.
       riktig: true
+      hvorfor: Maskinvaren teller alle flanker, også når CPU-en er opptatt.
     - tekst: PWM-periferien brukes for servoen fordi TC-PWM ga hakking.
       riktig: true
+      hvorfor: Labmanualen begrunner valget med hakking ved TC-basert PWM.
     - tekst: Krystallen 4,9152 MHz er valgt for å få høyest mulig CPU-ytelse.
       riktig: false
       hvorfor: Den er valgt for å gi 0 % baudfeil.
     - tekst: CAN-bussen termineres i begge ender for å hindre refleksjoner.
       riktig: true
+      hvorfor: 120 Ω i hver ende tilsvarer kabelens impedans og hindrer refleksjoner.
     - tekst: Partiell adressedekoding gir mer adresserom.
       riktig: false
+      hvorfor: Det er omvendt. Partiell dekoding sløser adresserom, men gir enklere logikk.
   kilde: Labmanual, labforelesning 1–4

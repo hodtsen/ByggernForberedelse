@@ -1,0 +1,63 @@
+# Runde 2 av lengdebalanseringen: kortere riktige svar og lengre distraktorer der riktig svar fortsatt var lengst.
+L0-04: {t: {0: 'ATmega162 mangler CAN-kontroller, SAM3X har en innebygd.'}}
+L0-05: {t: {0: 'Lagene kan testes hver for seg, og SPI-driveren gjenbrukes.', 1: 'Koden kjører raskere fordi hvert lag kan optimaliseres for seg.'}}
+L1-03: {t: {0: 'RS-232 bruker inverterte ±3–15 V, MCU-en bruker 0/5 V.', 3: 'MAX233 gir galvanisk isolasjon mellom MCU-en og PC-en.'}}
+L1-05: {t: {0: 'Den havner i UBRR0H fordi URSEL0 = 0, så baudraten endres.', 2: 'Kompilatoren gir feilmelding fordi UCSR0C er skrivebeskyttet.'}}
+L2-01: {t: {0: 'Holde A0–A7 stabile mens PORTA bærer data'}}
+L2-03: {t: {0: 'Støy, f.eks. dårlig avkobling eller glitch på ALE', 1: 'Feil polaritet på chip select-signalet til SRAM-en'}}
+L3-02: {t: {0: 'Den har ingen intern oscillator til SAR-konverteringen.', 1: 'Klokken synkroniserer MAX156 med SPI-overføringene fra MCU-en.'}}
+L3-03: {t: {0: 'Pekeren mangler volatile, så det skjer bare én lesing', 2: 'SRAM og ADC er dekodet til samme adresse og overlapper'}}
+L4-01: {t: {0: 'Begge kan drive MISO samtidig og gi busskonflikt', 3: 'Det er ufarlig, fordi SPI er en multi-master-buss med arbitrering'}}
+L4-05: {t: {0: 'Fonten er konstant og ville tatt mye av den lille SRAM-en', 2: 'OLED-kontrolleren henter fonten direkte fra MCU-ens Flash'}}
+L4-06: {t: {0: 'PB4 (/SS) var inngang og ble trukket lav'}}
+L5-04: {t: {0: 'RX0IF blir aldri nullstilt, så bufferen forblir full'}}
+L6-02: {t: {0: 'Ingen node ACK-er rammen, så den sendes om igjen'}}
+L6-05:
+  t: {0: 'PROPAG = 5 og PHASE1 = 6, fordi feltene er byttet', 1: 'PROPAG = 6 og PHASE1 = 5, som i initialiseringen', 2: 'Begge blir 0 fordi feltene overlapper'}
+  h: {2: 'Feltene overlapper ikke. De blir skrevet, bare til hverandres plass. Bitlengden blir uansett 16 TQ.'}
+L7-01: {t: {0: 'TC-PWM har gitt hakking, og PWM-modulen er enkel å sette opp', 1: 'TC-ene kan ikke lage så lav frekvens som 50 Hz med 84 MHz klokke'}}
+L7-04: {t: {0: 'Skalere det ned under 3,3 V med deler og buffer'}}
+L8-01: {t: {0: 'Friksjon gir et dødbånd, og integralvirkning hjelper', 1: 'Encoderen har for lav oppløsning, så vognen ser ikke avviket'}}
+L8-02: {t: {0: 'Feil fortegn i tilbakekoblingen'}}
+L8-05: {t: {0: 'Lukket posisjonssløyfe med encoder, PI holder'}}
+L9-02: {t: {0: 'Hovedløkken kan være midt i en SPI-overføring'}}
+T02-06: {t: {0: 'En spenningsdeler (f.eks. 1 kΩ og 2 kΩ) til ca. 3,3 V.', 2: 'En pull-up-motstand til 3,3 V på inngangen til SAM3X.'}}
+T02-07: {t: {0: 'Uvalgte enheter kobler seg fra, så bare én driver bussen.', 2: 'Utgangene kan levere mer strøm når flere driver bussen samtidig.'}}
+T03-09: {t: {0: 'Spolestrømmen går videre gjennom dioden og avtar gradvis.'}}
+T03-10: {t: {0: 'Spoleløs DC/DC-omforming for lave strømmer', 2: 'Den trenger en liten transformator for å isolere'}}
+T04-05: {t: {0: 'Operander må lastes til registre, og resultater lagres eksplisitt.'}}
+T04-06: {t: {0: 'CKDIV8-fusen er programmert, så CPU-en går på 1/8 av krystallen.'}}
+T04-07: {t: {2: 'GICR (INT-bitene)'}}
+T05-01: {t: {0: 'Verdien kan endres utenfor programflyten, f.eks. av en ISR.'}}
+T05-04: {t: {0: 'Det er lov, men kan gi logiske feil og uventet oppførsel.', 1: 'Ingenting spesielt, så lenge variablene har samme bitbredde.'}}
+T05-07: {t: {1: '`((uint16_t)msb << 8) | (uint16_t)lsb`'}}
+T05-09: {t: {0: 'Den har ingen FPU, så flyttall må emuleres i programvare.', 3: 'float-variabler kan ikke deles mellom ISR-er og hovedløkken.'}}
+T05-11: {t: {0: 'SODR endrer bare bitene som skrives 1, uten å lese først.'}}
+T06-05: {t: {0: 'Holde den lave adressebyten mens PA0–PA7 bærer data.'}}
+T06-08: {t: {0: 'ADC-en bruker 2 KiB adresser og får mange speiladresser.', 2: 'Området kolliderer med interne I/O-registre og intern SRAM.'}}
+T06-10: {t: {0: 'Ellers kan kompilatoren fjerne gjentatte lesinger.'}}
+T07-06: {t: {0: 'Andre interrupts er blokkert mens ISR-en kjører.'}}
+T07-07: {t: {0: 'Watchdogen er aktiv fra reset og blir aldri matet.'}}
+T08-05: {t: {0: 'N = 32 (CS32:0 = 111)', 1: 'N = 64 (CS32:0 = 011)', 2: 'N = 1024 (CS32:0 = 101)', 3: 'Ekstern klokke på T3-pinnen'}}
+T09-01: {t: {0: 'Freerun gir ferskere data enn polled, men bruker mer energi.', 1: 'Polled modus er både raskere og mer energieffektiv enn freerun.'}}
+T09-06: {t: {0: 'PWM-frekvensen er mye høyere enn lastens båndbredde.'}}
+T09-07: {t: {0: 'Pulsbredden (på-tiden)', 1: 'PWM-frekvensen (perioden)', 2: 'Duty cycle (prosent av perioden)', 3: 'Spenningsnivået på signalet'}}
+T09-10: {t: {0: 'Strøm-til-spenning med motstand, buffer og maks 3,3 V'}}
+T10-07: {t: {0: 'SPI skifter inn og ut samtidig, og bare masteren lager klokke.'}}
+T10-08: {t: {0: '/SS er inngang, og når den går lav, blir AVR-en slave.'}}
+T10-13: {t: {0: 'Om ventetiden mellom bytene er lang nok.'}}
+T11-03: {t: {0: 'Uten URSEL0 = 1 havnet verdien i UBRR0H.'}}
+T11-06: {t: {0: 'UART lager rammene, RS-232 definerer det elektriske laget.', 3: 'RS-232 bruker differensielle signaler, mens UART ikke gjør det.'}}
+T11-07: {t: {0: 'De deles jevnt på 16 × vanlige baudrater.'}}
+T12-13: {t: {0: 'Ingen node kvitterer, så meldingen sendes om og om igjen.'}}
+T12-14: {t: {0: 'Kontrolleren tar protokollen, transceiveren bussnivåene.'}}
+T13-02: {t: {0: 'Hosten starter alle overføringer, enheter svarer bare.'}}
+T13-03: {t: {0: 'Bare CAN-arbitreringen er ikke-destruktiv.'}}
+T14-02: {t: {0: 'Så et båndpassfilter kan skille det fra sollys og lamper', 1: 'For å øke rekkevidden fra noen meter til flere hundre meter'}}
+T14-05: {t: {0: 'Begrenset sendeeffekt og airtime (typisk 1 %)'}}
+T15-01: {t: {0: 'Pulsbredden (ca. 1–2 ms) hver ca. 20 ms'}}
+T15-05: {t: {0: 'Om kanal A leder eller ligger etter kanal B'}}
+T15-07: {t: {0: 'I- og D-leddet krever konstant samplingstid T.'}}
+T15-09: {t: {0: 'Hindre at integralet vokser under metning'}}
+T16-03: {t: {0: 'At watchdogen er slått av eller blir matet'}}
+T16-06: {t: {0: 'Kjøpe en industriell SBC med god programvarestøtte'}}

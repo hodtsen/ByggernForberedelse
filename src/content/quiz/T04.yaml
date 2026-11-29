@@ -30,6 +30,7 @@
   alternativer:
     - tekst: MCU-er integrerer vanligvis Flash-minne som programminne.
       riktig: true
+      hvorfor: Programmet ligger i intern Flash, f.eks. 16 KiB i ATmega162 og 512 KiB i SAM3X8E.
     - tekst: 8-bit MCU-er kjennetegnes ved en 8-bit adressebuss.
       riktig: false
       hvorfor: 8-bit er databredden. ATmega162 har 16-bit adresser.
@@ -38,8 +39,10 @@
       hvorfor: MCU-er har intern SRAM.
     - tekst: MCU-er er per definisjon RISC-prosessorer.
       riktig: false
+      hvorfor: Det finnes også CISC-baserte mikrokontrollere, f.eks. 8051-familien.
     - tekst: MCU-er integrerer CPU, buss, minne og I/O på samme brikke.
       riktig: true
+      hvorfor: Det er det som skiller en mikrokontroller fra en mikroprosessor.
   kilde: Eksamen H22 oppg. 3 (Canvas)
 
 - id: T04-03
@@ -81,16 +84,18 @@
   niva: 2
   sporsmal: Hva betyr det at AVR er en **load/store**-arkitektur?
   alternativer:
-    - tekst: Data i minnet må lastes inn i registerfilen før de kan brukes som operander, og resultater må skrives eksplisitt tilbake.
+    - tekst: Operander må lastes til registre, og resultater lagres eksplisitt.
       riktig: true
-      hvorfor: Labmanual 2.1.5.
-    - tekst: Alle instruksjoner kan operere direkte på minneadresser.
+      hvorfor: "Labmanual 2.1.5: ALU-instruksjonene virker bare på registerfilen. Bare load- og store-instruksjoner (LD, ST, LDS, STS …) går mot dataminnet."
+    - tekst: Aritmetiske instruksjoner kan bruke minneadresser direkte som operander.
       riktig: false
-      hvorfor: Det kjennetegner CISC.
-    - tekst: Programmet lastes fra Flash til SRAM ved oppstart.
+      hvorfor: Det kjennetegner CISC-arkitekturer som x86. AVR har for eksempel ingen ADD mot minnet.
+    - tekst: Programmet kopieres fra Flash til SRAM ved oppstart og kjøres derfra.
       riktig: false
-    - tekst: Prosessoren har bare to instruksjoner.
+      hvorfor: "AVR er en Harvard-arkitektur: programmet kjøres direkte fra Flash. Bare initialiserte variabler kopieres til SRAM."
+    - tekst: Alle instruksjoner tar like lang tid fordi de bare laster og lagrer.
       riktig: false
+      hvorfor: Navnet handler om hvordan minnet nås, ikke om klokkesykluser. LD, ST og hopp tar flere sykluser enn ALU-instruksjonene.
   kilde: Labmanual 2.1.5
 
 - id: T04-06
@@ -98,15 +103,18 @@
   niva: 2
   sporsmal: Etter at du har programmert ATmega162 med en UART-driver for 9600 baud ved 4,9152 MHz, ser du bare søppeltegn i terminalen. Koden er riktig, og forbindelsene er sjekket. Hva er den mest sannsynlige årsaken?
   alternativer:
-    - tekst: Fusebitet CLKDIV8 er aktivt, slik at MCU-en går på 1/8 av krystallfrekvensen.
+    - tekst: CKDIV8-fusen er programmert, så CPU-en går på 1/8 av krystallen.
       riktig: true
-      hvorfor: Labmanual 3.1.5 lister korrekte fuses, inkludert «do not divide clock signal by 8».
-    - tekst: JTAG-grensesnittet er aktivert.
+      hvorfor: Med ÷8 blir den faktiske baudraten 1/8 av den beregnede. Labmanual 3.1.5 sier at klokken ikke skal deles på 8.
+    - tekst: JTAG-grensesnittet er aktivert og forstyrrer TXD-pinnen.
       riktig: false
-    - tekst: Brown-out detection er slått av.
+      hvorfor: JTAG bruker PC4–PC7. TXD0 ligger på PD1, så JTAG påvirker ikke UART-en.
+    - tekst: Brown-out detection er slått av, så forsyningen blir ustabil.
       riktig: false
-    - tekst: SRAM er ikke tilkoblet.
+      hvorfor: BOD resetter MCU-en ved lav spenning. Uten BOD kan dårlig forsyning gi rare feil, men ikke systematisk feil baudrate.
+    - tekst: Terminalen bruker 8N1, mens AVR-en sender med to stoppbit (8N2).
       riktig: false
+      hvorfor: En 8N1-mottaker leser 8N2 riktig. Det ekstra stoppbitet ser bare ut som litt lengre hvile.
   kilde: Labmanual 3.1.5
 
 - id: T04-07
@@ -119,9 +127,11 @@
       hvorfor: "`sei()` og `cli()` setter og nullstiller I-bitet i SREG (DS162 s. 10)."
     - tekst: MCUCR
       riktig: false
-    - tekst: GICR
+      hvorfor: MCUCR styrer blant annet sleep, SRE og flanken for INT0/INT1, men ikke global interrupt.
+    - tekst: GICR (INT-bitene)
       riktig: false
       hvorfor: GICR aktiverer *eksterne* interrupts enkeltvis.
     - tekst: SPH/SPL
       riktig: false
+      hvorfor: Det er stakkpekeren. Den brukes når returadressen lagres ved interrupt, men slår ikke interrupts av og på.
   kilde: DS162 Register Summary s. 305

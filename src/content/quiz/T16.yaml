@@ -18,14 +18,18 @@
   niva: 2
   sporsmal: Etter at du har kalt `xmem_init()` på ATmega162 (SRE = 1 uten maskering), mister Atmel-ICE forbindelsen. Hva er den mest sannsynlige årsaken?
   alternativer:
-    - tekst: Den eksterne bussen bruker PC4–PC7 som A12–A15. Det er de samme pinnene som JTAG (TCK/TMS/TDO/TDI), så adresserommet må maskes med XMM2.
+    - tekst: XMEM tar PC4–PC7 til A12–A15, og det er JTAG-pinnene.
       riktig: true
-    - tekst: SRAM-brikken trekker for mye strøm
+      hvorfor: TCK, TMS, TDO og TDI ligger på PC4–PC7. Maskér med XMM2 = 1 i SFIOR, slik at bare A0–A11 brukes.
+    - tekst: SRAM-brikken trekker for mye strøm fra programmereren.
       riktig: false
-    - tekst: SRE slår av klokken til CPU-en
+      hvorfor: Strømtrekk forklarer ikke at forbindelsen forsvinner akkurat når SRE settes.
+    - tekst: SRE stopper CPU-klokken til første busstilgang.
       riktig: false
-    - tekst: JTAG fungerer aldri samtidig med UART
+      hvorfor: SRE slår bare på det eksterne minnegrensesnittet. Klokken påvirkes ikke.
+    - tekst: JTAG og UART kan ikke brukes samtidig på ATmega162.
       riktig: false
+      hvorfor: UART0 ligger på PD0/PD1 og deler ikke pinner med JTAG.
   kilde: DS162 pin-konfigurasjon og tabell 4 (s. 32), labmanual øving 2
 
 - id: T16-03
@@ -33,14 +37,18 @@
   niva: 1
   sporsmal: Node 2 (SAM3X) resetter seg med jevne mellomrom uten at koden gjør noe galt. Hva sjekker du først?
   alternativer:
-    - tekst: At watchdogen er deaktivert (WDT_MR = WDDIS) eller blir matet
+    - tekst: At watchdogen er slått av eller blir matet
       riktig: true
-    - tekst: At CAN-bussen er terminert
+      hvorfor: SAM3X-watchdogen er aktiv etter reset. En manglende flyback-diode på reléspolen kan også gi reset når solenoiden brukes (labforelesning 4).
+    - tekst: At CAN-bussen er terminert i begge ender
       riktig: false
-    - tekst: At printf er implementert
+      hvorfor: Manglende terminering gir CAN-feil, men ikke reset av MCU-en.
+    - tekst: At printf-støtten er implementert riktig
       riktig: false
-    - tekst: At ADC-en er i freerun
+      hvorfor: Manglende printf-støtte gir lenke- eller utskriftsfeil, ikke periodiske reset.
+    - tekst: At ADC-en ikke står i freerun-modus
       riktig: false
+      hvorfor: ADC-modusen påvirker strømforbruk og data, ikke reset.
   forklaring: SAM3X-watchdogen er aktiv etter reset. En manglende flyback-diode på reléspolen kan også gi reset når solenoiden brukes (labforelesning 4).
   kilde: Labmanual øving 6, tips
 
@@ -51,12 +59,16 @@
   alternativer:
     - tekst: On-chip debugging (breakpoints, stegvis kjøring, lese registre)
       riktig: true
+      hvorfor: JTAG gir on-chip debug, f.eks. med Atmel-ICE.
     - tekst: Programmering av flash, EEPROM, fuses og lock bits
       riktig: true
+      hvorfor: ATmega162 kan programmeres via JTAG, i tillegg til via ISP.
     - tekst: Boundary scan for å teste loddeforbindelser
       riktig: true
+      hvorfor: Boundary scan er det JTAG opprinnelig ble laget for (IEEE 1149.1).
     - tekst: Høyhastighets dataoverføring til sluttbrukere
       riktig: false
+      hvorfor: JTAG er et test- og debuggrensesnitt for utviklere, ikke en dataport for sluttbrukere.
   kilde: DS162 s. 1 (features), labmanual 2.1.9
 
 - id: T16-05
@@ -66,14 +78,19 @@
   pastander:
     - tekst: En inngang som ikke er koblet til, leses alltid som 0.
       svar: false
+      hvorfor: En åpen inngang flyter og kan leses som 0 eller 1 tilfeldig. Bruk pull-up eller pull-down.
     - tekst: Kontinuitetstesten skal gjøres pinne til pinne med strømmen av.
       svar: true
+      hvorfor: Med strømmen på kan målingen gi feil verdier og i verste fall skade kretsen.
     - tekst: Med lang tidsbase sampler oscilloskopet med høyere rate.
       svar: false
+      hvorfor: Et fast antall sampler fordeles over lengre tid, så samplingsraten går ned.
     - tekst: Single-shot trigger lagrer data fra én enkelt triggerhendelse.
       svar: true
+      hvorfor: Single-shot fryser bildet etter første trigger. Det er nyttig for hendelser som skjer én gang.
     - tekst: Optimalisering bør slås av når man stepper gjennom kode, men _delay_ms() krever optimalisering.
       svar: true
+      hvorfor: Uten optimalisering følger debuggeren koden linje for linje, men _delay_ms() trenger optimalisering for å gi riktig tid.
   kilde: Labmanual 2.1.10–2.1.12, 2.2.8
 
 - id: T16-06
@@ -81,13 +98,17 @@
   niva: 2
   sporsmal: Et selskap skal lage 50 enheter av en avansert maskinsynsrobot og trenger Linux, Ethernet og USB-kamera. Hva er mest fornuftig?
   alternativer:
-    - tekst: Kjøpe en industriell SBC med god programvarestøtte, og vurdere robusthet og leveringssikkerhet
+    - tekst: Kjøpe en industriell SBC med god programvarestøtte
       riktig: true
-    - tekst: Designe egen MCU-krets fra bunnen av for å spare kostnad
+      hvorfor: Ved lavt volum og store krav til programvare veier utviklingskostnaden tyngst. Egen maskinvare lønner seg ved store volum eller spesielle krav.
+    - tekst: Designe eget kort fra bunnen av for å holde kostnaden nede
       riktig: false
-    - tekst: Bruke en ATmega162 med ekstern SRAM
+      hvorfor: Ved 50 enheter blir utviklingskostnaden mye større enn det man sparer per enhet.
+    - tekst: Bruke en ATmega162 med ekstern SRAM og USB-brikke
       riktig: false
-    - tekst: Bygge et VME-rack med 21 kort
+      hvorfor: En 8-bit MCU kan ikke kjøre Linux eller behandle kamerabilder.
+    - tekst: Bygge et VME-rack med prosessor- og I/O-kort
       riktig: false
+      hvorfor: VME er dyrt og overdimensjonert for 50 roboter og gjør ikke programvaren enklere.
   forklaring: Ved lavt volum og høye krav til programvare veier utviklingskostnaden tyngst, så en ferdig SBC er mest fornuftig. Egen maskinvare lønner seg ved store volum eller spesielle krav.
   kilde: Forelesning 14 s. 8–15 [U]

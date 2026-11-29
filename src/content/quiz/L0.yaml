@@ -100,14 +100,18 @@
   niva: 1
   sporsmal: Hvorfor har Node 1 både MCP2515 og MCP2551, mens Node 2 bare har MCP2562?
   alternativer:
-    - tekst: ATmega162 har ingen CAN-kontroller, så den trenger MCP2515 (protokoll) + transceiver. SAM3X har innebygd CAN-kontroller og trenger bare transceiver.
+    - tekst: ATmega162 mangler CAN-kontroller, SAM3X har en innebygd.
       riktig: true
-    - tekst: MCP2562 er både kontroller og transceiver
+      hvorfor: Node 1 trenger MCP2515 for protokollen og MCP2551 for bussnivåene. Node 2 har kontrolleren i SAM3X og trenger bare transceiveren MCP2562.
+    - tekst: MCP2562 er både CAN-kontroller og transceiver i én brikke.
       riktig: false
-    - tekst: Node 2 bruker ikke CAN
+      hvorfor: MCP2562 er bare transceiver. Kontrolleren ligger i SAM3X.
+    - tekst: MCP2515 trengs for å terminere bussen på Node 1-siden.
       riktig: false
-    - tekst: MCP2515 er nødvendig for å terminere bussen
+      hvorfor: Terminering gjøres med 120 Ω-motstander, ikke med en kontroller.
+    - tekst: Node 2 bruker høyere bitrate og trenger en raskere transceiver.
       riktig: false
+      hvorfor: Alle noder på samme buss må bruke samme bitrate.
   kilde: Labmanual 3.5–3.6, labforelesning 3
 
 - id: L0-05
@@ -115,12 +119,16 @@
   niva: 2
   sporsmal: Hva er hovedfordelen med å lagdele programvaren (SPI → MCP2515 → CAN)?
   alternativer:
-    - tekst: Hvert lag bruker bare laget under. SPI-driveren gjenbrukes for OLED, IO-board og CAN, og lagene kan testes hver for seg.
+    - tekst: Lagene kan testes hver for seg, og SPI-driveren gjenbrukes.
       riktig: true
-    - tekst: Koden kjører raskere
+      hvorfor: Hvert lag bruker bare laget under. Samme SPI-driver brukes for OLED, IO-board og MCP2515.
+    - tekst: Koden kjører raskere fordi hvert lag kan optimaliseres for seg.
       riktig: false
-    - tekst: Det er påkrevd av C-standarden
+      hvorfor: Lagdeling gir heller litt mer overhead. Gevinsten er struktur, testbarhet og gjenbruk.
+    - tekst: C-standarden krever at drivere deles opp i lag.
       riktig: false
-    - tekst: Det gjør at interrupts ikke trengs
+      hvorfor: C sier ingenting om arkitektur. Lagdeling er et designvalg.
+    - tekst: Med lag trenger CAN-driveren ingen interrupts.
       riktig: false
+      hvorfor: Lagdeling og bruk av interrupts er uavhengige valg.
   kilde: Labmanual 2.2.1, 3.4.3

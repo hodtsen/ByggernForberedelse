@@ -1,0 +1,631 @@
+# Revisjon av svaralternativer (Fase 4). Liste = erstatt alle alternativer (t = tekst, r = riktig, h = hvorfor).
+# Mapping med h/t = sett hvorfor/tekst på alternativ med gitt indeks (0-basert), tekst ellers uendret.
+
+T01-02:
+  t:
+    4: 'ECs er bygget inn i et større system og står for dets logiske funksjon.'
+  h:
+    1: 'Mikrokontrolleren samler CPU, minne og I/O på én brikke og er grunnlaget for de fleste innbygde datamaskiner.'
+    4: 'Det er definisjonen: datamaskinen er en del av et større mekanisk og elektrisk system.'
+
+T01-05:
+  h:
+    0: 'Sensorer og aktuatorer er analoge, så signalene må konverteres mellom den fysiske verden og MCU-en.'
+    1: 'Operatøren trenger et grensesnitt, og utviklere og service trenger tilgang for feilsøking.'
+    2: 'Sikkerhetsfunksjoner som nødstopp må virke selv om programvaren feiler.'
+    3: 'Strømforsyning og kjøling er nødvendige støttefunksjoner for elektronikken.'
+
+T02-02:
+  - t: 'Utgangen kan typisk sinke mer strøm enn den kan source.'
+    r: true
+    h: 'Labmanual 2.1.3: logikkutganger tåler ofte mer strøm når de trekker lavt enn når de driver høyt. Med LED fra VCC til pinnen er det sink-strømmen som brukes.'
+  - t: 'Utgangen kan typisk source mer strøm enn den kan sinke.'
+    h: 'Det er omvendt. Aktiv-lav kobling utnytter nettopp at utgangen typisk kan sinke mer enn den kan source.'
+  - t: 'LED-en trenger da ingen seriemotstand for å begrense strømmen.'
+    h: 'Strømmen må begrenses uansett kobling. Uten motstand kan både LED-en og pinnen ta skade.'
+  - t: 'LED-en kan da også lyse når pinnen er satt som inngang.'
+    h: 'En inngang er høyimpedant og trekker verken høyt eller lavt, så LED-en får nesten ingen strøm.'
+
+T02-03:
+  h:
+    0: 'Pull-up-motstanden trekker linjen høy bare når ingen av utgangene trekker den lav.'
+    1: 'En aktiv open drain-transistor kobler linjen til jord, og det vinner over pull-up-motstanden.'
+    3: 'Linjen er høy bare hvis alle «sier» 1, altså AND. I2C bruker det til klokkestrekking og arbitrering.'
+
+T02-05:
+  - t: 'Det fungerer: $V_{IH,min} = 0{,}6\,V_{CC} = 3{,}0$ V, men marginen er liten.'
+    r: true
+    h: 'DS162 s. 264 gir $V_{IH,min} = 0{,}6\,V_{CC}$, altså 3,0 V ved 5 V. 3,3 V gir bare 0,3 V margin, så nivåkonvertering er mer robust.'
+  - t: 'Det fungerer ikke: høyt nivå krever minst $0{,}7\,V_{CC} = 3{,}5$ V.'
+    h: '$0{,}7\,V_{CC}$ er en vanlig grense for CMOS-innganger, men ATmega162 oppgir $0{,}6\,V_{CC}$ for vanlige I/O-pinner (DS162 s. 264).'
+  - t: 'Det fungerer ikke: 3,3 V havner i det udefinerte området.'
+    h: 'Det udefinerte området slutter ved $V_{IH,min} = 3{,}0$ V, så 3,3 V ligger så vidt over det.'
+  - t: 'Det fungerer bare hvis den interne pull-up-en er slått på.'
+    h: 'Pull-up-en hjelper bare når kilden er høyimpedant. Mot en aktiv 3,3 V-utgang endrer den ikke nivået nevneverdig.'
+
+T02-06:
+  - t: 'En spenningsdeler (f.eks. 1 kΩ og 2 kΩ) som gir ca. 3,3 V.'
+    r: true
+    h: 'Labmanual 3.7.3: SAM3X er ikke 5 V-tolerant. $5\text{ V} \cdot 2/3 \approx 3{,}3$ V.'
+  - t: 'Direkte, fordi pinnene på SAM3X er 5 V-tolerante.'
+    h: 'SAM3X er ikke 5 V-tolerant (labmanual 3.7.3). 5 V direkte kan ødelegge pinnen.'
+  - t: 'En pull-up-motstand til 3,3 V på inngangen.'
+    h: 'Pull-up-en endrer ikke at kilden driver pinnen til 5 V når signalet er høyt.'
+  - t: 'En seriemotstand på 100 Ω foran inngangen.'
+    h: 'Uten noe mot jord blir spenningsfallet over motstanden nesten null, så pinnen ser fortsatt nær 5 V.'
+
+T02-07:
+  - t: 'Enheter som ikke er valgt, går i høyimpedans, så bare én driver bussen.'
+    r: true
+    h: 'Tri-state betyr høy, lav eller frakoblet. Den tredje tilstanden hindrer at to utganger driver bussen mot hverandre.'
+  - t: 'Bussen kan overføre tre logiske nivåer: 0, 1 og «halv».'
+    h: 'Den tredje tilstanden er ikke et logisk nivå, men at utgangen kobles fra (høyimpedans).'
+  - t: 'Utgangene kan levere mer strøm når flere driver samtidig.'
+    h: 'To aktive drivere samtidig er nettopp det tri-state skal hindre. Det gir busskonflikt, ikke mer strøm.'
+  - t: 'Enhetene på bussen trenger da ingen adressedekoding.'
+    h: 'Det er dekoderen som bestemmer hvilken enhet som slår på utgangene sine. Tri-state og dekoding virker sammen.'
+
+T03-03:
+  h:
+    2: 'En Zener-diode med seriemotstand holder spenningen omtrent konstant ved å lede overskuddsstrømmen til jord.'
+    3: 'Lineære regulatorer svitsjer ikke, så de lager ikke svitsjestøy og rippel.'
+    4: 'Det er definisjonen. Line regulation er det tilsvarende for endringer i inngangsspenningen.'
+    5: 'Det er omvendt. En lineær regulator brenner av $(V_{in}-V_{out})\cdot I$ som varme. Svitsjede regulatorer når ofte 80–95 %.'
+
+T03-08:
+  t:
+    3: 'D = 0,5, og frekvensen justerer utgangsspenningen'
+  h:
+    2: 'Det er $V_{in}/V_{out}$. Duty cycle er en andel av perioden og ligger mellom 0 og 1.'
+    3: 'For en ideell buck i kontinuerlig modus avhenger $V_{out}$ bare av D, ikke av frekvensen.'
+
+T03-09:
+  - t: 'Spolestrømmen fortsetter gjennom frihjulsdioden og avtar gradvis.'
+    r: true
+    h: 'En spole motsetter seg strømendringer ($v = L\,di/dt$). Spenningen over den snur, dioden leder, og strømmen fortsetter til lasten mens den avtar.'
+  - t: 'Spolestrømmen går momentant til null, og kondensatoren tar over.'
+    h: 'Strømmen i en spole kan ikke endres momentant. Det ville krevd uendelig høy spenning.'
+  - t: 'Spolestrømmen snur og lader kondensatoren tilbake mot inngangen.'
+    h: 'Strømmen har samme retning like etter at bryteren slår av. Den avtar, men snur ikke.'
+  - t: 'Dioden sperrer, og spolen lagrer energien til neste periode.'
+    h: 'Dioden må lede for at spolestrømmen skal ha en vei. Hvis den sperret, ville spenningen over bryteren skyte i været.'
+
+T03-10:
+  h:
+    0: 'Kondensatorer kobles om med brytere mellom inngang og utgang. Uten spole blir kretsen liten og billig, men den egner seg bare for lave strømmer.'
+    1: 'Ladningsoverføring via kondensatorer gir store tap ved høy strøm. Til flere ampere brukes induktive regulatorer.'
+    2: 'Det er nettopp poenget at den bare bruker kondensatorer og brytere.'
+
+T04-02:
+  h:
+    0: 'Programmet ligger i intern Flash, f.eks. 16 KiB i ATmega162 og 512 KiB i SAM3X8E.'
+    3: 'Det finnes også CISC-baserte mikrokontrollere, f.eks. 8051-familien.'
+    4: 'Det er det som skiller en mikrokontroller fra en mikroprosessor.'
+
+T04-05:
+  - t: 'Operander må lastes fra minnet til registre, og resultater må lagres eksplisitt.'
+    r: true
+    h: 'Labmanual 2.1.5: ALU-instruksjonene virker bare på registerfilen. Bare load- og store-instruksjoner (LD, ST, LDS, STS …) går mot dataminnet.'
+  - t: 'Aritmetiske instruksjoner kan bruke minneadresser direkte som operander.'
+    h: 'Det kjennetegner CISC-arkitekturer som x86. AVR har for eksempel ingen ADD mot minnet.'
+  - t: 'Programmet kopieres fra Flash til SRAM ved oppstart og kjøres derfra.'
+    h: 'AVR er en Harvard-arkitektur: programmet kjøres direkte fra Flash. Bare initialiserte variabler kopieres til SRAM.'
+  - t: 'Alle instruksjoner tar like lang tid fordi de bare laster og lagrer.'
+    h: 'Navnet handler om hvordan minnet nås, ikke om klokkesykluser. LD, ST og hopp tar flere sykluser enn ALU-instruksjonene.'
+
+T04-06:
+  - t: 'Fusen CKDIV8 er programmert, så CPU-en går på 1/8 av krystallfrekvensen.'
+    r: true
+    h: 'Med ÷8 blir den faktiske baudraten 1/8 av den beregnede. Labmanual 3.1.5 sier at klokken ikke skal deles på 8.'
+  - t: 'JTAG-grensesnittet er aktivert og forstyrrer TXD-pinnen.'
+    h: 'JTAG bruker PC4–PC7. TXD0 ligger på PD1, så JTAG påvirker ikke UART-en.'
+  - t: 'Brown-out detection er slått av, så forsyningen blir ustabil.'
+    h: 'BOD resetter MCU-en ved lav spenning. Uten BOD kan dårlig forsyning gi rare feil, men ikke systematisk feil baudrate.'
+  - t: 'Terminalen bruker 8N1, mens AVR-en sender med to stoppbit (8N2).'
+    h: 'En 8N1-mottaker leser 8N2 riktig. Det ekstra stoppbitet ser bare ut som litt lengre hvile.'
+
+T04-07:
+  h:
+    1: 'MCUCR styrer blant annet sleep, SRE og flanken for INT0/INT1, men ikke global interrupt.'
+    3: 'Det er stakkpekeren. Den brukes når returadressen lagres ved interrupt, men slår ikke interrupts av og på.'
+
+T05-01:
+  - t: 'Verdien kan endres utenfor programflyten, f.eks. av maskinvare eller en ISR.'
+    r: true
+    h: 'Kompilatoren må derfor lese og skrive minnet ved hver tilgang i stedet for å gjenbruke en verdi i et register.'
+  - t: 'Variabelen lagres i Flash (PROGMEM) i stedet for i SRAM.'
+    h: 'Det gjør `PROGMEM`. volatile sier ingenting om hvor variabelen lagres.'
+  - t: 'Kompilatoren kan fjerne tilganger som ser unødvendige ut.'
+    h: 'Det er motsatt. volatile hindrer nettopp slike optimaliseringer.'
+  - t: 'Variabelen ligger i flyktig minne og mister verdien ved reset.'
+    h: 'Alle vanlige variabler ligger i RAM og mister verdien ved strømbrudd. Det er ikke det volatile betyr.'
+
+T05-02:
+  - t: 'Den beholder verdien mellom kall og teller dermed antall kall.'
+    r: true
+    h: 'En static lokal variabel ligger i det statiske minneområdet og initialiseres bare én gang, før programmet starter.'
+  - t: 'Den settes til 0 ved hvert kall, så den blir aldri større enn 1.'
+    h: 'Initialiseringen av en static variabel skjer bare én gang, ikke ved hvert kall.'
+  - t: 'Den blir global og kan brukes fra andre filer med extern.'
+    h: 'Den er fortsatt bare synlig inne i funksjonen. Det er levetiden som endres, ikke synligheten.'
+  - t: 'Den legges på stakken og får tilfeldig verdi etter første kall.'
+    h: 'Det gjelder vanlige lokale variabler uten initialisering. En static variabel ligger ikke på stakken.'
+
+T05-03:
+  h:
+    0: 'Det heter flexible array member (C99), f.eks. `char payload[];` til slutt. Plassen allokeres sammen med structen.'
+    1: 'Kompilatoren må kjenne posisjonen til alle senere medlemmer. Det går bare hvis den ukjente lengden kommer til slutt.'
+    2: 'C99 tillater det som flexible array member når det står sist.'
+    3: 'Det er definert i C-standarden fra C99, ikke et valg i kompilatoren.'
+
+T05-04:
+  - t: 'Det er lov, men tolkningen kan gi logiske feil og uventet oppførsel.'
+    r: true
+    h: 'Et negativt tall blir et stort positivt tall (toerkomplement). En test som `x < 0` blir da alltid usann.'
+  - t: 'Ingenting spesielt så lenge variablene har samme bredde.'
+    h: 'Samme bredde gir samme bitmønster, men tolkningen endres: −1 blir 255 i en `uint8_t`.'
+  - t: 'Kompilatoren stopper det alltid med en feilmelding.'
+    h: 'C konverterer implisitt mellom signed og unsigned. Du får høyst en advarsel, f.eks. med `-Wsign-conversion`.'
+  - t: 'Fortegnet bevares, og variabelen blir signed automatisk.'
+    h: 'Typen er fast. Den negative verdien konverteres til et stort positivt tall (modulo $2^n$).'
+
+T05-07:
+  - t: '`((uint16_t)(msb & 0x03) << 8) | lsb`'
+    r: true
+    h: 'Masker bort de udefinerte bitene, cast før skift, og OR inn den lave byten (H25 oppg. 11).'
+  - t: '`((uint16_t)msb << 8) | lsb`'
+    h: 'Mangler maskering. De udefinerte bitene 2–7 i msb havner i resultatet.'
+  - t: '`((uint16_t)(msb & 0x03) << 8) & lsb`'
+    h: 'AND i stedet for OR. Den høye delen og lsb overlapper ikke, så resultatet blir alltid 0.'
+  - t: '`((uint16_t)(lsb & 0x03) << 8) | msb`'
+    h: 'Byte-ne er byttet om. Det er msb som skal skiftes opp.'
+
+T05-08:
+  h:
+    0: 'AVR er 8-bit, så en 16-bit lesing blir to instruksjoner, og interruptet kan komme mellom dem.'
+    2: 'Med interrupts av kan ikke ISR-en endre verdien midt i lesingen. Å gjenopprette SREG bevarer I-bitets tidligere tilstand.'
+    3: 'Makroen gjør nettopp dette: lagrer SREG, kjører cli() og gjenoppretter SREG etter blokken.'
+
+T05-09:
+  - t: 'ATmega162 har ingen FPU, så flyttall må emuleres i programvare.'
+    r: true
+    h: 'Emulert float er tregt og tar mye Flash. Fastpunkt bruker heltallsinstruksjonene CPU-en allerede har (LL1, H23-fasit).'
+  - t: 'avr-gcc støtter ikke datatypen float på AVR.'
+    h: 'float støttes, men regnes ut med programvarerutiner.'
+  - t: 'Fastpunkt gir alltid bedre presisjon enn float.'
+    h: 'Fastpunkt har fast oppløsning og lite verdiområde. float har bedre relativ presisjon over store verdiområder.'
+  - t: 'float kan ikke deles mellom ISR-er og hovedløkken.'
+    h: 'Det finnes ingen slik regel, men delte variabler over 8 bit (også float) må leses atomisk.'
+
+T05-11:
+  - t: 'SODR endrer bare bitene det skrives 1 til, i én skriving uten lesing først.'
+    r: true
+    h: 'Bitene som skrives 0, påvirkes ikke. Det finnes ingen read-modify-write som en ISR kan avbryte.'
+  - t: 'SODR slår av interrupts automatisk mens registeret skrives.'
+    h: 'Det gjør det ikke. Tryggheten kommer av at det ikke er noen lesing før skrivingen.'
+  - t: 'På SAM3X kan ISR-er aldri avbryte skriving til PIO-registre.'
+    h: 'Interrupts kan komme mellom alle instruksjoner. Problemet med `|=` er sekvensen lese–endre–skrive, ikke selve skrivingen.'
+  - t: '`|=` på et portregister gir kompileringsfeil på AVR.'
+    h: '`PORTA |= ...` er lovlig og vanlig. Det kan bli én SBI-instruksjon, men ellers blir det lese–endre–skrive.'
+
+T06-04:
+  h:
+    0: 'Det er de tre styresignalene XMEM bruker (RD på PD7, WR på PD6, ALE på PE1).'
+    1: 'Med n adresselinjer kan $2^n$ adresser nås. 16 linjer gir 64 KiB.'
+    3: 'Det er motsatt. I von Neumann ligger instruksjoner og data i samme minne og deler buss. Harvard skiller dem.'
+    5: 'Flash leses raskt, men skrives og slettes blokkvis og mye tregere.'
+
+T06-05:
+  - t: 'Holde den lave adressebyten stabil mens PA0–PA7 brukes til data.'
+    r: true
+    h: 'Bussen er multiplekset. ALE går lav og låser adressen før dataene legges ut på de samme pinnene.'
+  - t: 'Forsterke databussen slik at flere enheter kan kobles til.'
+    h: 'En latch holder en verdi, den forsterker ikke. Dataene går dessuten utenom latchen.'
+  - t: 'Lage chip select-signalene for SRAM og ADC.'
+    h: 'Det er adressedekoderens jobb, ut fra de høye adressebitene.'
+  - t: 'Mellomlagre data til SRAM-en er klar til å skrive.'
+    h: 'Det er WR-pulsens timing som sørger for at SRAM-en får dataene. Latchen holder bare adressen.'
+
+T06-08:
+  - t: 'ADC-en får 2 KiB adresser, og samme register finnes på mange speiladresser.'
+    r: true
+    h: 'Med partiell dekoding på A11 svarer ADC-en i hele 0x1000–0x17FF. Det sløser adresserom, men er svært enkelt.'
+  - t: 'Dekodingen krever mange logikkporter og blir treg.'
+    h: 'Det er tvert imot svært enkelt: bare én adressebit (A11).'
+  - t: 'Området kolliderer med interne registre og intern SRAM.'
+    h: 'Intern SRAM på ATmega162 slutter på 0x04FF. Fra 0x1000 og oppover er det trygt eksternt område.'
+  - t: 'ADC og SRAM blir aktive samtidig på enkelte adresser.'
+    h: 'A11 = 0 velger ADC og A11 = 1 velger SRAM, så de overlapper aldri.'
+
+T06-09:
+  h:
+    3: 'XOR utelater 0x1C00–0x1FFF, der begge bitene er 1. Der skal SRAM-en også være aktiv.'
+
+T06-10:
+  - t: 'Ellers kan kompilatoren slå sammen eller fjerne lesinger fra samme adresse.'
+    r: true
+    h: 'Labmanual 3.3.5. Kompilatoren antar at minnet ikke endrer seg av seg selv, men ADC-en gir ny verdi ved hver lesing.'
+  - t: 'Fordi ADC-registeret ligger i Flash og ikke i SRAM.'
+    h: 'ADC-en ligger i det eksterne dataområdet (fra 0x1000), ikke i Flash.'
+  - t: 'Fordi volatile gjør at ADC-en starter en ny konvertering.'
+    h: 'Det er buss-signalene (WR/RD) mot adressen som styrer ADC-en. volatile sørger bare for at tilgangen faktisk skjer.'
+  - t: 'Det trengs bare på ARM, fordi avr-gcc ikke optimaliserer slik.'
+    h: 'avr-gcc optimaliserer like aggressivt, f.eks. med -Os. volatile trengs på begge.'
+
+T07-01:
+  h:
+    2: 'Polling bruker CPU-tid på å vente og kan gi uforutsigbar responstid for annet arbeid.'
+    3: 'En lang ISR blokkerer andre interrupts og forsinker hovedløkken.'
+    4: 'Det er motsatt. Interrupts er den vanlige måten å håndtere I/O-hendelser på.'
+
+T07-03:
+  - t: 'Den interne pull-up-motstanden slås på.'
+    r: true
+    h: 'Med DDxn = 0 styrer PORTxn pull-up-en. Den kobles mellom pinnen og VCC.'
+  - t: 'Pinnen drives høy, akkurat som en utgang.'
+    h: 'Pinnen er inngang og drives ikke. Pull-up-en gir bare en svak strøm.'
+  - t: 'Ingenting skjer før DDxn settes til 1.'
+    h: 'PORTxn har en egen funksjon for innganger: den slår pull-up-en av og på.'
+  - t: 'Pinnen blir en open drain-utgang.'
+    h: 'AVR-portene har ingen open drain-modus. Det kan emuleres ved å veksle DDxn med PORTxn = 0.'
+
+T07-04:
+  h:
+    0: 'Flagget settes av maskinvaren ved overflow og er selve interruptforespørselen.'
+    1: 'Det lokale enable-bitet for Timer0 overflow ligger i TIMSK.'
+    2: 'Uten global enable blir ingen interrupts behandlet, selv om flagget står.'
+
+T07-06:
+  - t: 'Andre interrupts er blokkert mens ISR-en kjører, så lange ISR-er gir forsinkelse.'
+    r: true
+    h: 'I-bitet nullstilles når ISR-en starter. Lang kjøretid gir forsinkelse og jitter for andre hendelser.'
+  - t: 'ISR-er kan ikke kalle andre funksjoner.'
+    h: 'Det er lov, men funksjonskall i ISR-er gir mer lagring av registre og lengre kjøretid.'
+  - t: 'Variabler som brukes i main, kan ikke endres i en ISR.'
+    h: 'Det kan de, men de må være volatile og leses atomisk i hovedløkken.'
+  - t: 'ISR-er kjører med lavere klokkefrekvens enn hovedprogrammet.'
+    h: 'CPU-en har samme klokke i ISR-er og i hovedprogrammet.'
+
+T07-07:
+  - t: 'Watchdogen er aktiv fra reset og blir verken matet eller slått av.'
+    r: true
+    h: 'SAM3X-watchdogen har ca. 16 s timeout etter reset. Løsningen er `WDT->WDT_MR = WDT_MR_WDDIS;` (labmanual 3.6.6).'
+  - t: 'PMC-klokken til PIOA er ikke slått på, så pinnene ikke virker.'
+    h: 'Uten periferiklokke virker ikke periferien, men MCU-en resetter seg ikke av det.'
+  - t: 'CAN-bussen er ikke terminert, så kontrolleren går bus-off.'
+    h: 'Bus-off stopper CAN-sendingen, men gir ikke reset av hele MCU-en.'
+  - t: 'Stakken flyter over etter en stund og overskriver data.'
+    h: 'En stakkoverflyt gir uforutsigbar oppførsel, ikke reset med fast periode på ca. 16 s.'
+
+T08-05:
+  h:
+    2: 'Med N = 1024 blir hvert steg 156 µs, så 10 ms gir bare ca. 64 steg (6 bit).'
+
+T08-06:
+  h:
+    1: 'Programvaretelling i en løkke klarer ikke 100 kHz pålitelig, og tidsmålingen blir unøyaktig.'
+    4: 'Med input capture tas tidsstempelet i maskinvare. En periode på 10 µs er mange klokkesykluser.'
+
+T08-10:
+  h:
+    0: 'Det er selve input capture-funksjonen: tellerverdien fryses i ICRn på flanken.'
+    1: 'Input Capture Edge Select: 1 gir stigende flanke, 0 gir fallende.'
+    3: 'Timer3 sine interruptbit ligger i ETIMSK på ATmega162, ikke i TIMSK.'
+    4: 'Noise Canceler krever fire like sampler på rad, og det forsinker fangsten med fire klokkesykluser.'
+
+T09-01:
+  h:
+    0: 'I freerun konverterer ADC-en hele tiden, så siste verdi er alltid fersk, men den bruker strøm hele tiden.'
+    1: 'Polled er mer energieffektiv, men ikke raskere. Man må vente på en konvertering ved hver lesing.'
+    2: 'Det er omvendt: freerun gir ferskere data og bruker mer energi.'
+    3: 'Forskjellen gjelder ferskhet og energi, ikke bare oppsettet.'
+
+T09-02:
+  h:
+    0: 'Single-ended betyr én inngang målt mot felles jord.'
+    1: 'Referansen bestemmer skalaen (fullt utslag), ikke nullpunktet.'
+    3: 'Forsyningen er ikke målepunktet. Målingen skjer mot felles jord.'
+
+T09-03:
+  h:
+    1: 'Det er referansen som setter fullt utslag. Den kan være lik forsyningen, men trenger ikke være det.'
+    2: 'Jord er den laveste målbare spenningen, ikke den høyeste.'
+    3: 'Det finnes ingen slik kanal. Fullt utslag er gitt av $V_{REF}$.'
+
+T09-06:
+  - t: 'PWM-frekvensen er mye høyere enn båndbredden til lasten.'
+    r: true
+    h: 'Filteret eller den mekaniske tregheten må midle ut pulsene. Eksamen sa at frekvensen må være «significantly higher than the time constant».'
+  - t: 'PWM-frekvensen er mye lavere enn båndbredden til lasten.'
+    h: 'Da rekker lasten å følge hver puls, og du får av og på i stedet for en jevn middelverdi.'
+  - t: 'På-tiden holdes innenfor 0,9–2,1 ms.'
+    h: 'Det er sikkerhetsgrensen for servoen i labben, ikke et krav for å emulere en analog spenning.'
+  - t: 'PWM-frekvensen ligger over det hørbare området.'
+    h: 'Det kan være ønskelig for å unngå pipelyd fra motorer, men det avgjør ikke om PWM fungerer som analog spenning.'
+
+T09-07:
+  h:
+    1: 'Servoen tåler ganske stort avvik fra 50 Hz. Det er pulsens varighet den måler.'
+    3: 'Signalet er bare logisk høyt eller lavt. Nivået bærer ingen posisjonsinformasjon.'
+
+T09-09:
+  h:
+    0: 'MAX156 har ingen intern oscillator. I labben lages klokken med en timerutgang på ATmega162.'
+    1: 'Kanal og modus velges med en konfigurasjonsbyte på databussen, så den trenger bare CS, RD og WR.'
+    2: 'Etter konverteringen leses kanalene ut én og én med hver sin RD-puls.'
+
+T09-10:
+  - t: 'En motstand gjør strømmen om til spenning, og en buffer holder den innenfor 0–3,3 V.'
+    r: true
+    h: 'Fotodioden gir strøm. Over en motstand blir det spenning, og en op-amp-buffer gir lav utgangsimpedans mot ADC-en.'
+  - t: 'Fotodioden kobles direkte til ADC-pinnen med intern pull-up.'
+    h: 'ADC-en måler spenning, og en pull-up gir et udefinert og ofte for høyt nivå.'
+  - t: 'En spenningsfølger på 5 V gir maks signal inn på ADC-en.'
+    h: 'SAM3X er ikke 5 V-tolerant. Signalet må holdes under 3,3 V.'
+  - t: 'En kondensator i serie fjerner likespenningen før ADC-en.'
+    h: 'Da forsvinner nettopp DC-nivået som forteller om strålen er brutt.'
+
+T10-07:
+  - t: 'SPI skifter alltid inn og ut samtidig, og bare masteren lager klokken.'
+    r: true
+    h: 'SPI er et skiftregister i ring. For å få åtte klokkepulser må masteren sende en byte, og samtidig kommer svaret inn.'
+  - t: 'Slaven trenger byten for å vite at den er valgt.'
+    h: 'Det er /SS (chip select) som forteller slaven at den er valgt.'
+  - t: 'Dummy-byten tømmer slavens sendebuffer før svaret.'
+    h: 'Innholdet er vanligvis likegyldig for slaven. Byten trengs bare for å lage klokkepulser.'
+  - t: 'Det trengs bare i mode 1 og 3, der data skiftes på andre flanke.'
+    h: 'Modusen bestemmer bare klokkepolaritet og -fase. Masteren må klokke ut en byte for å lese i alle moduser.'
+
+T10-08:
+  - t: '/SS (PB4) er inngang, og når den blir lav, går AVR-en over til slave.'
+    r: true
+    h: 'Når /SS er inngang og trekkes lav, nullstilles MSTR (DS162 s. 162–163). Sett PB4 som utgang, eller hold den høy.'
+  - t: 'PB3 kan ikke brukes som chip select når SPI er aktiv.'
+    h: 'Chip select kan være en hvilken som helst GPIO-utgang.'
+  - t: 'MISO må ha pull-up, ellers mister masteren synkroniseringen.'
+    h: 'MISO-nivået påvirker bare data som leses inn, ikke om AVR-en er master.'
+  - t: 'SPR1:0 er for lave, så klokken blir for rask for slaven.'
+    h: 'For høy SCK gir feil data, men nullstiller ikke MSTR og får ikke SPI-en til å stoppe.'
+
+T10-09:
+  h:
+    0: 'Endringer på SDA mens SCL er høy er reservert for START og STOP.'
+    1: 'START er SDA høy→lav mens SCL er høy. STOP er lav→høy.'
+    3: 'Mottakeren trekker SDA lav for ACK. Høy betyr NACK.'
+
+T10-13:
+  - t: 'Om det er nok ventetid etter kommandobyten og mellom databytene.'
+    r: true
+    h: 'IO-board-manualen krever minst 40 µs før første databyte og 2 µs mellom databytene. Bruk `_delay_us()` eller lavere SCK.'
+  - t: 'Om MISO fra OLED-en er koblet til MCU-en.'
+    h: 'OLED-en har ingen MISO. Den tar bare imot data.'
+  - t: 'Om D/C-linjen står høy under lesingen.'
+    h: 'D/C gjelder bare displayet, ikke joystick-kommandoene.'
+  - t: 'Om SCK er for treg til at IO-kortet rekker å svare.'
+    h: 'Det er omvendt: IO-kortet trenger tid. Lavere SCK gir mer tid, ikke mindre.'
+
+T11-03:
+  - t: 'UCSR0C deler adresse med UBRR0H, og uten URSEL0 = 1 havnet verdien der.'
+    r: true
+    h: 'Bit 7 (URSEL0) velger registeret. Med 0 skrives verdien til UBRR0H og endrer baudraten (DS162 s. 184 og 189).'
+  - t: 'UCSZ01 og UCSZ00 velger også baudraten.'
+    h: 'UCSZ-bitene velger antall databit. Baudraten står i UBRR0H:UBRR0L.'
+  - t: 'UCSR0C må skrives før UBRR0, ellers nullstilles baudraten.'
+    h: 'Rekkefølgen er ikke problemet. Problemet er at URSEL0 mangler.'
+  - t: '8 databit krever U2X0 = 1, ellers blir baudraten halvert.'
+    h: 'U2X0 dobler hastigheten uansett rammeformat. Det har ingenting med antall databit å gjøre.'
+
+T11-04:
+  h:
+    0: 'Overgangen fra hvile (høy) til startbit (lav) markerer starten på hver ramme.'
+    2: 'Mottakeren starter tidtakingen på flanken og sampler midt i hvert bit.'
+    4: '1 startbit + 8 databit + 1 stoppbit = 10 bitperioder.'
+
+T11-06:
+  - t: 'UART er protokollen og maskinvaren. RS-232 definerer det elektriske laget.'
+    r: true
+    h: 'LL1 s. 30: UART lager rammene. RS-232 spesifiserer spenningsnivåer, signaler og kontakter.'
+  - t: 'De er to navn på samme standard.'
+    h: 'UART beskriver rammeformatet. RS-232 beskriver spenningsnivåer, kontakter og signaler.'
+  - t: 'RS-232 er synkron, mens UART er asynkron.'
+    h: 'RS-232 brukes nesten alltid med asynkrone UART-rammer.'
+  - t: 'RS-232 bruker differensielle signaler, UART ikke.'
+    h: 'RS-232 er single-ended (mot jord). Det er RS-422 og RS-485 som er differensielle.'
+
+T11-07:
+  - t: 'De deles jevnt på 16 × vanlige baudrater, så baudfeilen blir 0 %.'
+    r: true
+    h: '4 915 200 / (16 · 9600) = 32, så UBRR = 31 uten avrunding.'
+  - t: 'De gir høyest mulig CPU-ytelse innenfor spesifikasjonen.'
+    h: 'ATmega162 kan gå på 16 MHz. Disse verdiene velges for UART, ikke for ytelse.'
+  - t: 'De gir et helt antall klokkesykluser per millisekund.'
+    h: '1 ms er 4915,2 klokkesykluser ved 4,9152 MHz, altså ikke et helt tall.'
+  - t: 'Krystaller med slike verdier er billigere å lage.'
+    h: 'Prisen er ikke grunnen. Verdien er valgt for å dele jevnt med baudratene.'
+
+T12-01:
+  h:
+    3: 'Alle meldingene blir sendt etter tur. Taperne prøver igjen automatisk, uavhengig av bufferdybden.'
+    4: 'C og D er byttet. Stigende ID gir 0x0AB < 0x0FE < 0x1BD < 0x1CD.'
+
+T12-02:
+  h:
+    2: 'CAN-arbitreringen er ikke-destruktiv, og taperne prøver igjen.'
+    3: 'Etter A vinner laveste ID: D (0x0FF), så B (0x10E), så C (0x10F).'
+
+T12-08:
+  h:
+    0: 'Dominant er logisk 0, med CANH ca. 3,5 V og CANL ca. 1,5 V. Derfor vinner lav ID arbitreringen.'
+    1: 'Differansen er riktig, men dominant er logisk 0, ikke 1.'
+    3: 'Dette beskriver den recessive tilstanden.'
+
+T12-09:
+  h:
+    0: 'Etter fem like bit settes det inn ett komplementært bit.'
+    1: 'Derfor kan et stuff-bit selv starte en ny rekke på fem like bit.'
+    3: 'Mottakerne resynkroniserer på flanker, og stuffing garanterer at de kommer ofte nok.'
+    4: 'Seks like bit i et stuffet område er ulovlig og oppdages som stuff error.'
+
+T12-11:
+  h:
+    1: 'Error active gjelder når både TEC og REC er 127 eller lavere.'
+
+T12-13:
+  - t: 'Ingen annen node kvitterer, så meldingen sendes på nytt i det uendelige.'
+    r: true
+    h: 'Uten ACK får senderen ACK error og prøver igjen. Bruk loopback-modus for å teste én node alene (labmanual 3.6.6).'
+  - t: 'MCP2515 må være i konfigurasjonsmodus for å kunne sende.'
+    h: 'I konfigurasjonsmodus kan den ikke sende. Sending skjer i normal- eller loopback-modus.'
+  - t: 'Bit-timingen er feil, så MCP2515 venter på riktig bitrate.'
+    h: 'Uten andre noder finnes det ingen annen bitrate å være uenig med. Feilen er at ingen kvitterer.'
+  - t: 'SPI-modusen er feil, så sendekommandoen når aldri fram.'
+    h: 'Da ville ikke TXREQ blitt satt i det hele tatt. At den står satt, viser at kommandoen kom fram.'
+
+T12-14:
+  - t: 'Kontrolleren tar protokollen, transceiveren lager de differensielle bussnivåene.'
+    r: true
+    h: 'Kontrolleren lager og tolker rammer, arbitrerer, regner CRC og håndterer feil. Transceiveren omformer TX/RX til CANH/CANL.'
+  - t: 'Transceiveren beregner CRC, mens kontrolleren driver bussen.'
+    h: 'Det er omvendt. CRC er protokoll, og bussdriving er transceiverens jobb.'
+  - t: 'Transceiveren filtrerer meldinger etter ID før kontrolleren.'
+    h: 'Filtrering skjer i kontrolleren (masker og filtre i MCP2515). Transceiveren ser bare bit.'
+  - t: 'Kontrolleren terminerer bussen, og transceiveren buffrer meldinger.'
+    h: 'Terminering gjøres med 120 Ω-motstander i hver ende av bussen. Ingen av brikkene gjør det.'
+
+T13-02:
+  - t: 'Alle overføringer startes av hosten, og enheter sender bare når de blir spurt.'
+    r: true
+    h: 'Hver transaksjon starter med en token-pakke fra hosten. Enheter kan ikke sende på eget initiativ.'
+  - t: 'Hosten må være en PC, og andre enheter kan ikke være host.'
+    h: 'Host er en rolle. Også innbygde systemer kan være USB-host, f.eks. med USB OTG.'
+  - t: 'Hver enhet har sin egen host og sitt eget busssegment.'
+    h: 'Én host styrer hele treet av huber og enheter.'
+  - t: 'Enheter kan sende interrupts direkte når de har data.'
+    h: '«Interrupt»-overføringer i USB er polling fra hosten med fast intervall.'
+
+T13-03:
+  - t: 'Ethernet-kollisjoner ødelegger begge rammene. CAN-arbitrering er ikke-destruktiv.'
+    r: true
+    h: 'Ved CSMA/CD avbryter nodene og venter tilfeldig tid (ikke-deterministisk). I CAN fortsetter vinneren uten tap.'
+  - t: 'Begge er ikke-destruktive, men Ethernet er raskere.'
+    h: 'Ved en Ethernet-kollisjon går begge rammene tapt.'
+  - t: 'CAN bruker tilfeldig backoff, mens Ethernet bruker prioritet.'
+    h: 'Det er omvendt. CAN bruker ID-en som prioritet, Ethernet bruker tilfeldig backoff.'
+  - t: 'Ethernet har deterministisk latens, det har ikke CAN.'
+    h: 'Tilfeldig backoff gjør klassisk Ethernet ikke-deterministisk. CAN gir en øvre grense for latensen til høyprioritetsmeldinger.'
+
+T14-02:
+  - t: 'Så mottakerens båndpassfilter kan skille signalet fra sollys og lamper'
+    r: true
+    h: 'Omgivelseslys er nesten konstant eller flimrer på 100 Hz. Et filter på 36 kHz slipper bare gjennom det modulerte signalet.'
+  - t: 'For å øke rekkevidden til flere hundre meter'
+    h: 'Modulasjonen gjør signalet robust mot støy, men IR-fjernkontroller når likevel bare noen meter.'
+  - t: 'Fordi IR-LED-er bare kan blinke med 36 kHz'
+    h: 'LED-en kan slås av og på mye raskere. 36 kHz er et valg, ikke en begrensning.'
+  - t: 'For å spre signalet over et bredt frekvensbånd'
+    h: 'Det er spread spectrum. Her er målet det motsatte: et smalt bånd som filteret kan plukke ut.'
+
+T14-04:
+  h:
+    0: 'Det er definisjonen av spread spectrum.'
+    1: 'Mottakeren bruker samme kode for å samle energien igjen (despreading).'
+    2: 'Det er motsatt. Smalbåndet støy spres ut ved despreading, så teknikken er robust mot jamming.'
+    3: 'Med ulike koder kan mange dele samme bånd (CDMA).'
+
+T14-05:
+  - t: 'Begrenset sendeeffekt og andel tid på lufta (typisk 1 %)'
+    r: true
+    h: 'Båndet er lisensfritt, men regulert: typisk maks 25 mW (14 dBm) og 1 % airtime i de vanligste delbåndene.'
+  - t: 'Det krever individuell lisens fra Nkom'
+    h: 'ISM-bånd er lisensfrie så lenge utstyret følger de generelle reglene.'
+  - t: 'Ingen begrensninger, fordi båndet er lisensfritt'
+    h: 'Lisensfritt betyr ikke uregulert. Effekt og airtime er begrenset.'
+  - t: 'Bare enveis kommunikasjon er tillatt'
+    h: 'Toveis kommunikasjon er tillatt (f.eks. LoRaWAN), innenfor grensene for effekt og airtime.'
+
+T15-01:
+  h:
+    0: 'Pulsens varighet er det servoelektronikken måler. 1,5 ms gir midtstilling.'
+    1: 'Samme duty cycle ved en annen periode gir en annen pulsbredde og dermed en annen posisjon.'
+    2: 'Perioden kan variere en del uten at posisjonen endres.'
+    3: 'Signalet er digitalt. Servoen forsynes separat og bruker ikke middelverdien av signalet.'
+
+T15-04:
+  h:
+    0: 'Motor Shield v26 bruker en NOR-port for å lage IN1 og IN2 fra PWM og DIR.'
+    1: 'Med begge inngangene lave står DRV8871 i coast, og strømmen avtar raskt (fast decay).'
+    3: 'Motor Shield-manualen: grensen er satt med en fast motstand på 33 kΩ.'
+    4: 'PWMH0 på PB12 er periferi B (Motor Shield-manualen).'
+
+T15-05:
+  - t: 'Hvilken av kanalene A og B som leder, siden de er 90° faseforskjøvet'
+    r: true
+    h: 'Med A foran B går akselen én vei, med B foran A den andre.'
+  - t: 'Om pulsfrekvensen øker eller minker over tid'
+    h: 'Frekvensen sier noe om hastigheten, ikke om retningen.'
+  - t: 'En egen retningskanal som er høy eller lav'
+    h: 'En kvadraturencoder har to kanaler (og ev. indeks). Retningen finnes fra faseforskjellen.'
+  - t: 'Den kan ikke se retning, bare hastighet'
+    h: 'Det er nettopp den andre, faseforskjøvne kanalen som gjør retning mulig.'
+
+T15-07:
+  - t: 'I- og D-leddet forutsetter konstant samplingstid T, og delay gir varierende T.'
+    r: true
+    h: 'Løsningsforslagene i H24 og H25 sier dette. $T\sum e$ og $\Delta e/T$ blir feil hvis T varierer med resten av koden.'
+  - t: 'Timeren lar regulatoren kjøre raskere enn CPU-klokken.'
+    h: 'Ingenting kjører raskere enn CPU-klokken. Poenget er jevn timing.'
+  - t: 'delay() er ikke tilgjengelig på ARM-baserte MCU-er.'
+    h: 'Det finnes delay-funksjoner på ARM også. Problemet er at løkketiden varierer.'
+  - t: 'P-leddet trenger et tidsstempel for å regne ut feilen.'
+    h: 'P-leddet bruker bare nåværende feil og avhenger ikke av T. Det er I- og D-leddet som trenger T.'
+
+T15-09:
+  - t: 'Hindre at integralet vokser mens pådraget er i metning'
+    r: true
+    h: 'Når pådraget er mettet, hjelper ikke større integral. Uten anti-windup bygger det seg opp og gir stor oversving når feilen snur.'
+  - t: 'Dempe støy som forsterkes av D-leddet'
+    h: 'Det gjøres med lavpassfilter på D-leddet, ikke med anti-windup.'
+  - t: 'Øke båndbredden til den lukkede sløyfen'
+    h: 'Anti-windup endrer ikke oppførselen i det lineære området, bare ved metning.'
+  - t: 'Hindre at encoderen teller over og bytter fortegn'
+    h: 'Overflyt i telleren håndteres med riktig datatype og differanser, ikke med anti-windup.'
+
+T16-02:
+  - t: 'XMEM tar PC4–PC7 til A12–A15, og det er JTAG-pinnene.'
+    r: true
+    h: 'TCK, TMS, TDO og TDI ligger på PC4–PC7. Maskér med XMM2 = 1 i SFIOR, slik at bare A0–A11 brukes.'
+  - t: 'SRAM-brikken trekker for mye strøm fra programmereren.'
+    h: 'Strømtrekk forklarer ikke at forbindelsen forsvinner akkurat når SRE settes.'
+  - t: 'SRE stopper CPU-klokken til første busstilgang.'
+    h: 'SRE slår bare på det eksterne minnegrensesnittet. Klokken påvirkes ikke.'
+  - t: 'JTAG og UART kan ikke brukes samtidig på ATmega162.'
+    h: 'UART0 ligger på PD0/PD1 og deler ikke pinner med JTAG.'
+
+T16-03:
+  - t: 'At watchdogen er slått av (WDDIS) eller blir matet'
+    r: true
+    h: 'SAM3X-watchdogen er aktiv etter reset. En manglende flyback-diode på reléspolen kan også gi reset når solenoiden brukes (labforelesning 4).'
+  - t: 'At CAN-bussen er terminert i begge ender'
+    h: 'Manglende terminering gir CAN-feil, men ikke reset av MCU-en.'
+  - t: 'At printf-støtten er implementert riktig'
+    h: 'Manglende printf-støtte gir lenke- eller utskriftsfeil, ikke periodiske reset.'
+  - t: 'At ADC-en ikke står i freerun-modus'
+    h: 'ADC-modusen påvirker strømforbruk og data, ikke reset.'
+
+T16-04:
+  h:
+    0: 'JTAG gir on-chip debug, f.eks. med Atmel-ICE.'
+    1: 'ATmega162 kan programmeres via JTAG, i tillegg til via ISP.'
+    2: 'Boundary scan er det JTAG opprinnelig ble laget for (IEEE 1149.1).'
+    3: 'JTAG er et test- og debuggrensesnitt for utviklere, ikke en dataport for sluttbrukere.'
+
+T16-06:
+  - t: 'Kjøpe en industriell SBC og vurdere robusthet og leveringstid'
+    r: true
+    h: 'Ved lavt volum og store krav til programvare veier utviklingskostnaden tyngst. Egen maskinvare lønner seg ved store volum eller spesielle krav.'
+  - t: 'Designe eget kort fra bunnen av for å holde kostnaden nede'
+    h: 'Ved 50 enheter blir utviklingskostnaden mye større enn det man sparer per enhet.'
+  - t: 'Bruke en ATmega162 med ekstern SRAM og USB-brikke'
+    h: 'En 8-bit MCU kan ikke kjøre Linux eller behandle kamerabilder.'
+  - t: 'Bygge et VME-rack med prosessor- og I/O-kort'
+    h: 'VME er dyrt og overdimensjonert for 50 roboter og gjør ikke programvaren enklere.'

@@ -5,23 +5,23 @@
     Node 2 (MCK = 84 MHz) skal gå på **250 kbit/s** med 12 TQ per bit: Sync 1, Prop 5, PS1 4, PS2 2. Finn verdiene i **databladets** CAN_BR-felt (felt = antall TQ − 1, og $t_{CSC} = (\text{BRP}+1)/\text{MCK}$).
   felter:
     - etikett: TQ-lengde [ns] (1 desimal)
-      svar: ["333.3"]
+      svar: [ "333.3" ]
       normaliser: tall
       toleranse: 0.1
     - etikett: BRP
-      svar: ["27"]
+      svar: [ "27" ]
       normaliser: tall
     - etikett: PROPAG
-      svar: ["4"]
+      svar: [ "4" ]
       normaliser: tall
     - etikett: PHASE1
-      svar: ["3"]
+      svar: [ "3" ]
       normaliser: tall
     - etikett: PHASE2
-      svar: ["1"]
+      svar: [ "1" ]
       normaliser: tall
     - etikett: Samplingspunkt [%] (1 desimal)
-      svar: ["83.3"]
+      svar: [ "83.3" ]
       normaliser: tall
       toleranse: 0.1
   forklaring: |
@@ -34,14 +34,18 @@
   niva: 1
   sporsmal: Node 1 står i normal modus og prøver å sende, men TXREQ blir aldri nullstilt. Node 2 er ikke koblet til ennå. Hvorfor?
   alternativer:
-    - tekst: Ingen node ACK-er rammen, så senderen oppdager ACK-feil og prøver på nytt i det uendelige
+    - tekst: Ingen node ACK-er rammen, så den sendes om igjen
       riktig: true
-    - tekst: MCP2515 trenger alltid to sendebuffere
+      hvorfor: Senderen oppdager ACK error og prøver igjen. Test én node alene i loopback-modus.
+    - tekst: MCP2515 trenger to aktive sendebuffere for å sende
       riktig: false
-    - tekst: Normal modus støtter bare mottak
+      hvorfor: Én sendebuffer er nok.
+    - tekst: Normal modus støtter bare mottak, ikke sending
       riktig: false
-    - tekst: Feil SPI-modus
+      hvorfor: Normal modus er nettopp modusen for vanlig sending og mottak.
+    - tekst: Bussen er recessiv, så MCP2515 venter på et dominant bit
       riktig: false
+      hvorfor: En ledig buss er recessiv. Det er normalt og betyr at sending kan starte.
   kilde: Labmanual 3.6.6
 
 - id: L6-03
@@ -51,15 +55,19 @@
   alternativer:
     - tekst: Aktivere periferiklokken for CAN0 (PID 43) i PMC_PCER1
       riktig: true
+      hvorfor: CAN0 har PID 43, som ligger i PMC_PCER1 (bit 11).
     - tekst: Gi PA0/PA1 til periferi A med PIO_PDR og PIO_ABSR
       riktig: true
+      hvorfor: CANTX0 og CANRX0 er periferi A på PA0 og PA1.
     - tekst: Skrive bit-timing til CAN_BR før CAN aktiveres (CANEN)
       riktig: true
+      hvorfor: Bit-timingen må stå riktig før kontrolleren kobles på bussen.
     - tekst: Koble til MCP2515 via SPI
       riktig: false
       hvorfor: SAM3X har innebygd CAN-kontroller.
     - tekst: Deaktivere watchdogen (ellers resetter MCU-en)
       riktig: true
+      hvorfor: Ellers resetter MCU-en etter ca. 16 s, uansett hva CAN-koden gjør.
   kilde: Handout can.c, labmanual 3.6.6
 
 - id: L6-04
@@ -76,13 +84,17 @@
   niva: 2
   sporsmal: I handout-`CanInit` skriver du `.propag = 6, .phase1 = 5, .phase2 = 1, .brp = 41`. Hvilke verdier havner i CAN_BR-feltene PROPAG og PHASE1 (databladets plassering)?
   alternativer:
-    - tekst: PROPAG = 5 og PHASE1 = 6, fordi bitfeltene i handouten er byttet. Bitlengden blir uansett 16 TQ.
+    - tekst: PROPAG = 5 og PHASE1 = 6, fordi feltene er byttet
       riktig: true
-    - tekst: PROPAG = 6 og PHASE1 = 5
+      hvorfor: I can.h er propag bit 7:4 og phase1 bit 11:8. I databladet er PHASE1 bit 6:4 og PROPAG bit 10:8.
+    - tekst: PROPAG = 6 og PHASE1 = 5, som i initialiseringen
       riktig: false
-    - tekst: Begge blir 0
+      hvorfor: Det ville vært riktig hvis bitfeltene i can.h fulgte databladet, men de er byttet.
+    - tekst: Begge blir 0 fordi feltene overlapper
       riktig: false
+      hvorfor: Feltene overlapper ikke. De blir skrevet, bare til hverandres plass. Bitlengden blir uansett 16 TQ.
     - tekst: Strukturen gir kompileringsfeil
       riktig: false
+      hvorfor: Strukturen er gyldig C. Feilen er i betydningen, ikke i syntaksen.
   forklaring: I can.h er propag bit 7:4 og phase1 bit 11:8. I databladet er PHASE1 bit 6:4 og PROPAG bit 10:8.
   kilde: Handout can.h, DS3X s. 1223

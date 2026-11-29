@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import Markdown, { MdInline } from '../components/Markdown.jsx';
 import { chapterById, chapters, kodeById, docById, quizFor, chapterPath } from '../lib/content.js';
 import { useProgress, progress } from '../lib/progress.js';
+import { GENERATORS } from '../generators/index.js';
 import NotFound from './NotFound.jsx';
 
 function Toc({ items }) {
@@ -57,6 +58,73 @@ function Related({ c }) {
   );
 }
 
+function chapterStats(c, p) {
+  const qs = quizFor(c.id);
+  const right = qs.filter((q) => (p.quiz[q.id]?.best ?? 0) >= 0.999).length;
+  const wrong = qs.filter((q) => p.quiz[q.id] && p.quiz[q.id].siste < 0.999).length;
+  const codes = (c.kode || []).filter((id) => kodeById[id]);
+  const codeDone = codes.filter((id) => p.kode[id]?.status === 'ferdig').length;
+  return { qs, right, wrong, codes, codeDone };
+}
+
+// Kort status under tittelen: hvor langt du har kommet med akkurat dette kapitlet.
+function ChapterStatus({ c, p }) {
+  const st = chapterStats(c, p);
+  return (
+    <div className="ch-status">
+      {st.qs.length > 0 && <a href="#test-deg-selv" className="ch-stat" onClick={(e) => { e.preventDefault(); document.getElementById('test-deg-selv')?.scrollIntoView(); }}>Quiz <strong>{st.right} av {st.qs.length}</strong> riktig</a>}
+      {st.codes.length > 0 && <a href="#neste-steg" className="ch-stat" onClick={(e) => { e.preventDefault(); document.getElementById('neste-steg')?.scrollIntoView(); }}>Kode <strong>{st.codeDone} av {st.codes.length}</strong> ferdig</a>}
+      <span className={`ch-stat${p.kapitler[c.id] ? ' is-done' : ''}`}>{p.kapitler[c.id] ? 'Lest' : 'Ikke merket som lest'}</span>
+    </div>
+  );
+}
+
+// Slutten av kapitlet: hva du bør gjøre nå (kode, mer øving, labkobling) og neste kapittel.
+function NextSteps({ c, p, next }) {
+  const st = chapterStats(c, p);
+  const gens = Object.entries(GENERATORS).filter(([, g]) => g.kapittel === c.id);
+  const labs = (c.lab || []).filter((id) => chapterById[id]);
+  const done = !!p.kapitler[c.id];
+  return (
+    <section className="nextsteps" id="neste-steg" aria-labelledby="neste-steg-h">
+      <h2 id="neste-steg-h">Neste steg</h2>
+      <div className="ns-grid">
+        {st.codes.length > 0 && (
+          <div className="ns-col">
+            <h3>Skriv kode</h3>
+            <ul>
+              {st.codes.map((id) => {
+                const s = p.kode[id]?.status;
+                return <li key={id}><Link to={`/kode/${id}`}><span className="ns-id">{id}</span> {kodeById[id].tittel}</Link>{s === 'ferdig' ? <span className="ok-text"> ✓</span> : s === 'pabegynt' ? <span className="muted small"> påbegynt</span> : null}</li>;
+              })}
+            </ul>
+          </div>
+        )}
+        <div className="ns-col">
+          <h3>Øv mer</h3>
+          <ul>
+            {st.wrong > 0 && <li><Link to={`/oppgaver?kap=${c.id}&status=feil`}>Spørsmålene du hadde feil sist ({st.wrong})</Link></li>}
+            {gens.map(([k, g]) => <li key={k}><Link to={`/oppgaver?gen=${k}`}>Generator: {g.navn}</Link> <span className="muted small">nye tall hver gang</span></li>)}
+            <li><Link to={`/oppgaver?kap=${c.id}`}>Alle spørsmål fra {c.id} i øvingsarenaen</Link></li>
+          </ul>
+        </div>
+        {labs.length > 0 && (
+          <div className="ns-col">
+            <h3>{c.del === 'teori' ? 'I labben' : 'Teorien bak'}</h3>
+            <ul>{labs.map((id) => <li key={id}><Link to={chapterPath(id)}><span className="ns-id">{id}</span> {chapterById[id].tittel}</Link></li>)}</ul>
+          </div>
+        )}
+      </div>
+      <div className="ns-done">
+        <button type="button" className={`btn${done ? '' : ' btn-primary'}`} onClick={() => progress.setChapterDone(c.id, !done)} aria-pressed={done}>
+          {done ? 'Lest ✓ (angre)' : 'Merk kapitlet som lest'}
+        </button>
+        {next && <Link to={chapterPath(next.id)} className={done ? 'btn btn-primary' : 'btn-ghost'}>Gå videre til {next.id} {next.tittel}</Link>}
+      </div>
+    </section>
+  );
+}
+
 export default function ChapterPage() {
   const { id } = useParams();
   const [sp] = useSearchParams();
@@ -77,8 +145,7 @@ export default function ChapterPage() {
   const i = list.findIndex((x) => x.id === c.id);
   const prev = list[i - 1], next = list[i + 1];
   const hasQuiz = quizFor(c.id).length > 0;
-  const toc = hasQuiz ? [...c.toc, { depth: 2, text: 'Test deg selv', id: 'test-deg-selv' }] : c.toc;
-  const done = !!p.kapitler[c.id];
+  const toc = [...c.toc, ...(hasQuiz ? [{ depth: 2, text: 'Test deg selv', id: 'test-deg-selv' }] : []), { depth: 2, text: 'Neste steg', id: 'neste-steg' }];
   return (
     <div className="page chapter">
       <article className="chapter-main">
@@ -86,9 +153,11 @@ export default function ChapterPage() {
           <p className="crumbs"><Link to={`/${c.del}`}>{c.del === 'teori' ? 'Teori' : 'Lab'}</Link> / {c.id}</p>
           <h1><span className="ch-id">{c.id}</span> {c.tittel}</h1>
           <p className="lead">{c.kort}</p>
+          <ChapterStatus c={c} p={p} />
         </header>
         <Related c={c} />
         <Markdown>{c.body}</Markdown>
+        <NextSteps c={c} p={p} next={next} />
         {c.kilder?.length > 0 && (
           <section className="sources">
             <h2>Kilder</h2>
@@ -96,11 +165,6 @@ export default function ChapterPage() {
             <p className="muted small">Kursmateriell (forelesninger, labforelesninger og eksamener) finnes i Canvas. Kildemerking: [S] er supplement utenfor kursdokumentene, og [U] er en egen utledning.</p>
           </section>
         )}
-        <div className="chapter-done">
-          <button type="button" className={`btn${done ? '' : ' btn-primary'}`} onClick={() => progress.setChapterDone(c.id, !done)} aria-pressed={done}>
-            {done ? 'Lest ✓ (klikk for å angre)' : 'Merk kapitlet som lest'}
-          </button>
-        </div>
         <nav className="prevnext" aria-label="Forrige og neste kapittel">
           {prev ? <Link to={chapterPath(prev.id)} className="pn pn-prev"><span>Forrige</span>{prev.id} {prev.tittel}</Link> : <span />}
           {next ? <Link to={chapterPath(next.id)} className="pn pn-next"><span>Neste</span>{next.id} {next.tittel}</Link> : <span />}

@@ -126,7 +126,7 @@ function contentPlugin() {
 }
 
 export default defineConfig({
-  base: '/ByggernForberedelse/',
+  base: './',
   plugins: [react(), contentPlugin()],
   build: {
     chunkSizeWarningLimit: 1500,

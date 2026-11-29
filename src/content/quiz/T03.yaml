@@ -95,12 +95,16 @@
       hvorfor: PWM brukes i svitsjede regulatorer.
     - tekst: Enkle shunt-regulatorer kan baseres på en Zener-diode.
       riktig: true
+      hvorfor: En Zener-diode med seriemotstand holder spenningen omtrent konstant ved å lede overskuddsstrømmen til jord.
     - tekst: Lineære regulatorer genererer mindre støy enn svitsjede regulatorer.
       riktig: true
+      hvorfor: Lineære regulatorer svitsjer ikke, så de lager ikke svitsjestøy og rippel.
     - tekst: Parameteren load regulation beskriver regulatorens evne til å holde utgangsspenningen ved endringer i laststrømmen.
       riktig: true
+      hvorfor: Det er definisjonen. Line regulation er det tilsvarende for endringer i inngangsspenningen.
     - tekst: Lineære regulatorer har bedre virkningsgrad enn svitsjede.
       riktig: false
+      hvorfor: Det er omvendt. En lineær regulator brenner av $(V_{in}-V_{out})\cdot I$ som varme. Svitsjede regulatorer når ofte 80–95 %.
   kilde: Eksamen H23 oppg. 4 (Canvas)
 
 - id: T03-04
@@ -110,11 +114,13 @@
   pastander:
     - tekst: Svitsjede regulatorer har rippelstøy på utgangen.
       svar: true
+      hvorfor: Bryteren slår av og på, så utgangen får rippel ved svitsjefrekvensen.
     - tekst: En boost-regulator øker utgangsstrømmen mens den senker utgangsspenningen.
       svar: false
       hvorfor: Den øker spenningen. Strømmen blir lavere, siden effekten er tilnærmet bevart.
     - tekst: Lineære regulatorer er enkle, billige og har lite støy.
       svar: true
+      hvorfor: De trenger få komponenter og svitsjer ikke. Ulempen er varmetapet.
     - tekst: Shunt-regulatorer er basert på en Schottky-diode.
       svar: false
       hvorfor: Zener-diode.
@@ -130,12 +136,16 @@
   pastander:
     - tekst: Svitsjede regulatorer egner seg for batteridrevne applikasjoner.
       svar: true
+      hvorfor: Høy virkningsgrad gir lengre batteritid.
     - tekst: Line- og load regulation gjelder bare for lineære regulatorer.
       svar: false
+      hvorfor: "Begge parametrene gjelder alle regulatorer: hvor godt utgangen holdes når inngangen eller lasten endres."
     - tekst: LDO-er egner seg for batteridrevne applikasjoner.
       svar: true
+      hvorfor: Lav dropout lar regulatoren virke til batterispenningen er nesten nede på utgangsspenningen.
     - tekst: Buck-regulatorer bør ikke brukes når virkningsgrad er kritisk.
       svar: false
+      hvorfor: Buck-regulatorer har høy virkningsgrad og velges nettopp når den er kritisk.
   kilde: Eksamen H22 oppg. 8 (Canvas)
 
 - id: T03-06
@@ -171,8 +181,10 @@
       hvorfor: Det er $1 - D$, altså andelen av perioden bryteren er AV.
     - tekst: "D ≈ 3,6"
       riktig: false
-    - tekst: Duty cycle har ingen betydning, bare frekvensen.
+      hvorfor: Det er $V_{in}/V_{out}$. Duty cycle er en andel av perioden og ligger mellom 0 og 1.
+    - tekst: D = 0,5, og frekvensen justerer utgangsspenningen
       riktig: false
+      hvorfor: For en ideell buck i kontinuerlig modus avhenger $V_{out}$ bare av D, ikke av frekvensen.
   kilde: Switching_Reg, forelesning 4 s. 15
 
 - id: T03-09
@@ -180,16 +192,18 @@
   niva: 2
   sporsmal: Hva skjer i en buck-regulator i det øyeblikket bryteren slår seg AV?
   alternativer:
-    - tekst: Spolestrømmen fortsetter i samme retning og sirkulerer gjennom frihjulsdioden. Strømmen avtar gradvis.
+    - tekst: Spolestrømmen går videre gjennom dioden og avtar gradvis.
       riktig: true
-      hvorfor: Strømmen i en spole kan ikke endres momentant ($v = L\,di/dt$).
-    - tekst: Strømmen i spolen går momentant til null.
+      hvorfor: En spole motsetter seg strømendringer ($v = L\,di/dt$). Spenningen over den snur, dioden leder, og strømmen fortsetter til lasten mens den avtar.
+    - tekst: Spolestrømmen går momentant til null, og kondensatoren tar over.
       riktig: false
-      hvorfor: Det ville krevd uendelig spenning over spolen.
-    - tekst: Kondensatoren lades opp fra inngangen.
+      hvorfor: Strømmen i en spole kan ikke endres momentant. Det ville krevd uendelig høy spenning.
+    - tekst: Spolestrømmen snur og lader kondensatoren tilbake mot inngangen.
       riktig: false
-    - tekst: Dioden sperrer, og lasten får ingen strøm.
+      hvorfor: Strømmen har samme retning like etter at bryteren slår av. Den avtar, men snur ikke.
+    - tekst: Dioden sperrer, og spolen lagrer energien til neste periode.
       riktig: false
+      hvorfor: Dioden må lede for at spolestrømmen skal ha en vei. Hvis den sperret, ville spenningen over bryteren skyte i været.
   kilde: Forelesning 4 s. 14–17, Switching_Reg
 
 - id: T03-10
@@ -197,12 +211,15 @@
   niva: 1
   sporsmal: Hvilken egenskap er typisk for en ladningspumpe (*flying capacitor*)?
   alternativer:
-    - tekst: Spoleløs DC/DC-omforming med lav utgangsstrøm
+    - tekst: Spoleløs omforming for lav strøm
       riktig: true
+      hvorfor: Kondensatorer kobles om med brytere mellom inngang og utgang. Uten spole blir kretsen liten og billig, men den egner seg bare for lave strømmer.
     - tekst: Svært høy utgangsstrøm (flere ampere)
       riktig: false
-    - tekst: Den krever en transformator
+      hvorfor: Ladningsoverføring via kondensatorer gir store tap ved høy strøm. Til flere ampere brukes induktive regulatorer.
+    - tekst: Den trenger en liten transformator for å isolere
       riktig: false
+      hvorfor: Det er nettopp poenget at den bare bruker kondensatorer og brytere.
     - tekst: Den kan bare senke spenningen
       riktig: false
       hvorfor: Den finnes som buck, boost og inverterende. Dobleren gir $2V_{DD}$.

@@ -184,7 +184,7 @@ export default function ExamRun() {
               : (
                 <>
                   <QuestionView q={p.q} answer={answers[p.key] || {}} onChange={review ? () => {} : setAns(p.key)} reveal={review} />
-                  {review && <Feedback q={p.q} score={scores[p.key] / p.poeng} />}
+                  {review && <Feedback q={p.q} score={scores[p.key] / p.poeng} chapter={p.chapter} />}
                 </>
               )}
           </div>

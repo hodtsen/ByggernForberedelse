@@ -31,19 +31,19 @@
     SPI er en {{3}}, {{4}} buss.
     SPI er {{5}}, og maksimal overføringshastighet er {{6}}, men er i praksis begrenset av {{7}}.
   luker:
-    - valg: ["3", "1", "2", "4", "N", "N+1"]
+    - valg: [ "3", "1", "2", "4", "N", "N+1" ]
       riktig: 0
-    - valg: ["N", "N-1", "0", "N+1", "1"]
+    - valg: [ "N", "N-1", "0", "N+1", "1" ]
       riktig: 0
-    - valg: ["single-master", "multi-master", "no-master", "hybrid-master"]
+    - valg: [ "single-master", "multi-master", "no-master", "hybrid-master" ]
       riktig: 0
-    - valg: ["synkron", "asynkron", "parallell", "differensiell"]
+    - valg: [ "synkron", "asynkron", "parallell", "differensiell" ]
       riktig: 0
-    - valg: ["full dupleks", "halv dupleks", "simplex", "enveis"]
+    - valg: [ "full dupleks", "halv dupleks", "simplex", "enveis" ]
       riktig: 0
-    - valg: ["ikke standardisert", "400 kbps", "12 Mbps", "1 Mbps", "100 kbps"]
+    - valg: [ "ikke standardisert", "400 kbps", "12 Mbps", "1 Mbps", "100 kbps" ]
       riktig: 0
-    - valg: ["masterens klokke", "slavens klokke", "bussspenningen", "pakkestørrelsen"]
+    - valg: [ "masterens klokke", "slavens klokke", "bussspenningen", "pakkestørrelsen" ]
       riktig: 0
   forklaring: SCK, MOSI og MISO er felles, og hver slave har sin egen /SS. Bare masteren lager klokken, så den bestemmer maks hastighet. I labben tåler MCP2515 10 MHz, men ATmega162 kan bare gi $f_{osc}/2 \approx 2{,}46$ MHz.
   kilde: Eksamen H25 oppg. 6 (Canvas)
@@ -58,17 +58,17 @@
     I2C er {{3}} og støtter {{4}} kbit/s i Standard-mode og {{5}} kbit/s i Fast-mode.
     I2C-overføringer avgrenses av {{6}}.
   luker:
-    - valg: ["2", "3", "4", "1", "2 + 1"]
+    - valg: [ "2", "3", "4", "1", "2 + 1" ]
       riktig: 0
-    - valg: ["multi-master", "single-master", "no-master", "master-agnostic"]
+    - valg: [ "multi-master", "single-master", "no-master", "master-agnostic" ]
       riktig: 0
-    - valg: ["bidireksjonal", "full dupleks", "enveis", "asynkron"]
+    - valg: [ "bidireksjonal", "full dupleks", "enveis", "asynkron" ]
       riktig: 0
-    - valg: ["100", "50", "400", "115.2", "19.2"]
+    - valg: [ "100", "50", "400", "115.2", "19.2" ]
       riktig: 0
-    - valg: ["400", "1000", "3400", "100", "200"]
+    - valg: [ "400", "1000", "3400", "100", "200" ]
       riktig: 0
-    - valg: ["START- og STOP-betingelser", "start- og stoppbit", "ACK-bit", "kortslutning av busslinjene"]
+    - valg: [ "START- og STOP-betingelser", "start- og stoppbit", "ACK-bit", "kortslutning av busslinjene" ]
       riktig: 0
   forklaring: SDA og SCL er de to linjene. Data går begge veier, men ikke samtidig (halv dupleks). START og STOP er *betingelser* (SDA endres mens SCL er høy), ikke ekstra bit som i UART.
   kilde: Eksamen H24 oppg. 6 (Canvas)
@@ -90,13 +90,13 @@
         return SPDR;
     }
   luker:
-    - valg: ["(1<<SPE) | (1<<MSTR)", "(1<<SPE) | (1<<MSTR) | (1<<CPHA)", "(1<<MSTR)", "(1<<SPE) | (1<<SPR0)"]
+    - valg: [ "(1<<SPE) | (1<<MSTR)", "(1<<SPE) | (1<<MSTR) | (1<<CPHA)", "(1<<MSTR)", "(1<<SPE) | (1<<SPR0)" ]
       riktig: 0
-    - valg: ["SPI2X", "WCOL", "SPIF", "SPE"]
+    - valg: [ "SPI2X", "WCOL", "SPIF", "SPE" ]
       riktig: 0
-    - valg: ["SPDR", "SPCR", "SPSR", "UDR0"]
+    - valg: [ "SPDR", "SPCR", "SPSR", "UDR0" ]
       riktig: 0
-    - valg: ["SPIF", "WCOL", "SPI2X", "SPIE"]
+    - valg: [ "SPIF", "WCOL", "SPI2X", "SPIE" ]
       riktig: 0
   forklaring: SPE aktiverer SPI og MSTR gjør enheten til master. CPOL = CPHA = 0 gir mode 0, og SPR1:0 = 00 med SPI2X = 0 gir $f_{osc}/4$. Å skrive SPDR starter overføringen, og SPIF i SPSR blir 1 når den er ferdig.
   kilde: Eksamen H25 oppg. 11 (Canvas), DS162 s. 162–164
@@ -106,15 +106,18 @@
   niva: 2
   sporsmal: Hvorfor må masteren sende en «dummy byte» for å lese fra en SPI-slave?
   alternativer:
-    - tekst: SPI er et skiftregister i ring. Klokken genereres bare av masteren når den sender, og samtidig som én byte sendes, mottas én byte.
+    - tekst: SPI skifter inn og ut samtidig, og bare masteren lager klokke.
       riktig: true
-    - tekst: Slaven trenger en byte for å vite at den er valgt.
+      hvorfor: SPI er et skiftregister i ring. For å få åtte klokkepulser må masteren sende en byte, og samtidig kommer svaret inn.
+    - tekst: Slaven trenger byten for å vite at den er valgt.
       riktig: false
-      hvorfor: Det er /SS sin jobb.
-    - tekst: Dummy-byten sletter slavens bufferregister.
+      hvorfor: Det er /SS (chip select) som forteller slaven at den er valgt.
+    - tekst: Dummy-byten tømmer slavens sendebuffer før svaret.
       riktig: false
-    - tekst: Det trengs bare i mode 3.
+      hvorfor: Innholdet er vanligvis likegyldig for slaven. Byten trengs bare for å lage klokkepulser.
+    - tekst: Det trengs bare i mode 1 og 3, der data skiftes på andre flanke.
       riktig: false
+      hvorfor: Modusen bestemmer bare klokkepolaritet og -fase. Masteren må klokke ut en byte for å lese i alle moduser.
   kilde: LL2 s. 28–33, LL3 s. 20
 
 - id: T10-08
@@ -122,15 +125,18 @@
   niva: 2
   sporsmal: ATmega162 er SPI-master. Du bruker PB3 som chip select og lar PB4 (/SS) stå som inngang uten tilkobling. SPI-en slutter av og til å virke. Hvorfor?
   alternativer:
-    - tekst: Hvis /SS (PB4) er inngang og blir trukket lav, går AVR-en over i slavemodus (MSTR nullstilles).
+    - tekst: /SS er inngang, og når den går lav, blir AVR-en slave.
       riktig: true
-      hvorfor: Sett PB4 som utgang, eller hold den høy.
-    - tekst: PB3 kan ikke brukes som chip select.
+      hvorfor: Når /SS er inngang og trekkes lav, nullstilles MSTR (DS162 s. 162–163). Sett PB4 som utgang, eller hold den høy.
+    - tekst: PB3 kan ikke brukes som chip select når SPI er aktiv.
       riktig: false
-    - tekst: SPI krever at alle slaver er valgt samtidig.
+      hvorfor: Chip select kan være en hvilken som helst GPIO-utgang.
+    - tekst: MISO må ha pull-up, ellers mister masteren synkroniseringen.
       riktig: false
-    - tekst: SPR1:0 må være 11.
+      hvorfor: MISO-nivået påvirker bare data som leses inn, ikke om AVR-en er master.
+    - tekst: SPR1:0 er for lave, så klokken blir for rask for slaven.
       riktig: false
+      hvorfor: For høy SCK gir feil data, men nullstiller ikke MSTR og får ikke SPI-en til å stoppe.
   kilde: DS162 s. 159–160
 
 - id: T10-09
@@ -140,13 +146,16 @@
   alternativer:
     - tekst: SDA kan bare endres mens SCL er lav, unntatt ved START og STOP.
       riktig: true
+      hvorfor: Endringer på SDA mens SCL er høy er reservert for START og STOP.
     - tekst: En START-betingelse er at SDA går fra høy til lav mens SCL er høy.
       riktig: true
+      hvorfor: START er SDA høy→lav mens SCL er høy. STOP er lav→høy.
     - tekst: Bussdriverne er push-pull-utganger som driver både høyt og lavt.
       riktig: false
       hvorfor: Open drain/collector med pull-up (wired-AND).
     - tekst: Etter hver byte kommer en 9. klokkepuls der mottakeren svarer med ACK eller NACK.
       riktig: true
+      hvorfor: Mottakeren trekker SDA lav for ACK. Høy betyr NACK.
     - tekst: Når to mastere sender samtidig, blir begge meldingene ødelagt.
       riktig: false
       hvorfor: Arbitreringen er ikke-destruktiv. Masteren som sender 1, men leser 0, trekker seg.
@@ -217,15 +226,16 @@
   niva: 2
   sporsmal: IO-kortet på Node 1 svarer med tilfeldige verdier når du leser joysticken (kommando 0x03). SPI-koden virker mot OLED-en. Hva bør du sjekke først?
   alternativer:
-    - tekst: At det er minst 40 µs mellom kommandobyte og første databyte, og minst 2 µs mellom databytene.
+    - tekst: Om ventetiden mellom bytene er lang nok.
       riktig: true
-      hvorfor: IO-board-manualen krever denne timingen. Bruk `_delay_us()` eller lavere SCK.
-    - tekst: At MISO er koblet til OLED-en.
+      hvorfor: IO-board-manualen krever minst 40 µs før første databyte og 2 µs mellom databytene. Bruk `_delay_us()` eller lavere SCK.
+    - tekst: Om MISO fra OLED-en er koblet til MCU-en.
       riktig: false
-      hvorfor: OLED-en har ingen MISO.
-    - tekst: At D/C er høy.
+      hvorfor: OLED-en har ingen MISO. Den tar bare imot data.
+    - tekst: Om D/C-linjen står høy under lesingen.
       riktig: false
-      hvorfor: D/C gjelder bare displayet.
-    - tekst: At SPI-modus er 3.
+      hvorfor: D/C gjelder bare displayet, ikke joystick-kommandoene.
+    - tekst: Om SCK er for treg til at IO-kortet rekker å svare.
       riktig: false
+      hvorfor: "Det er omvendt: IO-kortet trenger tid. Lavere SCK gir mer tid, ikke mindre."
   kilde: User IO-board-manual, SPI commands

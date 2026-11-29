@@ -14,8 +14,10 @@
       hvorfor: Arbitreringen i CAN er ikke-destruktiv.
     - tekst: Bare A blir sikkert sendt, resten avhenger av dybden på sendebufferne
       riktig: false
+      hvorfor: Alle meldingene blir sendt etter tur. Taperne prøver igjen automatisk, uavhengig av bufferdybden.
     - tekst: A D C B
       riktig: false
+      hvorfor: C og D er byttet. Stigende ID gir 0x0AB < 0x0FE < 0x1BD < 0x1CD.
   kilde: Eksamen H25 oppg. 8 (Canvas)
 
 - id: T12-02
@@ -31,15 +33,17 @@
       hvorfor: Dette ville vært riktig hvis alle startet samtidig.
     - tekst: Bare A. Meldingene fra B, C og D blir ikke sendt på grunn av kollisjon
       riktig: false
+      hvorfor: CAN-arbitreringen er ikke-destruktiv, og taperne prøver igjen.
     - tekst: A B C D
       riktig: false
+      hvorfor: "Etter A vinner laveste ID: D (0x0FF), så B (0x10E), så C (0x10F)."
   kilde: Eksamen H22 oppg. 16 (Canvas)
 
 - id: T12-03
   type: gen
   niva: 2
   generator: canarb
-  params: { ider: ["0x0DA", "0x1BA", "0x1DA", "0x0CE", "0x0AF"] }
+  params: { ider: [ "0x0DA", "0x1BA", "0x1DA", "0x0CE", "0x0AF" ] }
   sporsmal: Fem noder A–E sender samtidig. Bestem rekkefølgen meldingene blir sendt i.
   kilde: Eksamen H24 oppg. 7 (Canvas)
 
@@ -49,10 +53,10 @@
   sporsmal: Bruk CAN 2.0B-spesifikasjonen. Se bort fra stuff-bit.
   felter:
     - etikett: Maks antall bit i en standard dataramme, inkludert SOF og EOF
-      svar: ["108"]
+      svar: [ "108" ]
       normaliser: tall
     - etikett: Maks antall hele meldinger per sekund ved raskest mulige bitrate (1 Mbit/s), med maks lange standard datarammer og 3 bit interframe space
-      svar: ["9009"]
+      svar: [ "9009" ]
       normaliser: tall
   forklaring: 1 (SOF) + 12 (ID + RTR) + 6 (IDE, r0, DLC) + 64 (data) + 16 (CRC + delimiter) + 2 (ACK) + 7 (EOF) = 108. Med 3 bit intermission blir det 111 bit, og $\lfloor 10^6/111\rfloor = 9009$.
   kilde: Eksamen H25 oppg. 9 (Canvas)
@@ -77,6 +81,7 @@
       hvorfor: Error active er normaltilstanden.
     - tekst: Recessive og dominante busstilstander gjør at CAN kan løse busskonflikter uten å forsinke sendingene.
       svar: true
+      hvorfor: Den dominante biten vinner uten at noe ødelegges, så vinneren fortsetter uten forsinkelse.
     - tekst: En CAN-melding kan ha én av ni ulike nyttelastlengder i CAN 2.0B.
       svar: true
       hvorfor: 0–8 byte.
@@ -97,13 +102,14 @@
       hvorfor: Det finnes ingen klokkelinje. Nodene synkroniserer på flanker.
     - tekst: En CAN-melding blir enten akseptert eller forkastet av alle nodene på nettverket.
       svar: true
+      hvorfor: "CAN sikrer konsistens: en feil som oppdages av én node, gir error frame, og da forkaster alle meldingen."
   kilde: Eksamen H22 oppg. 14–15 (Canvas)
 
 - id: T12-07
   type: gen
   niva: 3
   generator: canstuff
-  params: { id: "0x014", data: [] , rtr: false }
+  params: { id: "0x014", data: [], rtr: false }
   sporsmal: Rammen under vises uten stuff-bit. Hvilket busstilstandsnivå er dominant, og etter hvilke bitposisjoner må CAN-protokollen sette inn et stuff-bit?
   kilde: Eksamen H23 oppg. 10 og H24 oppg. 8 (format)
 
@@ -114,13 +120,16 @@
   alternativer:
     - tekst: Logisk 0, CANH − CANL ≈ 2 V
       riktig: true
+      hvorfor: Dominant er logisk 0, med CANH ca. 3,5 V og CANL ca. 1,5 V. Derfor vinner lav ID arbitreringen.
     - tekst: Logisk 1, CANH − CANL ≈ 2 V
       riktig: false
+      hvorfor: Differansen er riktig, men dominant er logisk 0, ikke 1.
     - tekst: Logisk 0, CANH − CANL ≈ 0 V
       riktig: false
       hvorfor: ≈ 0 V er recessiv.
     - tekst: Logisk 1, CANH − CANL ≈ 0 V
       riktig: false
+      hvorfor: Dette beskriver den recessive tilstanden.
   kilde: LL3 s. 8
 
 - id: T12-09
@@ -130,15 +139,19 @@
   alternativer:
     - tekst: Etter fem like bit setter senderen inn ett bit med motsatt verdi.
       riktig: true
+      hvorfor: Etter fem like bit settes det inn ett komplementært bit.
     - tekst: Stuff-bitet teller med som første bit i neste rekke av like bit.
       riktig: true
+      hvorfor: Derfor kan et stuff-bit selv starte en ny rekke på fem like bit.
     - tekst: Stuffing brukes i alle felt, også ACK og EOF.
       riktig: false
       hvorfor: Fra SOF til og med CRC-sekvensen. CRC delimiter, ACK og EOF har fast form.
     - tekst: Hensikten er å sikre nok flanker til at mottakerne kan resynkronisere.
       riktig: true
+      hvorfor: Mottakerne resynkroniserer på flanker, og stuffing garanterer at de kommer ofte nok.
     - tekst: Seks like bit i et stuffet felt gir en stuff error.
       riktig: true
+      hvorfor: Seks like bit i et stuffet område er ulovlig og oppdages som stuff error.
   kilde: CAN 2.0B, LL3 s. 10
 
 - id: T12-10
@@ -168,6 +181,7 @@
       hvorfor: TEC > 127.
     - tekst: Error active
       riktig: false
+      hvorfor: Error active gjelder når både TEC og REC er 127 eller lavere.
     - tekst: Bus-off
       riktig: false
       hvorfor: Det krever TEC > 255.
@@ -182,16 +196,16 @@
   sporsmal: "MCP2515 har 16 MHz krystall. Du vil ha 125 kbit/s med 16 TQ per bit: Sync 1, Prop 7, PS1 6, PS2 2, SJW 1. Oppgi registerverdiene i hex."
   felter:
     - etikett: BRP (desimal)
-      svar: ["3"]
+      svar: [ "3" ]
       normaliser: tall
     - etikett: CNF1 (hex)
-      svar: ["0x03"]
+      svar: [ "0x03" ]
       normaliser: hex
     - etikett: CNF2 (hex, BTLMODE = 1, SAM = 0)
-      svar: ["0xAE"]
+      svar: [ "0xAE" ]
       normaliser: hex
     - etikett: CNF3 (hex)
-      svar: ["0x01"]
+      svar: [ "0x01" ]
       normaliser: hex
   forklaring: |
     $T_Q = 8\ \mu s/16 = 0{,}5\ \mu s = 2(\text{BRP}+1)/16\text{ MHz}$ gir BRP = 3. CNF1 = SJW−1 i bit 7:6 (= 0) og BRP = 3, altså 0x03. CNF2 = BTLMODE (0x80) + (PS1−1 = 5) << 3 (0x28) + (Prop−1 = 6) = 0xAE. CNF3 = PS2−1 = 1, altså 0x01.
@@ -202,15 +216,18 @@
   niva: 2
   sporsmal: MCP2515 på Node 1 er i normalmodus og prøver å sende, men TXREQ blir aldri nullstilt. Node 2 er ikke koblet til ennå. Hvorfor?
   alternativer:
-    - tekst: Ingen annen node kvitterer (ACK error), så meldingen sendes på nytt i det uendelige.
+    - tekst: Ingen node kvitterer, så meldingen sendes om og om igjen.
       riktig: true
-      hvorfor: Bruk loopback-modus for å teste én node alene (labmanual 3.6.6).
-    - tekst: MCP2515 må være i konfigurasjonsmodus for å sende.
+      hvorfor: Uten ACK får senderen ACK error og prøver igjen. Bruk loopback-modus for å teste én node alene (labmanual 3.6.6).
+    - tekst: MCP2515 må være i konfigurasjonsmodus for å kunne sende.
       riktig: false
-    - tekst: CNF-registrene kan bare skrives i normalmodus.
+      hvorfor: I konfigurasjonsmodus kan den ikke sende. Sending skjer i normal- eller loopback-modus.
+    - tekst: Bit-timingen er feil, så MCP2515 venter på riktig bitrate.
       riktig: false
-    - tekst: SPI-modusen er feil.
+      hvorfor: Uten andre noder finnes det ingen annen bitrate å være uenig med. Feilen er at ingen kvitterer.
+    - tekst: SPI-modusen er feil, så sendekommandoen når aldri fram.
       riktig: false
+      hvorfor: Da ville ikke TXREQ blitt satt i det hele tatt. At den står satt, viser at kommandoen kom fram.
   kilde: Labmanual 3.6.6
 
 - id: T12-14
@@ -218,14 +235,18 @@
   niva: 1
   sporsmal: Hva er arbeidsdelingen mellom CAN-kontroller og CAN-transceiver?
   alternativer:
-    - tekst: Kontrolleren håndterer protokollen (rammer, arbitrering, CRC, feil, buffere). Transceiveren omformer til og fra de differensielle bussnivåene.
+    - tekst: Kontrolleren tar protokollen, transceiveren bussnivåene.
       riktig: true
-    - tekst: Transceiveren beregner CRC, og kontrolleren driver bussen.
+      hvorfor: Kontrolleren lager og tolker rammer, arbitrerer, regner CRC og håndterer feil. Transceiveren omformer TX/RX til CANH/CANL.
+    - tekst: Transceiveren beregner CRC, mens kontrolleren driver bussen.
       riktig: false
-    - tekst: De gjør det samme. Den ene er bare reserve.
+      hvorfor: Det er omvendt. CRC er protokoll, og bussdriving er transceiverens jobb.
+    - tekst: Transceiveren filtrerer meldinger etter ID før kontrolleren.
       riktig: false
-    - tekst: Transceiveren filtrerer meldinger etter ID.
+      hvorfor: Filtrering skjer i kontrolleren (masker og filtre i MCP2515). Transceiveren ser bare bit.
+    - tekst: Kontrolleren terminerer bussen, og transceiveren buffrer meldinger.
       riktig: false
+      hvorfor: Terminering gjøres med 120 Ω-motstander i hver ende av bussen. Ingen av brikkene gjør det.
   kilde: LL3 s. 14, 29
 
 - id: T12-15
@@ -242,11 +263,11 @@
         return r;
     }
   luker:
-    - valg: ["0x03", "0x02", "0x05", "0xC0"]
+    - valg: [ "0x03", "0x02", "0x05", "0xC0" ]
       riktig: 0
-    - valg: ["0x00 /* dummy */", "address", "0x03", "r"]
+    - valg: [ "0x00 /* dummy */", "address", "0x03", "r" ]
       riktig: 0
-    - valg: ["PORTB |= (1 << CAN_CS);", "PORTB &= ~(1 << CAN_CS);", "SPDR = 0;", "// ingenting"]
+    - valg: [ "PORTB |= (1 << CAN_CS);", "PORTB &= ~(1 << CAN_CS);", "SPDR = 0;", "// ingenting" ]
       riktig: 0
   forklaring: READ = 0x03, deretter adressen. En dummy-byte klokker ut dataene. Til slutt deselekteres brikken (CS høy).
   kilde: LL3 s. 15 og 21, MCP2515 tabell 12-1

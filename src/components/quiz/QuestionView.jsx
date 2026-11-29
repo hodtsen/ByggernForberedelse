@@ -34,8 +34,13 @@ function Choice({ q, answer, onChange, reveal, multi }) {
               <span className={multi ? 'box' : 'dot'} aria-hidden="true" />
               <span className="choice-text"><MdInline>{a.tekst}</MdInline></span>
             </button>
-            {reveal && on && !a.riktig && a.hvorfor && <div className="choice-why"><MdInline>{a.hvorfor}</MdInline></div>}
-            {reveal && !on && a.riktig && multi && <div className="choice-why">Denne skulle også vært valgt.</div>}
+            {reveal && (
+              <div className={`choice-why ${a.riktig ? 'why-ok' : 'why-bad'}`}>
+                <strong>{a.riktig ? (multi ? 'Sann.' : 'Riktig svar.') : (multi ? 'Usann.' : 'Feil.')}</strong>{' '}
+                {a.hvorfor && <MdInline>{a.hvorfor}</MdInline>}
+                {multi && a.riktig && !on && <em> Denne skulle vært valgt.</em>}
+              </div>
+            )}
           </div>
         );
       })}
@@ -61,6 +66,11 @@ function TrueFalse({ q, answer, onChange, reveal }) {
             ))}
           </div>
           {reveal && <Mark ok={v[i] === p.svar} />}
+          {reveal && (
+            <div className={`tf-why ${p.svar ? 'why-ok' : 'why-bad'}`}>
+              <strong>{p.svar ? 'Sant.' : 'Usant.'}</strong> {p.hvorfor && <MdInline>{p.hvorfor}</MdInline>}
+            </div>
+          )}
         </div>
       ))}
     </div>

@@ -5,14 +5,19 @@
   alternativer:
     - tekst: Stabil forsyningsspenning
       riktig: true
+      hvorfor: Uten stabil spenning kan ikke logikken virke pålitelig.
     - tekst: Klokkekilde
       riktig: true
+      hvorfor: Uten klokke utføres ingen instruksjoner.
     - tekst: Reset-krets
       riktig: true
+      hvorfor: Reset sørger for at MCU-en starter i en kjent tilstand.
     - tekst: RS-232-driver
       riktig: false
+      hvorfor: Den trengs bare for å snakke med PC-en, ikke for å kjøre kode.
     - tekst: Ekstern SRAM
       riktig: false
+      hvorfor: ATmega162 har intern SRAM og kan kjøre uten ekstern.
   kilde: Labmanual 3.1, labforelesning 1
 
 - id: L1-02
@@ -29,15 +34,18 @@
   niva: 1
   sporsmal: Hvorfor trengs MAX233 mellom ATmega162 og PC-en?
   alternativer:
-    - tekst: MCU-en har TTL-nivåer (0/5 V), mens RS-232 bruker inverterte, høyere spenninger (±3 … ±15 V). MAX233 omformer nivåene.
+    - tekst: RS-232 bruker inverterte ±3–15 V, MCU-en bruker 0/5 V.
       riktig: true
-    - tekst: MAX233 implementerer UART-protokollen
+      hvorfor: MAX233 er en nivåomformer mellom TTL-nivåene på MCU-en og RS-232-nivåene på PC-siden.
+    - tekst: MAX233 implementerer UART-protokollen for MCU-en.
       riktig: false
-      hvorfor: UART-protokollen ligger i USART0 i MCU-en. MAX233 er bare en nivåomformer.
-    - tekst: Den øker baudraten
+      hvorfor: UART-protokollen ligger i USART0 i MCU-en. MAX233 omformer bare spenningsnivåer.
+    - tekst: MAX233 dobler baudraten slik at PC-en henger med.
       riktig: false
-    - tekst: Den gir galvanisk isolasjon
+      hvorfor: Baudraten bestemmes av UBRR i MCU-en. MAX233 endrer bare nivåer.
+    - tekst: MAX233 gir galvanisk isolasjon mellom MCU-en og PC-en.
       riktig: false
+      hvorfor: MAX233 har felles jord med begge sider. Isolasjon krever f.eks. optokobler.
   kilde: Labmanual 3.1, forelesning 11
 
 - id: L1-04
@@ -51,9 +59,9 @@
         return 0;
     }
   luker:
-    - valg: ["UDRE0", "RXC0", "TXC0", "U2X0"]
+    - valg: [ "UDRE0", "RXC0", "TXC0", "U2X0" ]
       riktig: 0
-    - valg: ["UDR0", "UBRR0L", "UCSR0B", "SPDR"]
+    - valg: [ "UDR0", "UBRR0L", "UCSR0B", "SPDR" ]
       riktig: 0
   forklaring: UDRE0 (USART Data Register Empty) settes når UDR0 er klar for et nytt tegn.
   kilde: DS162 s. 186
@@ -63,14 +71,18 @@
   niva: 2
   sporsmal: Du skriver `UCSR0C = (1<<UCSZ01)|(1<<UCSZ00);` på ATmega162. Hva skjer?
   alternativer:
-    - tekst: Skrivingen havner i UBRR0H fordi URSEL0 = 0, så baudraten endres og rammeformatet forblir uendret
+    - tekst: Den havner i UBRR0H fordi URSEL0 = 0, så baudraten endres.
       riktig: true
-    - tekst: Rammeformatet settes til 8 databit
+      hvorfor: UCSR0C og UBRR0H deler I/O-adresse. Bit 7 (URSEL0) = 1 velger UCSR0C.
+    - tekst: Rammeformatet settes til 8 databit som ønsket.
       riktig: false
-    - tekst: Kompilatoren gir feilmelding
+      hvorfor: Uten URSEL0 = 1 skrives verdien ikke til UCSR0C i det hele tatt.
+    - tekst: Kompilatoren gir feilmelding fordi UCSR0C er skrivebeskyttet.
       riktig: false
-    - tekst: UART-en slås av
+      hvorfor: Registeret er skrivbart. Koden kompilerer, men gjør noe annet enn tenkt.
+    - tekst: UART-en slås av fordi RXEN0 og TXEN0 nullstilles.
       riktig: false
+      hvorfor: RXEN0 og TXEN0 ligger i UCSR0B, som ikke påvirkes.
   forklaring: UCSR0C og UBRR0H deler I/O-adresse. Bit 7 URSEL0 = 1 velger UCSR0C.
   kilde: DS162 s. 184 og 189
 
@@ -81,10 +93,14 @@
   pastander:
     - tekst: Krystallen skal ha 22 pF lastkondensatorer fra hvert bein til GND.
       svar: true
+      hvorfor: Lastkondensatorene danner oscillatorkretsen sammen med krystallen. Verdien følger labmanualen og krystallens spesifikasjon.
     - tekst: TXD på ATmega162 kobles til R1OUT på MAX233.
       svar: false
+      hvorfor: TXD er en utgang og skal til en driverinngang (T1IN) på MAX233. R1OUT er mottakerens utgang og skal til RXD.
     - tekst: Avkoblingskondensatorer skal sitte nær forsyningspinnene på hver IC.
       svar: true
+      hvorfor: Korte veier gir lav impedans for de raske strømpulsene IC-en trekker.
     - tekst: Med CKDIV8-fusen programmert kjører MCU-en på 1/8 av krystallfrekvensen, og UART-en gir søppel.
       svar: true
+      hvorfor: UART-en regnes ut fra full klokke, så den faktiske baudraten blir 1/8 av den forventede.
   kilde: Labmanual 3.1.4–3.1.5

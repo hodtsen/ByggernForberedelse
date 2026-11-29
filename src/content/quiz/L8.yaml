@@ -3,14 +3,18 @@
   niva: 2
   sporsmal: Med bare P-regulering stopper vognen litt før målet ved små referanseendringer. Hva er årsaken, og hva hjelper?
   alternativer:
-    - tekst: Friksjon gir et dødbånd. Pådraget $K_p e$ blir for lite til å overvinne det. Integralvirkning bygger opp pådraget.
+    - tekst: Friksjon gir dødbånd, I-ledd hjelper
       riktig: true
-    - tekst: Encoderen har for lav oppløsning. Bytt encoder.
+      hvorfor: Nær målet blir $K_p e$ for lite til å overvinne friksjonen. Integralleddet vokser så lenge feilen står, til vognen beveger seg.
+    - tekst: Encoderen har for lav oppløsning, så vognen ser ikke avviket
       riktig: false
-    - tekst: PWM-frekvensen er for høy. Senk den.
+      hvorfor: Oppløsningen gir en liten kvantiseringsfeil, men ikke et systematisk stopp før målet.
+    - tekst: PWM-frekvensen er for høy, så senk den
       riktig: false
-    - tekst: D-leddet mangler
+      hvorfor: PWM-frekvensen påvirker ikke stasjonæravviket så lenge den er mye høyere enn motorens båndbredde.
+    - tekst: D-leddet mangler, så legg til derivatvirkning
       riktig: false
+      hvorfor: D-leddet demper svingninger, men fjerner ikke stasjonært avvik.
   kilde: Labmanual 3.8.5
 
 - id: L8-02
@@ -18,14 +22,18 @@
   niva: 2
   sporsmal: Regulatoren svinger med økende amplitude straks den slås på, selv med liten $K_p$. Hva er mest sannsynlig?
   alternativer:
-    - tekst: Feil fortegn i tilbakekoblingen (DIR eller encoder-retning byttet), som gir positiv tilbakekobling
+    - tekst: Feil fortegn i tilbakekoblingen
       riktig: true
-    - tekst: For lite integralledd
+      hvorfor: Med DIR eller encoder-retningen byttet driver regulatoren vognen bort fra målet, og avviket vokser.
+    - tekst: For lite integralledd, så feilen bygger seg opp
       riktig: false
-    - tekst: For høy samplingsfrekvens
+      hvorfor: For lite I gir stasjonært avvik, ikke voksende svingninger.
+    - tekst: For høy samplingsfrekvens gjør sløyfen ustabil
       riktig: false
-    - tekst: Strømgrensen i DRV8871
+      hvorfor: Høyere samplingsfrekvens gjør vanligvis en diskret regulator mer stabil, ikke mindre.
+    - tekst: Strømgrensen i DRV8871 slår inn og ut
       riktig: false
+      hvorfor: Strømbegrensning gir svakere pådrag, men ikke voksende svingninger med lav $K_p$.
   kilde: "[U]"
 
 - id: L8-03
@@ -44,14 +52,19 @@
   alternativer:
     - tekst: En flyback-diode over reléspolen hindrer spenningstopper når strømmen brytes.
       riktig: true
+      hvorfor: Spolen prøver å holde strømmen. Dioden gir den en vei, så spenningen ikke skyter i været.
     - tekst: Releet styres via en transistor fordi MCU-pinnen ikke kan levere spolestrømmen.
       riktig: true
+      hvorfor: En MCU-pinne gir bare noen få mA, og spolen trenger mer.
     - tekst: Solenoiden kan kobles direkte til en SAM3X-pinne.
       riktig: false
+      hvorfor: Solenoiden trenger mye mer strøm og høyere spenning enn en pinne kan gi.
     - tekst: Pulsen skal bare være lang nok til å treffe ballen.
       riktig: true
+      hvorfor: En lang puls varmer opp solenoiden uten å gi noen fordel.
     - tekst: Avkoblingskondensatoren må tåle spenningen den sitter på.
       riktig: true
+      hvorfor: En kondensator med for lav spenningsklasse kan svikte.
   kilde: Labmanual 3.8.2, 3.8.4–3.8.5
 
 - id: L8-05
@@ -59,13 +72,16 @@
   niva: 1
   sporsmal: Hva er minstekravet til reguleringen i øving 8?
   alternativer:
-    - tekst: En lukket posisjonssløyfe med tilbakekobling fra encoderen. PI er tilstrekkelig.
+    - tekst: Lukket posisjonssløyfe med encoder, PI holder
       riktig: true
-    - tekst: Åpen sløyfe der joysticken styrer hastigheten
+      hvorfor: Labmanualen krever posisjonsregulering med tilbakekobling, og PI holder.
+    - tekst: Åpen sløyfe der joysticken styrer motorspenningen
       riktig: false
-    - tekst: Full PID med optimal tuning
+      hvorfor: Det oppfyller ikke kravet om regulering med tilbakekobling.
+    - tekst: Full PID med dokumentert optimal tuning
       riktig: false
-    - tekst: En hastighetsregulator er nok
+      hvorfor: D-ledd og optimal tuning er ikke påkrevd.
+    - tekst: En hastighetsregulator med joysticken som referanse
       riktig: false
       hvorfor: Labmanualen sier at også da må en posisjonsregulator implementeres.
   kilde: Labmanual 3.8.4 pkt. 4–5

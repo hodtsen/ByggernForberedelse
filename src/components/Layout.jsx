@@ -1,3 +1,4 @@
+import { useTheme } from '../lib/theme.js';
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom';
 import { teori, lab, EXAM_DATE } from '../lib/content.js';
@@ -39,6 +40,7 @@ export default function Layout() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
   const d = daysToExam();
+  const [theme, toggleTheme] = useTheme();
   return (
     <div className={`shell${nav ? ' nav-open' : ''}`}>
       <a href="#hovedinnhold" className="skip" onClick={(e) => { e.preventDefault(); document.getElementById('hovedinnhold')?.focus(); }}>Hopp til innholdet</a>
@@ -55,16 +57,27 @@ export default function Layout() {
         <span className="countdown" title="Eksamen lørdag 5. desember 2026 kl. 09:00">
           {d > 1 ? `${d} dager til eksamen` : d === 1 ? 'Eksamen i morgen' : d === 0 ? 'Eksamen i dag' : 'Eksamen er gjennomført'}
         </span>
+        <button type="button" className="theme-btn" onClick={toggleTheme} aria-label={theme === 'light' ? 'Bytt til mørk modus' : 'Bytt til lys modus'} title={theme === 'light' ? 'Mørk modus' : 'Lys modus'}>
+          {theme === 'light'
+            ? <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1z" /></svg>
+            : <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" /><path d="M10 1.5v2.2M10 16.3v2.2M1.5 10h2.2M16.3 10h2.2M4 4l1.6 1.6M14.4 14.4 16 16M4 16l1.6-1.6M14.4 5.6 16 4" /></svg>}
+        </button>
       </header>
       <nav id="sidenav" className="sidenav" aria-label="Hovedmeny">
         <ul className="nav-list nav-top">
           <li><NavLink to="/" end>Oversikt</NavLink></li>
-          <li><NavLink to="/oppgaver">Øvingsarena</NavLink></li>
-          <li><NavLink to="/kode">Kodearena</NavLink></li>
-          <li><NavLink to="/eksamen">Eksamenssimulator</NavLink></li>
-          <li><NavLink to="/formler">Formelark</NavLink></li>
-          <li><NavLink to="/dokumenter">Dokumenter</NavLink></li>
           <li><NavLink to="/fremdrift">Fremdrift</NavLink></li>
+        </ul>
+        <h2 className="nav-h nav-h-plain">Øv</h2>
+        <ul className="nav-list nav-top">
+          <li><NavLink to="/oppgaver">Øvingsarena <span className="nav-sub">quiz og generatorer</span></NavLink></li>
+          <li><NavLink to="/kode">Kodearena <span className="nav-sub">skriv C</span></NavLink></li>
+          <li><NavLink to="/eksamen">Eksamenssimulator</NavLink></li>
+        </ul>
+        <h2 className="nav-h nav-h-plain">Slå opp</h2>
+        <ul className="nav-list nav-top">
+          <li><NavLink to="/formler">Formelark</NavLink></li>
+          <li><NavLink to="/dokumenter">Dokumenter og datablad</NavLink></li>
         </ul>
         <h2 className="nav-h"><NavLink to="/teori" end>Teori</NavLink></h2>
         <ChapterLinks list={teori} done={p.kapitler} />

@@ -18,15 +18,18 @@
   niva: 1
   sporsmal: Hva betyr det at USB er «host-sentrisk»?
   alternativer:
-    - tekst: Alle transaksjoner startes av hosten med en token-pakke. Enheter kan ikke sende på eget initiativ.
+    - tekst: Hosten starter alle overføringer, enheter svarer bare.
       riktig: true
-    - tekst: Hosten må alltid være en PC.
+      hvorfor: Hver transaksjon starter med en token-pakke fra hosten. Enheter kan ikke sende på eget initiativ.
+    - tekst: Hosten må være en PC, og andre enheter kan ikke være host.
       riktig: false
-    - tekst: Hver enhet har sin egen host.
+      hvorfor: Host er en rolle. Også innbygde systemer kan være USB-host, f.eks. med USB OTG.
+    - tekst: Hver enhet har sin egen host og sitt eget busssegment.
       riktig: false
-    - tekst: Enheter kan sende interrupts direkte til hosten når de vil.
+      hvorfor: Én host styrer hele treet av huber og enheter.
+    - tekst: Enheter kan sende interrupts direkte når de har data.
       riktig: false
-      hvorfor: «Interrupt»-overføringer er polling fra hosten med fast intervall.
+      hvorfor: «Interrupt»-overføringer i USB er polling fra hosten med fast intervall.
   kilde: Forelesning 12 s. 11
 
 - id: T13-03
@@ -34,14 +37,18 @@
   niva: 2
   sporsmal: Hvordan skiller CSMA/CD i klassisk Ethernet seg fra CAN-arbitrering?
   alternativer:
-    - tekst: I CSMA/CD ødelegges begge meldingene ved kollisjon og nodene venter tilfeldig tid (ikke-deterministisk). CAN-arbitrering er ikke-destruktiv, og vinneren fortsetter uten tap.
+    - tekst: Bare CAN-arbitreringen er ikke-destruktiv.
       riktig: true
-    - tekst: Begge er ikke-destruktive.
+      hvorfor: Ved CSMA/CD avbryter nodene og venter tilfeldig tid (ikke-deterministisk). I CAN fortsetter vinneren uten tap.
+    - tekst: Begge er ikke-destruktive, men Ethernet er raskere.
       riktig: false
-    - tekst: CAN bruker tilfeldig backoff, Ethernet bruker prioritet.
+      hvorfor: Ved en Ethernet-kollisjon går begge rammene tapt.
+    - tekst: CAN bruker tilfeldig backoff, mens Ethernet bruker prioritet.
       riktig: false
-    - tekst: Ethernet har deterministisk latens, CAN har ikke.
+      hvorfor: Det er omvendt. CAN bruker ID-en som prioritet, Ethernet bruker tilfeldig backoff.
+    - tekst: Ethernet har deterministisk latens, det har ikke CAN.
       riktig: false
+      hvorfor: Tilfeldig backoff gjør klassisk Ethernet ikke-deterministisk. CAN gir en øvre grense for latensen til høyprioritetsmeldinger.
   kilde: Forelesning 12 s. 21–22
 
 - id: T13-04
@@ -51,12 +58,17 @@
   pastander:
     - tekst: USB har en tiered star-topologi med huber.
       svar: true
+      hvorfor: Huber forgrener bussen i nivåer ut fra hosten.
     - tekst: En USB-transaksjon består av token-, data- og handshake-pakker, der data- og handshake-pakkene er valgfrie.
       svar: true
+      hvorfor: Token-pakken starter alltid transaksjonen. Om data og handshake følger, avhenger av typen. Isokrone overføringer har for eksempel ingen handshake.
     - tekst: Isochronous-overføringer sendes på nytt ved feil.
       svar: false
+      hvorfor: Isokrone overføringer har garantert båndbredde, men ingen retransmisjon. For lyd og video er en sen pakke verdiløs.
     - tekst: På Arduino Due fungerer ATmega16U2 som USB-til-UART-bro for SAM3X.
       svar: true
+      hvorfor: ATmega16U2 på Due-kortet er programmert som USB-til-seriell-omformer for programmeringsporten.
     - tekst: Svitsjet Ethernet med full dupleks har fortsatt kollisjoner på hver port.
       svar: false
+      hvorfor: Med svitsj og full dupleks har hver port sitt eget kollisjonsdomene, så det oppstår ingen kollisjoner.
   kilde: Forelesning 11–12, labmanual 3.6.1

@@ -16,11 +16,11 @@
     OCR1A = {{2}};
     // Timer-interrupt brukes fordi: {{3}}
   luker:
-    - valg: ["8", "1 (ingen prescaling)", "64", "256", "1024", "512"]
+    - valg: [ "8", "1 (ingen prescaling)", "64", "256", "1024", "512" ]
       riktig: 0
-    - valg: ["9999", "79999", "1249", "311", "77", "20999"]
+    - valg: [ "9999", "79999", "1249", "311", "77", "20999" ]
       riktig: 0
-    - valg: ["I- og D-leddet forutsetter konstant tidssteg", "Timeren lager PWM til motoren automatisk", "ATmega162 kan ikke regne flyttall i hovedløkken", "Timere bruker mindre strøm enn løkker"]
+    - valg: [ "I- og D-leddet forutsetter konstant tidssteg", "Timeren lager PWM til motoren automatisk", "ATmega162 kan ikke regne flyttall i hovedløkken", "Timere bruker mindre strøm enn løkker" ]
       riktig: 0
   forklaring: Uten prescaler blir $8\cdot10^6/100 = 80\,000$, som er for stort for 16 bit. Med $N=8$ blir $OCR1A = 8\,000\,000/(8\cdot100) - 1 = 9999$. Integral- og derivatledd bruker tidssteget T eksplisitt, og det må derfor være konstant.
   kilde: Eksamen H25 oppg. 10 (Canvas)
@@ -54,15 +54,15 @@
         }
     }
   luker:
-    - valg: ["volatile uint8_t control_flag = 0;", "uint8_t control_flag = 0;", "#define control_flag TOV0", "volatile uint8_t TOV0;"]
+    - valg: [ "volatile uint8_t control_flag = 0;", "uint8_t control_flag = 0;", "#define control_flag TOV0", "volatile uint8_t TOV0;" ]
       riktig: 0
-    - valg: ["TCCR0 = (1<<CS02) | (1<<CS00);", "TCCR0 = (1<<CS02) | (1<<WGM01);", "TCCR0 = (1<<CS01) | (1<<CS00);", "TCCR0 = 1<<CS02;"]
+    - valg: [ "TCCR0 = (1<<CS02) | (1<<CS00);", "TCCR0 = (1<<CS02) | (1<<WGM01);", "TCCR0 = (1<<CS01) | (1<<CS00);", "TCCR0 = 1<<CS02;" ]
       riktig: 0
-    - valg: ["TIMSK |= (1<<TOIE0);", "TIMSK |= (1<<TOIE0) | (1<<OCIE0);", "TCCR0 = (1<<TOIE0);", "TIMSK |= (1<<TOIE1);"]
+    - valg: [ "TIMSK |= (1<<TOIE0);", "TIMSK |= (1<<TOIE0) | (1<<OCIE0);", "TCCR0 = (1<<TOIE0);", "TIMSK |= (1<<TOIE1);" ]
       riktig: 0
-    - valg: ["control_flag = 1;", "controlLight();", "TIFR |= (1<<TOV0);", "// ingen kode"]
+    - valg: [ "control_flag = 1;", "controlLight();", "TIFR |= (1<<TOV0);", "// ingen kode" ]
       riktig: 0
-    - valg: ["controlLight();", "TIMER0_OVF_vect();", "sei();", "TCNT0 = 0;"]
+    - valg: [ "controlLight();", "TIMER0_OVF_vect();", "sei();", "TCNT0 = 0;" ]
       riktig: 0
   forklaring: |
     $f_{OVF} = 2\,621\,440/(1024\cdot256) = 10$ Hz, så N = 1024 (CS02 og CS00). Flagget må være `volatile` siden det deles med ISR-en. ISR-en setter bare flagget, og hovedløkken kaller kontrollfunksjonen. Oppgaveteksten i H24 skrev `TIFR = (1<<TOV1)`, som er feil timer. Her er det rettet.
@@ -82,15 +82,16 @@
   niva: 2
   sporsmal: Hvilken prescaler (CS32:0) må brukes på Timer3 for å måle en nominell 10 ms puls med 11-bit oppløsning når F_CPU = 6,5536 MHz?
   alternativer:
-    - tekst: "N = 32 (CS32 = CS31 = CS30 = 1)"
+    - tekst: "N = 32 (CS32:0 = 111)"
       riktig: true
       hvorfor: $10\text{ ms}/2^{11} = 4{,}883$ µs per steg, og $6\,553\,600 \cdot 4{,}883\,\mu s = 32$. Timer3 har prescaler 32 (DS162 Table 58).
-    - tekst: "N = 64"
+    - tekst: "N = 64 (CS32:0 = 011)"
       riktig: false
       hvorfor: Gir bare 10-bit oppløsning for 10 ms.
-    - tekst: "N = 1024 (CS32 = 1, CS30 = 1)"
+    - tekst: "N = 1024 (CS32:0 = 101)"
       riktig: false
-    - tekst: "Ekstern klokke på T3"
+      hvorfor: Med N = 1024 blir hvert steg 156 µs, så 10 ms gir bare ca. 64 steg (6 bit).
+    - tekst: "Ekstern klokke på T3-pinnen"
       riktig: false
       hvorfor: Timer3 har ikke ekstern klokkeinngang.
   kilde: Eksamen H25 oppg. 12 (Canvas), DS162 Table 58
@@ -105,6 +106,7 @@
       hvorfor: Maskinvaren tidsstempler flanken eksakt i ICRn.
     - tekst: Les en GPIO i en while-løkke og tell
       riktig: false
+      hvorfor: Programvaretelling i en løkke klarer ikke 100 kHz pålitelig, og tidsmålingen blir unøyaktig.
     - tekst: Ekstern interrupt INT2 som teller i programvare
       riktig: false
       hvorfor: Tidsstempelet blir unøyaktig på grunn av interruptlatens.
@@ -113,6 +115,7 @@
       hvorfor: Timer2 har ikke input capture.
     - tekst: Umulig, signalet er for raskt
       riktig: false
+      hvorfor: Med input capture tas tidsstempelet i maskinvare. En periode på 10 µs er mange klokkesykluser.
   kilde: Eksamen H24 oppg. 11 (Canvas)
 
 - id: T08-07
@@ -133,13 +136,13 @@
     }
     // i main: light = {{4}};   // [Hz]
   luker:
-    - valg: ["DDRB &= ~(1<<DDB1);", "DDRB |= (1<<DDB1);", "DDRE &= ~(1<<DDE0);", "OCR1A = 0x7FFF;"]
+    - valg: [ "DDRB &= ~(1<<DDB1);", "DDRB |= (1<<DDB1);", "DDRE &= ~(1<<DDE0);", "OCR1A = 0x7FFF;" ]
       riktig: 0
-    - valg: ["TCCR1B = (1<<CS12) | (1<<CS11) | (1<<CS10);", "TCCR1B = (1<<ICES1) | (1<<CS10);", "TCCR1B = 0x00;", "TCCR1B = (1<<CS20) | (1<<CS10);"]
+    - valg: [ "TCCR1B = (1<<CS12) | (1<<CS11) | (1<<CS10);", "TCCR1B = (1<<ICES1) | (1<<CS10);", "TCCR1B = 0x00;", "TCCR1B = (1<<CS20) | (1<<CS10);" ]
       riktig: 0
-    - valg: ["count = TCNT1;", "count = ICR1;", "count = OCR1A;", "count = 0;"]
+    - valg: [ "count = TCNT1;", "count = ICR1;", "count = OCR1A;", "count = 0;" ]
       riktig: 0
-    - valg: ["count*10", "count", "TCNT1/TOV0", "TCNT1*10"]
+    - valg: [ "count*10", "count", "TCNT1/TOV0", "TCNT1*10" ]
       riktig: 0
   forklaring: T1-pinnen er PB1 og må være inngang. CS12:10 = 111 gir ekstern klokke på stigende flanke. Pulsene telles i 0,1 s, så frekvensen er count·10 Hz.
   kilde: Eksamen H24 oppg. 11 (Canvas), DS162 Table 57
@@ -170,15 +173,19 @@
   alternativer:
     - tekst: Ved valgt flanke på ICPn kopieres TCNTn til ICRn av maskinvaren.
       riktig: true
+      hvorfor: "Det er selve input capture-funksjonen: tellerverdien fryses i ICRn på flanken."
     - tekst: ICESn velger om stigende eller fallende flanke fanges.
       riktig: true
+      hvorfor: "Input Capture Edge Select: 1 gir stigende flanke, 0 gir fallende."
     - tekst: Tidsstempelet blir unøyaktig fordi det tas først når ISR-en starter.
       riktig: false
       hvorfor: Fangsten skjer i maskinvare på flanken, så ISR-latensen påvirker ikke verdien.
     - tekst: For Timer3 aktiveres interruptet med TICIE3 i ETIMSK.
       riktig: true
+      hvorfor: Timer3 sine interruptbit ligger i ETIMSK på ATmega162, ikke i TIMSK.
     - tekst: ICNCn slår på et støyfilter som forsinker fangsten med fire klokkesykluser.
       riktig: true
+      hvorfor: Noise Canceler krever fire like sampler på rad, og det forsinker fangsten med fire klokkesykluser.
   kilde: DS162 s. 114–116, 128–135
 
 - id: T08-11
@@ -194,7 +201,7 @@
   type: text
   niva: 3
   sporsmal: Skriv bitmønsteret (8 bit, MSB først) for TCCR2 som gir normal mode, toggle av OC2 ved compare match og prescaler 128. Bitrekkefølge = FOC2 WGM20 COM21 COM20 WGM21 CS22 CS21 CS20.
-  svar: ["00010101", "0b00010101"]
+  svar: [ "00010101", "0b00010101" ]
   normaliser: bin
   forklaring: FOC2 = 0, WGM20 = 0, COM21 = 0, COM20 = 1 (toggle), WGM21 = 0, CS22:0 = 101 (/128). Det gir 0001 0101.
   kilde: Eksamen H22 oppg. 13 (Canvas), DS162 s. 149–151

@@ -37,6 +37,7 @@ export default function Home() {
   const codeDone = kode.filter((k) => p.kode[k.id]?.status === 'ferdig').length;
   const exams = eksamen.filter((e) => (p.eksamen[e.id] || []).length).length;
   const next = PLAN.flatMap((x) => x.ids).find((id) => !p.kapitler[id]);
+  const wrong = allQuestions.filter((q) => p.quiz[q.id] && p.quiz[q.id].siste < 0.999).length;
   return (
     <div className="page home">
       <section className="hero">
@@ -50,8 +51,9 @@ export default function Home() {
           <div className="row-gap">
             {p.sist ? <Link className="btn btn-primary" to={p.sist.path}>Fortsett: {p.sist.tittel}</Link>
               : next && <Link className="btn btn-primary" to={`/${chapterById[next].del}/${next}`}>Start med {next} {chapterById[next].tittel}</Link>}
+            {wrong > 0 && <Link className="btn" to="/oppgaver?status=feil">Repeter {wrong} spørsmål du hadde feil</Link>}
             <Link className="btn" to="/eksamen">Ta en øvingseksamen</Link>
-            <Link className="btn btn-ghost" to="/oppgaver">Øv på oppgaver</Link>
+            {!wrong && <Link className="btn btn-ghost" to="/oppgaver">Øv på oppgaver</Link>}
           </div>
         </div>
       </section>
@@ -59,7 +61,7 @@ export default function Home() {
       <div className="home-grid">
         <section className="plan">
           <h2>Leseplan etter eksamensvekt</h2>
-          <p className="muted">Rekkefølgen følger hvor mye temaene har telt på eksamen 2022–2025. Huk av kapitlene som lest nederst på hver side.</p>
+          <p className="muted">Rekkefølgen følger hvor mye temaene har telt på eksamen 2022–2025. For hvert kapittel: les teksten, ta «Test deg selv», løs kodeoppgavene under «Neste steg», og merk kapitlet som lest.</p>
           <ol className="plan-list">
             {PLAN.map((x, i) => {
               const done = x.ids.every((id) => p.kapitler[id]);

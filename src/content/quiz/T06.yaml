@@ -6,19 +6,19 @@
     $$CS_{IO} = \overline{A_{11}}\cdot A_{10}\cdot A_9 \qquad CS_{RAM} = A_{11}$$
   felter:
     - etikett: Størrelse på I/O-blokken (byte)
-      svar: ["512"]
+      svar: [ "512" ]
       normaliser: tall
     - etikett: Størrelse på SRAM-blokken (byte)
-      svar: ["2048"]
+      svar: [ "2048" ]
       normaliser: tall
     - etikett: Baseadresse I/O (hex)
-      svar: ["0x600"]
+      svar: [ "0x600" ]
       normaliser: hex
     - etikett: Baseadresse SRAM (hex)
-      svar: ["0x800"]
+      svar: [ "0x800" ]
       normaliser: hex
     - etikett: ATmega162 bruker 0x000–0x4FF internt. Hvor mange byte av 12-bit-rommet er utilgjengelige med denne dekodingen?
-      svar: ["256"]
+      svar: [ "256" ]
       normaliser: tall
   forklaring: |
     I/O har 3 faste bit (12 − 3 = 9 frie), så $2^9 = 512$ B. Base = 0b0110 0000 0000 = 0x600, og blokken slutter på 0x7FF. SRAM har 1 fast bit, så $2^{11} = 2048$ B fra 0x800. Det er et hull fra 0x500 til 0x5FF, altså 0x100 = 256 B. Mellom 0x7FF og 0x800 er det ingen glippe.
@@ -33,28 +33,28 @@
     Oppgi firesifrede hex-adresser.
   felter:
     - etikett: SRAM start
-      svar: ["0x8000"]
+      svar: [ "0x8000" ]
       normaliser: hex
     - etikett: SRAM slutt
-      svar: ["0xFFFF"]
+      svar: [ "0xFFFF" ]
       normaliser: hex
     - etikett: SRAM størrelse (kB)
-      svar: ["32", "32.768"]
+      svar: [ "32", "32.768" ]
       normaliser: tall
     - etikett: CAN start
-      svar: ["0x6000"]
+      svar: [ "0x6000" ]
       normaliser: hex
     - etikett: CAN slutt
-      svar: ["0x7FFF"]
+      svar: [ "0x7FFF" ]
       normaliser: hex
     - etikett: IMU start
-      svar: ["0x4000"]
+      svar: [ "0x4000" ]
       normaliser: hex
     - etikett: IMU slutt
-      svar: ["0x5FFF"]
+      svar: [ "0x5FFF" ]
       normaliser: hex
     - etikett: IMU størrelse (kB)
-      svar: ["8", "8.192"]
+      svar: [ "8", "8.192" ]
       normaliser: tall
   forklaring: Én fast bit (A15) gir 15 frie bit og 32 kB. Tre faste bit gir 13 frie bit og 8 kB. 0x0000–0x3FFF dekkes ikke av noen CS (ledig, og inneholder det interne området 0x0000–0x04FF).
   kilde: Eksamen H24 oppg. 1 (Canvas)
@@ -66,22 +66,22 @@
     Dekodingslogikk: $CS_{SRAM}=A_{15}$, $CS_{ADC}=\overline{A_{15}}\,\overline{A_{14}}\,A_{13}$, $CS_{LCD}=\overline{A_{15}}\,A_{14}$. Fyll inn start (hex) og størrelse (kB).
   felter:
     - etikett: ADC start
-      svar: ["0x2000"]
+      svar: [ "0x2000" ]
       normaliser: hex
     - etikett: ADC størrelse (kB)
-      svar: ["8", "8.192"]
+      svar: [ "8", "8.192" ]
       normaliser: tall
     - etikett: LCD start
-      svar: ["0x4000"]
+      svar: [ "0x4000" ]
       normaliser: hex
     - etikett: LCD slutt
-      svar: ["0x7FFF"]
+      svar: [ "0x7FFF" ]
       normaliser: hex
     - etikett: LCD størrelse (kB)
-      svar: ["16", "16.384"]
+      svar: [ "16", "16.384" ]
       normaliser: tall
     - etikett: AVR/ledig slutt
-      svar: ["0x1FFF"]
+      svar: [ "0x1FFF" ]
       normaliser: hex
   forklaring: ADC har tre faste bit (001x…) og starter på 0x2000 med 8 kB. LCD har to faste bit (01x…) og dekker 0x4000–0x7FFF. Under 0x2000 er det ingen CS.
   kilde: Eksamen H23 oppg. 3 (Canvas)
@@ -93,18 +93,22 @@
   alternativer:
     - tekst: Kontrollbussen i ATmega162 sitt eksterne bussgrensesnitt består av RD, WR og ALE.
       riktig: true
+      hvorfor: Det er de tre styresignalene XMEM bruker (RD på PD7, WR på PD6, ALE på PE1).
     - tekst: Bredden på adressebussen gjenspeiler størrelsen på adresserommet for MCU-er med lineær adressering.
       riktig: true
+      hvorfor: Med n adresselinjer kan $2^n$ adresser nås. 16 linjer gir 64 KiB.
     - tekst: En adressedekoder med partiell dekoding tar de mest signifikante bitene av databussen som input.
       riktig: false
       hvorfor: Det er adressebussen.
     - tekst: Instruksjoner og data behandles som prinsipielt forskjellige i en von Neumann-arkitektur.
       riktig: false
+      hvorfor: Det er motsatt. I von Neumann ligger instruksjoner og data i samme minne og deler buss. Harvard skiller dem.
     - tekst: FRAM, SRAM og Flash er ikke-flyktige minnetyper.
       riktig: false
       hvorfor: SRAM er flyktig.
     - tekst: Flash er symmetrisk og kan leses og skrives like raskt.
       riktig: false
+      hvorfor: Flash leses raskt, men skrives og slettes blokkvis og mye tregere.
   kilde: Eksamen H22 oppg. 4 (Canvas)
 
 - id: T06-05
@@ -112,16 +116,18 @@
   niva: 2
   sporsmal: Hva er hensikten med latchen (74ALS573) og ALE-signalet i labbens bussoppsett?
   alternativer:
-    - tekst: Å holde den lave adressebyten stabil mens de samme pinnene (PA0–PA7) brukes til data.
+    - tekst: Holde den lave adressebyten mens PA0–PA7 bærer data.
       riktig: true
-      hvorfor: Bussen er multiplekset. ALE går lav og låser adressen før dataene legges ut.
-    - tekst: Å forsterke databussen slik at den tåler flere enheter.
+      hvorfor: Bussen er multiplekset. ALE går lav og låser adressen før dataene legges ut på de samme pinnene.
+    - tekst: Forsterke databussen slik at flere enheter kan kobles til.
       riktig: false
-    - tekst: Å generere chip select-signalene.
+      hvorfor: En latch holder en verdi, den forsterker ikke. Dataene går dessuten utenom latchen.
+    - tekst: Lage chip select-signalene for SRAM og ADC.
       riktig: false
-      hvorfor: Det er dekoderens jobb.
-    - tekst: Å lagre dataene til SRAM-en er klar.
+      hvorfor: Det er adressedekoderens jobb, ut fra de høye adressebitene.
+    - tekst: Mellomlagre data til SRAM-en er klar til å skrive.
       riktig: false
+      hvorfor: Det er WR-pulsens timing som sørger for at SRAM-en får dataene. Latchen holder bare adressen.
   kilde: Labmanual 3.2.4
 
 - id: T06-06
@@ -134,9 +140,9 @@
         SFIOR |= (1 << {{2}});
     }
   luker:
-    - valg: ["SRE", "SRW10", "ISC00", "SE"]
+    - valg: [ "SRE", "SRW10", "ISC00", "SE" ]
       riktig: 0
-    - valg: ["XMM2", "XMM0", "XMBK", "PUD"]
+    - valg: [ "XMM2", "XMM0", "XMBK", "PUD" ]
       riktig: 0
   forklaring: SRE i MCUCR aktiverer det eksterne minnegrensesnittet. XMM2:0 = 100 maskerer A15–A12 og frigjør PC7–PC4 (DS162 Table 4 s. 32). XMM0 alene (001) frigjør bare PC7.
   kilde: LL2 s. 11–13, DS162 s. 30–32
@@ -155,15 +161,18 @@
   niva: 2
   sporsmal: Labmanualen anbefaler ADC på 0x1000–0x17FF og SRAM på 0x1800–0x1FFF. Hva er den største ulempen med dette valget?
   alternativer:
-    - tekst: Partiell dekoding sløser adresserom (ADC-en får 2 KiB) og gir speilbilder.
+    - tekst: ADC-en bruker 2 KiB adresser og får mange speiladresser.
       riktig: true
-    - tekst: Det krever mange logikkporter.
+      hvorfor: Med partiell dekoding på A11 svarer ADC-en i hele 0x1000–0x17FF. Det sløser adresserom, men er svært enkelt.
+    - tekst: Dekodingen krever mange logikkporter og blir treg.
       riktig: false
-      hvorfor: Det er tvert imot svært enkelt, bare én adressebit (A11).
-    - tekst: SRAM-en kan ikke brukes i det hele tatt.
+      hvorfor: "Det er tvert imot svært enkelt: bare én adressebit (A11)."
+    - tekst: Området kolliderer med interne I/O-registre og intern SRAM.
       riktig: false
-    - tekst: Det kolliderer med det interne registerområdet.
+      hvorfor: Intern SRAM på ATmega162 slutter på 0x04FF. Fra 0x1000 og oppover er det trygt eksternt område.
+    - tekst: ADC og SRAM blir aktive samtidig på enkelte adresser.
       riktig: false
+      hvorfor: A11 = 0 velger ADC og A11 = 1 velger SRAM, så de overlapper aldri.
   kilde: Labmanual 3.2.5
 
 - id: T06-09
@@ -182,6 +191,7 @@
       hvorfor: Det er ADC-området.
     - tekst: $A_{11} \oplus A_{10}$
       riktig: false
+      hvorfor: XOR utelater 0x1C00–0x1FFF, der begge bitene er 1. Der skal SRAM-en også være aktiv.
   kilde: Labmanual 3.2.7
 
 - id: T06-10
@@ -189,13 +199,16 @@
   niva: 1
   sporsmal: Hvorfor må pekeren til den minnemappede ADC-en deklareres `volatile`?
   alternativer:
-    - tekst: Ellers kan kompilatoren anta at gjentatte lesinger fra samme adresse gir samme verdi og optimalisere dem bort.
+    - tekst: Ellers kan kompilatoren fjerne gjentatte lesinger.
       riktig: true
-      hvorfor: Labmanual 3.3.5.
-    - tekst: Fordi ADC-en ligger i Flash.
+      hvorfor: Labmanual 3.3.5. Kompilatoren antar at minnet ikke endrer seg av seg selv, men ADC-en gir ny verdi ved hver lesing.
+    - tekst: Fordi ADC-registeret ligger i Flash og ikke i SRAM.
       riktig: false
-    - tekst: For å få ADC-en til å konvertere raskere.
+      hvorfor: ADC-en ligger i det eksterne dataområdet (fra 0x1000), ikke i Flash.
+    - tekst: Fordi volatile gjør at ADC-en starter en ny konvertering.
       riktig: false
-    - tekst: Det trengs bare på ARM, ikke på AVR.
+      hvorfor: Det er buss-signalene (WR/RD) mot adressen som styrer ADC-en. volatile sørger bare for at tilgangen faktisk skjer.
+    - tekst: Det trengs bare på ARM, fordi avr-gcc ikke optimaliserer slik.
       riktig: false
+      hvorfor: avr-gcc optimaliserer like aggressivt, f.eks. med -Os. volatile trengs på begge.
   kilde: Labmanual 3.3.5

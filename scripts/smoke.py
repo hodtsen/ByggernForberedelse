@@ -2,7 +2,7 @@
 import json, sys, os
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get('BASE', 'http://localhost:4173/ByggernForberedelse/')
+BASE = os.environ.get('BASE', 'http://localhost:4173/')
 import re
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'src', 'content')
 routes = ['/', '/teori', '/lab', '/oppgaver', '/oppgaver?fane=gen', '/kode', '/eksamen', '/formler', '/dokumenter',

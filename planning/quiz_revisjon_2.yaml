@@ -1,0 +1,262 @@
+# Revisjon av svaralternativer, labkapitler (Fase 4). Samme format som quiz_revisjon_1.yaml.
+
+L0-04:
+  - t: 'ATmega162 har ingen CAN-kontroller, mens SAM3X har en innebygd.'
+    r: true
+    h: 'Node 1 trenger MCP2515 for protokollen og MCP2551 for bussnivåene. Node 2 har kontrolleren i SAM3X og trenger bare transceiveren MCP2562.'
+  - t: 'MCP2562 er både CAN-kontroller og transceiver i én brikke.'
+    h: 'MCP2562 er bare transceiver. Kontrolleren ligger i SAM3X.'
+  - t: 'MCP2515 trengs for å terminere bussen på Node 1-siden.'
+    h: 'Terminering gjøres med 120 Ω-motstander, ikke med en kontroller.'
+  - t: 'Node 2 bruker høyere bitrate og trenger en raskere transceiver.'
+    h: 'Alle noder på samme buss må bruke samme bitrate.'
+
+L0-05:
+  - t: 'Hvert lag kan testes alene, og SPI-driveren gjenbrukes av flere enheter.'
+    r: true
+    h: 'Hvert lag bruker bare laget under. Samme SPI-driver brukes for OLED, IO-board og MCP2515.'
+  - t: 'Koden kjører raskere fordi hvert lag optimaliseres separat.'
+    h: 'Lagdeling gir heller litt mer overhead. Gevinsten er struktur, testbarhet og gjenbruk.'
+  - t: 'C-standarden krever at drivere deles opp i lag.'
+    h: 'C sier ingenting om arkitektur. Lagdeling er et designvalg.'
+  - t: 'Med lag trenger CAN-driveren ingen interrupts.'
+    h: 'Lagdeling og bruk av interrupts er uavhengige valg.'
+
+L1-01:
+  h:
+    0: 'Uten stabil spenning kan ikke logikken virke pålitelig.'
+    1: 'Uten klokke utføres ingen instruksjoner.'
+    2: 'Reset sørger for at MCU-en starter i en kjent tilstand.'
+    3: 'Den trengs bare for å snakke med PC-en, ikke for å kjøre kode.'
+    4: 'ATmega162 har intern SRAM og kan kjøre uten ekstern.'
+
+L1-03:
+  - t: 'MCU-en bruker 0/5 V, mens RS-232 bruker inverterte ±3–15 V.'
+    r: true
+    h: 'MAX233 er en nivåomformer mellom TTL-nivåene på MCU-en og RS-232-nivåene på PC-siden.'
+  - t: 'MAX233 implementerer UART-protokollen for MCU-en.'
+    h: 'UART-protokollen ligger i USART0 i MCU-en. MAX233 omformer bare spenningsnivåer.'
+  - t: 'MAX233 dobler baudraten slik at PC-en henger med.'
+    h: 'Baudraten bestemmes av UBRR i MCU-en. MAX233 endrer bare nivåer.'
+  - t: 'MAX233 gir galvanisk isolasjon mot PC-en.'
+    h: 'MAX233 har felles jord med begge sider. Isolasjon krever f.eks. optokobler.'
+
+L1-05:
+  - t: 'Verdien havner i UBRR0H fordi URSEL0 = 0, så baudraten endres.'
+    r: true
+    h: 'UCSR0C og UBRR0H deler I/O-adresse. Bit 7 (URSEL0) = 1 velger UCSR0C.'
+  - t: 'Rammeformatet settes til 8 databit som ønsket.'
+    h: 'Uten URSEL0 = 1 skrives verdien ikke til UCSR0C i det hele tatt.'
+  - t: 'Kompilatoren gir feil fordi UCSR0C er skrivebeskyttet.'
+    h: 'Registeret er skrivbart. Koden kompilerer, men gjør noe annet enn tenkt.'
+  - t: 'UART-en slås av fordi RXEN0 og TXEN0 nullstilles.'
+    h: 'RXEN0 og TXEN0 ligger i UCSR0B, som ikke påvirkes.'
+
+L2-01:
+  - t: 'Holde A0–A7 stabile etter at ALE faller, mens PORTA bærer data'
+    r: true
+    h: 'PA0–PA7 bærer først den lave adressebyten og så data. Latchen husker adressen.'
+  - t: 'Lage chip select-signalene for SRAM og ADC'
+    h: 'Det gjør adressedekoderen (NAND-portene) ut fra de høye adressebitene.'
+  - t: 'Forsterke databussen så den tåler flere enheter'
+    h: 'Dataene går ikke gjennom latchen. Den holder bare den lave adressebyten.'
+  - t: 'Mellomlagre data som skal skrives til SRAM'
+    h: 'Dataene ligger på PA0–PA7 under WR-pulsen og går rett til SRAM-en.'
+
+L2-03:
+  - t: 'Støy, f.eks. manglende avkobling, lange ledninger eller glitch på ALE'
+    r: true
+    h: 'Tilfeldige feil som varierer mellom kjøringer tyder på støy eller timing, ikke en fast koblingsfeil.'
+  - t: 'Feil polaritet på chip select til SRAM-en'
+    h: 'Feil polaritet gir feil på (nesten) alle adresser, hver gang.'
+  - t: 'En løs eller feilkoblet adresselinje'
+    h: 'Det gir et systematisk mønster, f.eks. at bestemte blokker speiles.'
+  - t: 'SRE er ikke satt i MCUCR'
+    h: 'Uten SRE virker ikke bussen i det hele tatt, og nesten alle lesinger blir feil.'
+
+L2-04:
+  h:
+    0: 'SRE = 1 i MCUCR slår på det eksterne minnegrensesnittet.'
+    1: 'XMM2:0 = 100 frigjør PC4–PC7 (A12–A15), som også er JTAG-pinnene.'
+    2: 'Bare A0–A11 går ut, altså $2^{12}$ = 4096 adresser.'
+    3: 'Åpne innganger flyter og gir tilfeldig oppførsel. Ubrukte enable-innganger må kobles fast til aktivt nivå.'
+    4: 'Uten volatile kan kompilatoren fjerne eller slå sammen lesinger og skrivinger.'
+
+L3-02:
+  - t: 'Den har ingen intern oscillator og trenger klokke til SAR-konverteringen.'
+    r: true
+    h: 'SAR-konverteringen skritter fram én bit per klokkeperiode på CLK-pinnen (0,5–5 MHz).'
+  - t: 'Klokken synkroniserer MAX156 med SPI-bussen.'
+    h: 'MAX156 sitter på den parallelle minnebussen, ikke på SPI.'
+  - t: 'Klokken brukes til å lage referansespenningen.'
+    h: 'Referansen er en analog spenning (intern eller ekstern), ikke noe som lages av klokken.'
+  - t: 'Klokkefrekvensen velger hvilken kanal som leses.'
+    h: 'Kanalen velges med konfigurasjonsbyten som skrives til ADC-en.'
+
+L3-03:
+  - t: 'Pekeren mangler volatile, så kompilatoren leser bare én gang'
+    r: true
+    h: 'Kompilatoren antar at samme adresse gir samme verdi og gjenbruker den første lesingen.'
+  - t: 'ADC-klokken fra timeren er for rask'
+    h: 'For rask klokke gir feil eller støyete verdier, men ikke fire eksakt like.'
+  - t: 'SRAM og ADC er dekodet til samme adresse'
+    h: 'Da ville begge drevet databussen, og du ville fått tilfeldige verdier, ikke fire like.'
+  - t: 'Konverteringen er ikke ferdig før lesingen'
+    h: 'Det gir gamle eller uferdige data, men hver RD-puls gir fortsatt en ny kanal.'
+
+L4-01:
+  - t: 'Begge kan drive MISO samtidig, og det gir busskonflikt'
+    r: true
+    h: 'Den ene kan drive høyt mens den andre driver lavt. Det gir kortslutning og ødelagte data.'
+  - t: 'SCK-frekvensen dobles når to slaver er valgt'
+    h: 'Det er masteren som lager SCK, uansett hvor mange slaver som er valgt.'
+  - t: 'MOSI kan bare drive én slave om gangen'
+    h: 'MOSI er en inngang på alle slavene og kan fint gå til flere. Problemet er MISO.'
+  - t: 'Det er ufarlig fordi SPI er en multi-master-buss'
+    h: 'SPI har én master og ingen arbitrering. To aktive slaver på MISO er en konflikt.'
+
+L4-05:
+  - t: 'Fonten er stor og konstant og tar da ikke av den lille SRAM-en'
+    r: true
+    h: 'ATmega162 har bare 1 KiB intern SRAM. Fonten i Flash leses med `pgm_read_byte()`.'
+  - t: 'Flash er raskere å lese enn SRAM'
+    h: 'SRAM er raskere. Lesing fra Flash (LPM) tar flere sykluser.'
+  - t: 'OLED-kontrolleren leser fonten direkte fra Flash'
+    h: 'OLED-en får bare data over SPI. MCU-en må lese fonten og sende pikslene.'
+  - t: 'printf krever at tegndata ligger i PROGMEM'
+    h: 'printf har ingenting med fonten på OLED-en å gjøre.'
+
+L4-06:
+  - t: 'PB4 (/SS) var inngang og ble trukket lav, så AVR-en ble slave'
+    r: true
+    h: 'Når /SS er inngang og går lav i mastermodus, nullstilles MSTR (DS162 s. 162–163).'
+  - t: 'SPIF ble ikke lest, så neste overføring blokkeres'
+    h: 'Et ulest SPIF-flagg nullstiller ikke MSTR.'
+  - t: 'Feil SPI-modus nullstiller MSTR ved første overføring'
+    h: 'Modusen (CPOL/CPHA) gir feil data, men endrer ikke MSTR.'
+  - t: 'For lav SCK gjør at SPI-modulen går i dvale'
+    h: 'SCK-frekvensen påvirker bare hastigheten, ikke master/slave-valget.'
+
+L5-04:
+  - t: 'RX0IF i CANINTF blir ikke nullstilt, så bufferen frigjøres aldri'
+    r: true
+    h: 'MCP2515 holder /INT lav og tar ikke imot nye meldinger i bufferen før flagget nullstilles, f.eks. med BIT MODIFY.'
+  - t: 'Bit-timingen er feil, så bare første melding går gjennom'
+    h: 'Feil bit-timing ville gitt feil allerede på første melding.'
+  - t: 'Bussen er ikke terminert, så senere meldinger forsvinner'
+    h: 'Uten terminering ville også første melding vært usikker, og /INT ville ikke blitt stående lav.'
+  - t: 'SPI-klokken er for høy for MCP2515'
+    h: 'MCP2515 tåler opptil 10 MHz SPI, og første melding ble jo lest riktig.'
+
+L6-02:
+  - t: 'Ingen node ACK-er rammen, så den sendes på nytt i det uendelige'
+    r: true
+    h: 'Senderen oppdager ACK error og prøver igjen. Test én node alene i loopback-modus.'
+  - t: 'MCP2515 trenger to aktive sendebuffere for å sende'
+    h: 'Én sendebuffer er nok.'
+  - t: 'Normal modus støtter bare mottak, ikke sending'
+    h: 'Normal modus er nettopp modusen for vanlig sending og mottak.'
+  - t: 'Bussen er recessiv, så MCP2515 venter på et dominant bit'
+    h: 'En ledig buss er recessiv. Det er normalt og betyr at sending kan starte.'
+
+L6-03:
+  h:
+    0: 'CAN0 har PID 43, som ligger i PMC_PCER1 (bit 11).'
+    1: 'CANTX0 og CANRX0 er periferi A på PA0 og PA1.'
+    2: 'Bit-timingen må stå riktig før kontrolleren kobles på bussen.'
+    4: 'Ellers resetter MCU-en etter ca. 16 s, uansett hva CAN-koden gjør.'
+
+L6-05:
+  h:
+    0: 'I can.h er propag bit 7:4 og phase1 bit 11:8. I databladet er PHASE1 bit 6:4 og PROPAG bit 10:8.'
+    1: 'Det ville vært riktig hvis bitfeltene i can.h fulgte databladet, men de er byttet.'
+    2: 'Feltene blir skrevet, bare til hverandres plass.'
+    3: 'Strukturen er gyldig C. Feilen er i betydningen, ikke i syntaksen.'
+
+L7-01:
+  - t: 'TC-basert PWM har gitt hakking, og PWM-modulen krever lite oppsett'
+    r: true
+    h: 'Labmanualen anbefaler PWM-periferien av nettopp disse grunnene.'
+  - t: 'TC-ene kan ikke lage så lav frekvens som 50 Hz'
+    h: 'TC-ene kan fint lage 50 Hz med passende klokkevalg.'
+  - t: 'PWM-modulen gir 5 V-utgang til servoen'
+    h: 'Alle SAM3X-pinner er 3,3 V. Nivået avhenger ikke av periferien.'
+  - t: 'TC-ene er opptatt av CAN-kontrolleren'
+    h: 'CAN-kontrolleren bruker ikke TC-ene.'
+
+L7-03:
+  h:
+    0: 'Filtrering demper støy, slik at én feil sample ikke gir mål.'
+    1: 'Hysterese hindrer at et signal nær terskelen gir mange registreringer.'
+    2: 'Dødtid hindrer at samme mål telles flere ganger.'
+    4: 'Flere sampler uten filter gir bare flere sjanser for at støy krysser terskelen.'
+
+L7-04:
+  - t: 'Skalere det ned til maks 3,3 V, f.eks. med deler og buffer'
+    r: true
+    h: 'SAM3X tåler ikke 4,5 V. En deler skalerer nivået, og en buffer gir lav kildeimpedans mot ADC-en.'
+  - t: 'Koble det direkte og sette ADC_MR til 5 V-område'
+    h: 'ADC-en har ikke noe 5 V-område. Fullt utslag er ADVREF, som er maks 3,3 V.'
+  - t: 'Koble det til en digital pinne med pull-up'
+    h: 'Det gir ingen analog verdi, og 4,5 V er fortsatt for høyt for pinnen.'
+  - t: 'Ingenting, fordi ADC-inngangen metter trygt'
+    h: 'Spenning over forsyningen kan ødelegge inngangen. Den metter ikke trygt.'
+
+L8-01:
+  - t: 'Friksjon gir et dødbånd som $K_p e$ ikke overvinner, og I-ledd hjelper'
+    r: true
+    h: 'Nær målet blir $K_p e$ for lite til å overvinne friksjonen. Integralleddet vokser så lenge feilen står, til vognen beveger seg.'
+  - t: 'Encoderen har for lav oppløsning, så bytt encoder'
+    h: 'Oppløsningen gir en liten kvantiseringsfeil, men ikke et systematisk stopp før målet.'
+  - t: 'PWM-frekvensen er for høy, så senk den'
+    h: 'PWM-frekvensen påvirker ikke stasjonæravviket så lenge den er mye høyere enn motorens båndbredde.'
+  - t: 'D-leddet mangler, så legg til derivatvirkning'
+    h: 'D-leddet demper svingninger, men fjerner ikke stasjonært avvik.'
+
+L8-02:
+  - t: 'Feil fortegn i tilbakekoblingen, så sløyfen blir positiv'
+    r: true
+    h: 'Med DIR eller encoder-retningen byttet driver regulatoren vognen bort fra målet, og avviket vokser.'
+  - t: 'For lite integralledd, så feilen bygger seg opp'
+    h: 'For lite I gir stasjonært avvik, ikke voksende svingninger.'
+  - t: 'For høy samplingsfrekvens gjør sløyfen ustabil'
+    h: 'Høyere samplingsfrekvens gjør vanligvis en diskret regulator mer stabil, ikke mindre.'
+  - t: 'Strømgrensen i DRV8871 slår inn og ut'
+    h: 'Strømbegrensning gir svakere pådrag, men ikke voksende svingninger med lav $K_p$.'
+
+L8-04:
+  h:
+    0: 'Spolen prøver å holde strømmen. Dioden gir den en vei, så spenningen ikke skyter i været.'
+    1: 'En MCU-pinne gir bare noen få mA, og spolen trenger mer.'
+    2: 'Solenoiden trenger mye mer strøm og høyere spenning enn en pinne kan gi.'
+    3: 'En lang puls varmer opp solenoiden uten å gi noen fordel.'
+    4: 'En kondensator med for lav spenningsklasse kan svikte.'
+
+L8-05:
+  - t: 'En lukket posisjonssløyfe med encoder. PI er tilstrekkelig.'
+    r: true
+    h: 'Labmanualen krever posisjonsregulering med tilbakekobling, og PI holder.'
+  - t: 'Åpen sløyfe der joysticken styrer motorspenningen'
+    h: 'Det oppfyller ikke kravet om regulering med tilbakekobling.'
+  - t: 'Full PID med dokumentert optimal tuning'
+    h: 'D-ledd og optimal tuning er ikke påkrevd.'
+  - t: 'En hastighetsregulator med joysticken som referanse'
+    h: 'Labmanualen sier at også da må en posisjonsregulator implementeres.'
+
+L9-02:
+  - t: 'Hovedløkken kan være midt i en SPI-overføring som ISR-en ville ødelagt'
+    r: true
+    h: 'En SPI-transaksjon fra ISR-en ville blandet seg inn i overføringen til OLED eller IO-board. Flagg + lesing i hovedløkken er enklest og mest robust.'
+  - t: 'SPI-overføringer virker ikke mens interrupts er slått av'
+    h: 'SPI virker fint med interrupts av. SPIF kan polles.'
+  - t: 'MCP2515 tillater bare lesing når /INT er høy'
+    h: 'Bufferne kan leses når som helst. /INT er lav nettopp når det finnes data.'
+  - t: 'Det sparer flash fordi ISR-koden blir kortere'
+    h: 'Gevinsten er korrekthet, ikke flash.'
+
+L9-03:
+  h:
+    0: 'Maskinvaren teller alle flanker, også når CPU-en er opptatt.'
+    1: 'Labmanualen begrunner valget med hakking ved TC-basert PWM.'
+    3: '120 Ω i hver ende tilsvarer kabelens impedans og hindrer refleksjoner.'
+    4: 'Det er omvendt. Partiell dekoding sløser adresserom, men gir enklere logikk.'

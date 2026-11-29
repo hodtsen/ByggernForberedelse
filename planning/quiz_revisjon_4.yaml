@@ -1,0 +1,5 @@
+# Runde 3: noen riktige svar gjøres kortest, så lengderangen ikke avslører svaret.
+L2-03: {t: {0: 'Støy eller dårlig avkobling'}}
+L7-01: {t: {0: 'TC-PWM har gitt hakking i servoen'}}
+L8-01: {t: {0: 'Friksjon gir dødbånd, I-ledd hjelper'}}
+T03-10: {t: {0: 'Spoleløs omforming for lav strøm'}}

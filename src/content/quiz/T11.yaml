@@ -22,14 +22,18 @@
   niva: 2
   sporsmal: Du skriver `UCSR0C = (1<<UCSZ01) | (1<<UCSZ00);` på ATmega162 for å sette 8 databit. Etterpå er baudraten feil. Hvorfor?
   alternativer:
-    - tekst: UCSR0C deler adresse med UBRR0H. Uten URSEL0 = 1 ble verdien skrevet til UBRR0H.
+    - tekst: Uten URSEL0 = 1 havnet verdien i UBRR0H.
       riktig: true
-    - tekst: UCSZ01 og UCSZ00 setter baudraten.
+      hvorfor: Bit 7 (URSEL0) velger registeret. Med 0 skrives verdien til UBRR0H og endrer baudraten (DS162 s. 184 og 189).
+    - tekst: UCSZ01 og UCSZ00 velger også baudraten.
       riktig: false
-    - tekst: Man må alltid skrive UCSR0C før UBRR.
+      hvorfor: UCSZ-bitene velger antall databit. Baudraten står i UBRR0H:UBRR0L.
+    - tekst: UCSR0C må skrives før UBRR0, ellers nullstilles baudraten.
       riktig: false
-    - tekst: 8 databit krever U2X = 1.
+      hvorfor: Rekkefølgen er ikke problemet. Problemet er at URSEL0 mangler.
+    - tekst: 8 databit krever U2X0 = 1, ellers blir baudraten halvert.
       riktig: false
+      hvorfor: U2X0 dobler hastigheten uansett rammeformat. Det har ingenting med antall databit å gjøre.
   kilde: DS162 s. 189–190
 
 - id: T11-04
@@ -39,16 +43,19 @@
   alternativer:
     - tekst: Startbitet er alltid lavt, og linjen er høy i hvile.
       riktig: true
+      hvorfor: Overgangen fra hvile (høy) til startbit (lav) markerer starten på hver ramme.
     - tekst: Data sendes med MSB først.
       riktig: false
       hvorfor: LSB først.
     - tekst: Mottakeren synkroniserer seg på den fallende flanken i startbitet for hver ramme.
       riktig: true
+      hvorfor: Mottakeren starter tidtakingen på flanken og sampler midt i hvert bit.
     - tekst: En klokkelinje sendes med for å synkronisere mottakeren.
       riktig: false
       hvorfor: UART er asynkron. Det er nettopp derfor parametrene må avtales.
     - tekst: Med 8N1 tar én byte 10 bitperioder.
       riktig: true
+      hvorfor: 1 startbit + 8 databit + 1 stoppbit = 10 bitperioder.
   kilde: Forelesning 11 s. 5
 
 - id: T11-05
@@ -61,13 +68,16 @@
       hvorfor: RS-232 er ubalansert (single-ended).
     - tekst: RS-485 støtter multipoint-nettverk med flere drivere på samme buss.
       svar: true
+      hvorfor: Driverne har tri-state, slik at mange noder kan dele samme trådpar.
     - tekst: En RS-485-buss bør termineres med ca. 120 Ω i begge ender.
       svar: true
+      hvorfor: Termineringen tilsvarer kabelens impedans og hindrer refleksjoner.
     - tekst: RS-485 definerer en komplett kommunikasjonsprotokoll med adressering.
       svar: false
       hvorfor: RS-485 er bare en elektrisk standard. Protokoller som Modbus bygger på den.
     - tekst: Med 2-tråds RS-485 kan bare én node sende om gangen (halv dupleks).
       svar: true
+      hvorfor: Samme trådpar brukes i begge retninger, så nodene må bytte på å sende.
   kilde: Eksamen H23 oppg. 2, forelesning 10–11, TI SLLA272D
 
 - id: T11-06
@@ -75,15 +85,18 @@
   niva: 1
   sporsmal: Hva er forskjellen på UART og RS-232?
   alternativer:
-    - tekst: UART er grensesnittet og protokollen for asynkron overføring. RS-232 definerer de elektriske egenskapene (spenningsnivåer, signalering, kabler).
+    - tekst: UART lager rammene, RS-232 definerer det elektriske laget.
       riktig: true
-      hvorfor: LL1 s. 30.
-    - tekst: De er to navn på det samme.
+      hvorfor: "LL1 s. 30: UART lager rammene. RS-232 spesifiserer spenningsnivåer, signaler og kontakter."
+    - tekst: De er to navn på samme standard.
       riktig: false
-    - tekst: RS-232 er synkron, UART er asynkron.
+      hvorfor: UART beskriver rammeformatet. RS-232 beskriver spenningsnivåer, kontakter og signaler.
+    - tekst: RS-232 er synkron, mens UART er asynkron.
       riktig: false
-    - tekst: UART kan bare brukes med RS-485.
+      hvorfor: RS-232 brukes nesten alltid med asynkrone UART-rammer.
+    - tekst: RS-232 bruker differensielle signaler, mens UART ikke gjør det.
       riktig: false
+      hvorfor: RS-232 er single-ended (mot jord). Det er RS-422 og RS-485 som er differensielle.
   kilde: LL1 s. 30
 
 - id: T11-07
@@ -91,14 +104,18 @@
   niva: 2
   sporsmal: Hvorfor har krystaller som 4,9152 MHz og 7,3728 MHz så «rare» verdier?
   alternativer:
-    - tekst: De er heltallsmultipler av 16 × standard baudrater, slik at UBRR blir et heltall og baudratefeilen 0 %.
+    - tekst: De deles jevnt på 16 × vanlige baudrater.
       riktig: true
-    - tekst: De er billigere å produsere.
+      hvorfor: 4 915 200 / (16 · 9600) = 32, så UBRR = 31 uten avrunding.
+    - tekst: De gir høyest mulig CPU-ytelse innenfor spesifikasjonen.
       riktig: false
-    - tekst: De gir høyest mulig CPU-ytelse.
+      hvorfor: ATmega162 kan gå på 16 MHz. Disse verdiene velges for UART, ikke for ytelse.
+    - tekst: De gir et helt antall klokkesykluser per millisekund.
       riktig: false
-    - tekst: De kreves av JTAG.
+      hvorfor: 1 ms er 4915,2 klokkesykluser ved 4,9152 MHz, altså ikke et helt tall.
+    - tekst: Krystaller med slike verdier er billigere å lage.
       riktig: false
+      hvorfor: Prisen er ikke grunnen. Verdien er valgt for å dele jevnt med baudratene.
   kilde: Forelesning 11 s. 7
 
 - id: T11-08

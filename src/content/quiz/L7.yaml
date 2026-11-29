@@ -3,14 +3,18 @@
   niva: 1
   sporsmal: Hvorfor anbefaler labmanualen PWM-periferien og ikke TC for servoen på Node 2?
   alternativer:
-    - tekst: TC-basert PWM har tidligere gitt merkbar hakking i servoen, og PWM-modulen krever lite oppsett
+    - tekst: TC-PWM har gitt hakking i servoen
       riktig: true
-    - tekst: TC kan ikke lage 50 Hz
+      hvorfor: Labmanualen anbefaler PWM-periferien av nettopp disse grunnene.
+    - tekst: TC-ene kan ikke lage så lav frekvens som 50 Hz med 84 MHz klokke
       riktig: false
-    - tekst: PWM-modulen gir 5 V-utgang
+      hvorfor: TC-ene kan fint lage 50 Hz med passende klokkevalg.
+    - tekst: PWM-modulen gir 5 V-utgang til servoen
       riktig: false
-    - tekst: TC er reservert for CAN
+      hvorfor: Alle SAM3X-pinner er 3,3 V. Nivået avhenger ikke av periferien.
+    - tekst: TC-ene er opptatt av CAN-kontrolleren
       riktig: false
+      hvorfor: CAN-kontrolleren bruker ikke TC-ene.
   kilde: Labmanual 3.7.6
 
 - id: L7-02
@@ -29,15 +33,19 @@
   alternativer:
     - tekst: Digitalt lavpassfilter (glidende middel eller IIR)
       riktig: true
+      hvorfor: Filtrering demper støy, slik at én feil sample ikke gir mål.
     - tekst: Terskel med hysterese
       riktig: true
+      hvorfor: Hysterese hindrer at et signal nær terskelen gir mange registreringer.
     - tekst: Dødtid etter et registrert mål
       riktig: true
+      hvorfor: Dødtid hindrer at samme mål telles flere ganger.
     - tekst: Koble fotodioden direkte til 5 V på en ADC-pinne for maks signal
       riktig: false
       hvorfor: SAM3X tåler maks 3,3 V.
     - tekst: Øke ADC-ens samplingsfrekvens uten filter
       riktig: false
+      hvorfor: Flere sampler uten filter gir bare flere sjanser for at støy krysser terskelen.
   kilde: Labmanual 3.7.7, labforelesning 4
 
 - id: L7-04
@@ -45,14 +53,18 @@
   niva: 2
   sporsmal: Fotodioden gir 0,2 V når strålen brytes og 4,5 V når den treffer. Hva gjør du før signalet går til SAM3X?
   alternativer:
-    - tekst: Skalerer det ned til maks 3,3 V, f.eks. med op-amp eller spenningsdeler med buffer
+    - tekst: Skalere det ned under 3,3 V med deler og buffer
       riktig: true
-    - tekst: Kobler det direkte til ADC-en og setter ADC_MR til 5 V-modus
+      hvorfor: SAM3X tåler ikke 4,5 V. En deler skalerer nivået, og en buffer gir lav kildeimpedans mot ADC-en.
+    - tekst: Koble det direkte og sette ADC_MR til 5 V-område
       riktig: false
-    - tekst: Kobler det til en digital pinne med pull-up
+      hvorfor: ADC-en har ikke noe 5 V-område. Fullt utslag er ADVREF, som er maks 3,3 V.
+    - tekst: Koble det til en digital pinne med pull-up
       riktig: false
-    - tekst: Ingenting, fordi ADC-en metter trygt
+      hvorfor: Det gir ingen analog verdi, og 4,5 V er fortsatt for høyt for pinnen.
+    - tekst: Ingenting, fordi ADC-inngangen metter trygt
       riktig: false
+      hvorfor: Spenning over forsyningen kan ødelegge inngangen. Den metter ikke trygt.
   kilde: Labmanual 3.7.4, labforelesning 4
 
 - id: L7-05
@@ -62,10 +74,14 @@
   pastander:
     - tekst: Servo-signalet på shield v26 ligger på PB13 (PWMH1, periferi B).
       svar: true
+      hvorfor: "Motor Shield-manualen: servoutgangen er PB13, som er PWMH1 på periferi B."
     - tekst: Servoen får forsyning fra Arduinoens 5 V.
       svar: false
+      hvorfor: Servoen får 8,3 V fra buck-omformeren på shieldet, fordi strømtrekket er for ujevnt for Arduinoens 5 V.
     - tekst: PWM_CDTYUPD oppdaterer duty ved starten av neste periode.
       svar: true
+      hvorfor: Den nye duty cycle tas i bruk ved neste periodestart, så det blir ingen avkuttede pulser.
     - tekst: Et mobilkamera kan brukes for å sjekke at IR-LED-en lyser.
       svar: true
+      hvorfor: Kamerasensoren ser nær-IR, så en lysende IR-LED vises som et svakt lys på skjermen.
   kilde: Motor Shield v26 kap. 5, labforelesning 4

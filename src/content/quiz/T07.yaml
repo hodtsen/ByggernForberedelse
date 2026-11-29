@@ -11,10 +11,13 @@
       hvorfor: Tilstand må lagres og hoppet utføres, og det tar noen klokkesykluser.
     - tekst: Polling er det samme som busy waiting og bør brukes med forsiktighet i sanntidssystemer.
       riktig: true
+      hvorfor: Polling bruker CPU-tid på å vente og kan gi uforutsigbar responstid for annet arbeid.
     - tekst: Kjøretid er en viktig vurdering når man skriver ISR-er.
       riktig: true
+      hvorfor: En lang ISR blokkerer andre interrupts og forsinker hovedløkken.
     - tekst: Interrupts frarådes for I/O-forespørsler på grunn av deres uforutsigbare natur.
       riktig: false
+      hvorfor: Det er motsatt. Interrupts er den vanlige måten å håndtere I/O-hendelser på.
   kilde: Eksamen H22 oppg. 6 (Canvas)
 
 - id: T07-02
@@ -23,7 +26,7 @@
   sporsmal: "`DDRA = 0x51;` – hvilke pinner på PORTA er utganger? Skriv pinnenumrene (0–7) i stigende rekkefølge, adskilt med komma."
   felter:
     - etikett: Utganger
-      svar: ["0,4,6"]
+      svar: [ "0,4,6" ]
       normaliser: liste
   forklaring: 0x51 = 0101 0001₂, altså bit 0, 4 og 6 = PA0, PA4 og PA6 (labmanual 2.2.3).
   kilde: Labmanual 2.2.3
@@ -33,15 +36,18 @@
   niva: 1
   sporsmal: En pinne på ATmega162 er konfigurert som inngang (`DDxn = 0`). Hva skjer om du skriver `PORTxn = 1`?
   alternativer:
-    - tekst: Den interne pull-up-motstanden aktiveres.
+    - tekst: Den interne pull-up-motstanden slås på.
       riktig: true
-    - tekst: Pinnen drives høy.
+      hvorfor: Med DDxn = 0 styrer PORTxn pull-up-en. Den kobles mellom pinnen og VCC.
+    - tekst: Pinnen drives høy, akkurat som en utgang.
       riktig: false
-      hvorfor: Den drives ikke, siden den er inngang.
-    - tekst: Ingenting.
+      hvorfor: Pinnen er inngang og drives ikke. Pull-up-en gir bare en svak strøm.
+    - tekst: Ingenting skjer før DDxn settes til 1.
       riktig: false
-    - tekst: Pinnen blir open drain.
+      hvorfor: "PORTxn har en egen funksjon for innganger: den slår pull-up-en av og på."
+    - tekst: Pinnen blir en open drain-utgang.
       riktig: false
+      hvorfor: AVR-portene har ingen open drain-modus. Det kan emuleres ved å veksle DDxn med PORTxn = 0.
   kilde: Labmanual 2.2.3
 
 - id: T07-04
@@ -51,10 +57,13 @@
   alternativer:
     - tekst: Flagget TOV0 i TIFR er satt.
       riktig: true
+      hvorfor: Flagget settes av maskinvaren ved overflow og er selve interruptforespørselen.
     - tekst: TOIE0 i TIMSK er satt (lokal enable).
       riktig: true
+      hvorfor: Det lokale enable-bitet for Timer0 overflow ligger i TIMSK.
     - tekst: I-bitet i SREG er satt (global enable, `sei()`).
       riktig: true
+      hvorfor: Uten global enable blir ingen interrupts behandlet, selv om flagget står.
     - tekst: INT0 i GICR er satt.
       riktig: false
       hvorfor: Det gjelder bare den eksterne interruptlinjen INT0.
@@ -70,11 +79,11 @@
     GICR  |= (1 << {{3}});
     sei();
   luker:
-    - valg: ["ISC01", "ISC00", "ISC11", "ISC2"]
+    - valg: [ "ISC01", "ISC00", "ISC11", "ISC2" ]
       riktig: 0
-    - valg: ["ISC00", "ISC01", "ISC10", "SE"]
+    - valg: [ "ISC00", "ISC01", "ISC10", "SE" ]
       riktig: 0
-    - valg: ["INT0", "INTF0", "INT2", "IVSEL"]
+    - valg: [ "INT0", "INTF0", "INT2", "IVSEL" ]
       riktig: 0
   forklaring: ISC01:ISC00 = 10 gir fallende flanke på INT0 (DS162 s. 84–85). INT0 i GICR aktiverer interruptet. INTF0 i GIFR er flagget, ikke enable-bitet.
   kilde: DS162 s. 84–86
@@ -84,14 +93,18 @@
   niva: 2
   sporsmal: Hva er den viktigste grunnen til at en ISR bare bør sette et flagg og la hovedløkken gjøre selve jobben?
   alternativer:
-    - tekst: Mens ISR-en kjører er andre interrupts blokkert (I-bitet er nullstilt), så lang kjøretid gir forsinkelser og jitter for andre hendelser.
+    - tekst: Andre interrupts er blokkert mens ISR-en kjører.
       riktig: true
-    - tekst: ISR-er kan ikke kalle funksjoner.
+      hvorfor: I-bitet nullstilles når ISR-en starter. Lang kjøretid gir forsinkelse og jitter for andre hendelser.
+    - tekst: ISR-er kan ikke kalle andre funksjoner.
       riktig: false
-    - tekst: Variabler kan ikke endres i en ISR.
+      hvorfor: Det er lov, men funksjonskall i ISR-er gir mer lagring av registre og lengre kjøretid.
+    - tekst: Variabler som brukes i main, kan ikke endres i en ISR.
       riktig: false
-    - tekst: ISR-er kjører med lavere klokkefrekvens.
+      hvorfor: Det kan de, men de må være volatile og leses atomisk i hovedløkken.
+    - tekst: ISR-er kjører med lavere klokkefrekvens enn hovedprogrammet.
       riktig: false
+      hvorfor: CPU-en har samme klokke i ISR-er og i hovedprogrammet.
   kilde: Labmanual 2.2.5, eksamen H25 oppg. 13
 
 - id: T07-07
@@ -99,15 +112,18 @@
   niva: 2
   sporsmal: "Programmet ditt for Node 2 resetter seg selv etter ca. 16 sekunder hver gang. Hva er den mest sannsynlige årsaken?"
   alternativer:
-    - tekst: Watchdogen er aktiv fra reset og blir verken matet eller slått av.
+    - tekst: Watchdogen er aktiv fra reset og blir aldri matet.
       riktig: true
-      hvorfor: Løsningen er `WDT->WDT_MR = WDT_MR_WDDIS;` (labmanual 3.6.6).
-    - tekst: PMC-klokken til PIOA er ikke slått på.
+      hvorfor: SAM3X-watchdogen har ca. 16 s timeout etter reset. Løsningen er `WDT->WDT_MR = WDT_MR_WDDIS;` (labmanual 3.6.6).
+    - tekst: PMC-klokken til PIOA er ikke slått på, så pinnene ikke virker.
       riktig: false
-    - tekst: CAN-bussen er ikke terminert.
+      hvorfor: Uten periferiklokke virker ikke periferien, men MCU-en resetter seg ikke av det.
+    - tekst: CAN-bussen er ikke terminert, så kontrolleren går bus-off.
       riktig: false
-    - tekst: UART-baudraten er feil.
+      hvorfor: Bus-off stopper CAN-sendingen, men gir ikke reset av hele MCU-en.
+    - tekst: Stakken flyter over etter en stund og overskriver data.
       riktig: false
+      hvorfor: En stakkoverflyt gir uforutsigbar oppførsel, ikke reset med fast periode på ca. 16 s.
   kilde: Labmanual 3.6.6, DS3X s. 265
 
 - id: T07-08
@@ -119,9 +135,9 @@
     PIOB->{{1}} |= PIO_PB13;
     PIOB->{{2}}  = PIO_PB13;
   luker:
-    - valg: ["PIO_ABSR", "PIO_PER", "PIO_SODR", "PIO_OER"]
+    - valg: [ "PIO_ABSR", "PIO_PER", "PIO_SODR", "PIO_OER" ]
       riktig: 0
-    - valg: ["PIO_PDR", "PIO_PER", "PIO_CODR", "PIO_PUER"]
+    - valg: [ "PIO_PDR", "PIO_PER", "PIO_CODR", "PIO_PUER" ]
       riktig: 0
   forklaring: ABSR-bit = 1 velger periferi B. PIO_PDR gir pinnen fra PIO-kontrolleren til periferien (DS3X kap. 31, LL4 s. 7).
   kilde: LL4 s. 7, Motor Shield v26, DS3X s. 41

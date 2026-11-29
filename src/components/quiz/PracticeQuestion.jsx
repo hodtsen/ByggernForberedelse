@@ -5,7 +5,7 @@ import { gradeQuestion, isAnswered } from '../../lib/answers.js';
 import { materialize } from '../../lib/questions.js';
 import { progress } from '../../lib/progress.js';
 import { randomSeed } from '../../lib/rng.js';
-import { QUESTION_TYPE_NAMES } from '../../lib/content.js';
+import { QUESTION_TYPE_NAMES, chapterOfQuestion } from '../../lib/content.js';
 
 const NIVA = { 1: 'Grunnleggende', 2: 'Middels', 3: 'Krevende' };
 
@@ -35,7 +35,7 @@ export default function PracticeQuestion({ q: raw, index, total, showId = false,
         {result && <button type="button" className="btn" onClick={reset}>Prøv igjen</button>}
         {raw.type === 'gen' && !noRecord && <button type="button" className="btn btn-ghost" onClick={variant}>Lag ny variant</button>}
       </div>
-      {result && <Feedback q={q} score={result.score} />}
+      {result && <Feedback q={q} score={result.score} chapter={showId && !noRecord ? chapterOfQuestion(raw.id) : undefined} />}
     </section>
   );
 }

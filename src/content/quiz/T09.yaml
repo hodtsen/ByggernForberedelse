@@ -3,15 +3,18 @@
   niva: 1
   sporsmal: Hvilket alternativ beskriver best den kvalitative forskjellen mellom en ADC i freerun (kontinuerlig) modus og i polled modus?
   alternativer:
-    - tekst: Freerun garanterer ferskere data enn polled modus, men bruker mer energi.
+    - tekst: Freerun gir ferskere data enn polled, men bruker mer energi.
       riktig: true
-      hvorfor: I freerun konverterer ADC-en hele tiden. Polled slår den bare på ved behov.
-    - tekst: Polled modus er raskere og mer energieffektiv enn freerun.
+      hvorfor: I freerun konverterer ADC-en hele tiden, så siste verdi er alltid fersk, men den bruker strøm hele tiden.
+    - tekst: Polled modus er både raskere og mer energieffektiv enn freerun.
       riktig: false
+      hvorfor: Polled er mer energieffektiv, men ikke raskere. Man må vente på en konvertering ved hver lesing.
     - tekst: Freerun er litt tregere, men bruker mye mindre energi.
       riktig: false
+      hvorfor: "Det er omvendt: freerun gir ferskere data og bruker mer energi."
     - tekst: Forskjellen er bare hvor vanskelig oppsettet er.
       riktig: false
+      hvorfor: Forskjellen gjelder ferskhet og energi, ikke bare oppsettet.
   kilde: Eksamen H25 oppg. 1 (Canvas)
 
 - id: T09-02
@@ -21,13 +24,16 @@
   alternativer:
     - tekst: jord
       riktig: true
+      hvorfor: Single-ended betyr én inngang målt mot felles jord.
     - tekst: den analoge referansespenningen
       riktig: false
+      hvorfor: Referansen bestemmer skalaen (fullt utslag), ikke nullpunktet.
     - tekst: en annen kanal
       riktig: false
       hvorfor: Det er differensiell måling.
     - tekst: ADC-ens forsyningsspenning
       riktig: false
+      hvorfor: Forsyningen er ikke målepunktet. Målingen skjer mot felles jord.
   kilde: Eksamen H25 oppg. 1 (Canvas)
 
 - id: T09-03
@@ -40,10 +46,13 @@
       hvorfor: Høyeste kode svarer til $V_{in} \approx V_{REF}$. Referansen kan, men trenger ikke, være forsyningsspenningen.
     - tekst: ADC-ens forsyningsspenning
       riktig: false
+      hvorfor: Det er referansen som setter fullt utslag. Den kan være lik forsyningen, men trenger ikke være det.
     - tekst: jord
       riktig: false
+      hvorfor: Jord er den laveste målbare spenningen, ikke den høyeste.
     - tekst: en egen kanal for maksimal spenning
       riktig: false
+      hvorfor: Det finnes ingen slik kanal. Fullt utslag er gitt av $V_{REF}$.
   kilde: Eksamen H25 oppg. 1 (Canvas)
 
 - id: T09-04
@@ -70,16 +79,18 @@
   niva: 1
   sporsmal: Hva er et viktig kriterium for at et PWM-signal skal kunne emulere en analog spenning?
   alternativer:
-    - tekst: PWM-frekvensen er mye høyere enn båndbredden (den inverse tidskonstanten) til forbrukeren av signalet.
+    - tekst: PWM-frekvensen er mye høyere enn lastens båndbredde.
       riktig: true
-      hvorfor: Filteret eller den mekaniske tregheten må midle ut pulsene. Eksamen formulerte dette som at frekvensen er «significantly higher than the time constant».
-    - tekst: På-tiden overstiger aldri 2,1 ms.
+      hvorfor: Filteret eller den mekaniske tregheten må midle ut pulsene. Eksamen sa at frekvensen må være «significantly higher than the time constant».
+    - tekst: PWM-frekvensen er mye lavere enn båndbredden til lasten.
       riktig: false
-      hvorfor: Det er en servobegrensning.
-    - tekst: PWM-frekvensen ligger utenfor det hørbare området.
+      hvorfor: Da rekker lasten å følge hver puls, og du får av og på i stedet for en jevn middelverdi.
+    - tekst: På-tiden holdes innenfor 0,9–2,1 ms.
       riktig: false
-    - tekst: PWM-frekvensen er mye lavere enn forbrukerens tidskonstant.
+      hvorfor: Det er sikkerhetsgrensen for servoen i labben, ikke et krav for å emulere en analog spenning.
+    - tekst: PWM-frekvensen ligger over det hørbare området.
       riktig: false
+      hvorfor: Det kan være ønskelig for å unngå pipelyd fra motorer, men det avgjør ikke om PWM fungerer som analog spenning.
   kilde: Eksamen H25 oppg. 1 (Canvas)
 
 - id: T09-07
@@ -87,16 +98,18 @@
   niva: 1
   sporsmal: Når du styrer en servo som den i labben, hvilken egenskap ved inngangssignalet bestemmer akselposisjonen?
   alternativer:
-    - tekst: Aktiv («på»)-tid, altså pulsbredden
+    - tekst: Pulsbredden (på-tiden)
       riktig: true
       hvorfor: 1,5 ms gir midtstilling, selv om 50 Hz ikke er helt eksakt.
-    - tekst: PWM-frekvensen
+    - tekst: PWM-frekvensen (perioden)
       riktig: false
-    - tekst: Duty cycle (%)
+      hvorfor: Servoen tåler ganske stort avvik fra 50 Hz. Det er pulsens varighet den måler.
+    - tekst: Duty cycle (prosent av perioden)
       riktig: false
       hvorfor: Duty cycle henger sammen med pulsbredden, men servoen ser etter varigheten.
-    - tekst: Spenningsnivået
+    - tekst: Spenningsnivået på signalet
       riktig: false
+      hvorfor: Signalet er bare logisk høyt eller lavt. Nivået bærer ingen posisjonsinformasjon.
   kilde: Eksamen H25 oppg. 1 (Canvas), LL4 s. 11
 
 - id: T09-08
@@ -106,11 +119,11 @@
     En motordriver har et strømspeil som gir $I_{PROPI}$ = 1575 µA per ampere motorstrøm. Strømmen går gjennom en motstand til jord, og spenningen måles av en 12-bit ADC med 3,3 V referanse. Maks motorstrøm 4,1 A skal gi 3,3 V.
   felter:
     - etikett: Motstand (Ω, nærmeste heltall)
-      svar: ["511"]
+      svar: [ "511" ]
       normaliser: tall
       toleranse: 1
     - etikett: Oppløsning (mA per ADC-kode, én desimal)
-      svar: ["1.0", "1"]
+      svar: [ "1.0", "1" ]
       normaliser: tall
       toleranse: 0.05
   forklaring: $R = 3{,}3/(4{,}1\cdot1575\cdot10^{-6}) = 511\ \Omega$. Oppløsning $= 4{,}1\text{ A}/4096 = 1{,}0$ mA per kode.
@@ -123,10 +136,13 @@
   alternativer:
     - tekst: Den trenger en ekstern klokke, som kan lages med en timer på ATmega162.
       riktig: true
+      hvorfor: MAX156 har ingen intern oscillator. I labben lages klokken med en timerutgang på ATmega162.
     - tekst: Den kobles på minnebussen og trenger bare chip select fra adressedekoderen, ingen adresselinjer.
       riktig: true
+      hvorfor: Kanal og modus velges med en konfigurasjonsbyte på databussen, så den trenger bare CS, RD og WR.
     - tekst: Resultatene for flere kanaler leses med påfølgende RD-pulser.
       riktig: true
+      hvorfor: Etter konverteringen leses kanalene ut én og én med hver sin RD-puls.
     - tekst: Den har 12-bit oppløsning.
       riktig: false
       hvorfor: 8 bit.
@@ -140,13 +156,16 @@
   niva: 2
   sporsmal: IR-fotodioden gir en strøm som avhenger av lyset. Hvordan gjøres den om til et signal som SAM3X-ADC-en kan måle trygt?
   alternativer:
-    - tekst: Motstand som gjør strømmen om til spenning, en op-amp-buffer, og kontroll av at signalet holder seg innenfor 0–3,3 V.
+    - tekst: Strøm-til-spenning med motstand, buffer og maks 3,3 V
       riktig: true
-    - tekst: Koble dioden direkte til en ADC-pinne og aktiver pull-up.
+      hvorfor: Fotodioden gir strøm. Over en motstand blir det spenning, og en op-amp-buffer gir lav utgangsimpedans mot ADC-en.
+    - tekst: Fotodioden kobles direkte til ADC-pinnen med intern pull-up.
       riktig: false
-    - tekst: Bruk en 5 V spenningsfølger rett inn på ADC-en.
+      hvorfor: ADC-en måler spenning, og en pull-up gir et udefinert og ofte for høyt nivå.
+    - tekst: En spenningsfølger på 5 V gir maks signal inn på ADC-en.
       riktig: false
-      hvorfor: SAM3X er ikke 5 V-tolerant.
-    - tekst: Bruk en kondensator i serie.
+      hvorfor: SAM3X er ikke 5 V-tolerant. Signalet må holdes under 3,3 V.
+    - tekst: En kondensator i serie fjerner likespenningen før ADC-en.
       riktig: false
+      hvorfor: Da forsvinner nettopp DC-nivået som forteller om strålen er brutt.
   kilde: LL4 s. 15–17, labmanual 3.7.4

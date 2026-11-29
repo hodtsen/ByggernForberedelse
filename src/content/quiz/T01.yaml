@@ -34,16 +34,16 @@
       hvorfor: Sanntidskrav er *ofte* en del av spesifikasjonen, men ikke alltid, og de kan være myke.
     - tekst: ECs er typisk basert på mikrokontrollere.
       riktig: true
-      hvorfor: Ja, se forelesning 5 og labbens to noder.
+      hvorfor: Mikrokontrolleren samler CPU, minne og I/O på én brikke og er grunnlaget for de fleste innbygde datamaskiner.
     - tekst: ECs er generelle datamaskiner for tøffe industrielle miljøer.
       riktig: false
       hvorfor: En industri-PC er en generell datamaskin. Et innbygd system har en dedikert funksjon.
     - tekst: ECs har ikke brukergrensesnitt.
       riktig: false
       hvorfor: Mange har HMI. Byggern har joystick, knapper og OLED.
-    - tekst: ECs er normalt bygget inn som del av et større system av mekaniske og elektriske komponenter, og er ansvarlige for dets logiske funksjon.
+    - tekst: ECs er bygget inn i et større system og står for dets logiske funksjon.
       riktig: true
-      hvorfor: Direkte fra definisjonen.
+      hvorfor: "Det er definisjonen: datamaskinen er en del av et større mekanisk og elektrisk system."
   kilde: Eksamen H22 oppg. 1 (Canvas)
 
 - id: T01-03
@@ -85,12 +85,16 @@
   alternativer:
     - tekst: A/D- og D/A-konvertering mellom sensorer/aktuatorer og MCU
       riktig: true
+      hvorfor: Sensorer og aktuatorer er analoge, så signalene må konverteres mellom den fysiske verden og MCU-en.
     - tekst: HMI og debug-grensesnitt
       riktig: true
+      hvorfor: Operatøren trenger et grensesnitt, og utviklere og service trenger tilgang for feilsøking.
     - tekst: Elektromekanisk backup og sikkerhet
       riktig: true
+      hvorfor: Sikkerhetsfunksjoner som nødstopp må virke selv om programvaren feiler.
     - tekst: Hjelpesystemer (strøm, kjøling)
       riktig: true
+      hvorfor: Strømforsyning og kjøling er nødvendige støttefunksjoner for elektronikken.
     - tekst: Et obligatorisk grafisk operativsystem
       riktig: false
       hvorfor: Mange innbygde systemer har ikke operativsystem i det hele tatt.

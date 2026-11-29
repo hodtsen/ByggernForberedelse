@@ -49,7 +49,7 @@
     - { side: 38, til: 39, tema: "Tabell 9-1 – Peripheral identifiers (PID)", kapittel: T07 }
     - { side: 40, til: 43, tema: "Tabell 9-2 til 9-4 – pinnemultipleksing PIOA/B/C", kapittel: T07 }
     - { side: 265, tema: "WDT_MR (WDDIS)", kapittel: L6 }
-    - { side: 537, tema: "PMC_PCER0/1", kapittel: T07 }
+    - { side: 542, tema: "PMC_PCER0 (PCER1 s. 563)", kapittel: T07 }
     - { side: 621, tema: "Fig. 31-3 – PIO-kontrolleren", kapittel: T07 }
     - { side: 768, tema: "UART_BRGR", kapittel: T11 }
     - { side: 858, til: 859, tema: "Tabell 36-4 – TC-pinner (TIOA6/TIOB6)", kapittel: T15 }

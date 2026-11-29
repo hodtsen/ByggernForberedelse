@@ -13,14 +13,18 @@
   niva: 1
   sporsmal: Hvorfor moduleres RC-5-signalet på en 36 kHz bærebølge?
   alternativer:
-    - tekst: Slik at mottakerens båndpassfilter kan skille signalet fra annet lys (sol, lamper)
+    - tekst: Så et båndpassfilter kan skille det fra sollys og lamper
       riktig: true
-    - tekst: For å øke rekkevidden til flere kilometer
+      hvorfor: Omgivelseslys er nesten konstant eller flimrer på 100 Hz. Et filter på 36 kHz slipper bare gjennom det modulerte signalet.
+    - tekst: For å øke rekkevidden fra noen meter til flere hundre meter
       riktig: false
-    - tekst: Fordi IR-LED-er bare kan lyse på 36 kHz
+      hvorfor: Modulasjonen gjør signalet robust mot støy, men IR-fjernkontroller når likevel bare noen meter.
+    - tekst: Fordi IR-LED-er bare kan blinke med 36 kHz
       riktig: false
+      hvorfor: LED-en kan slås av og på mye raskere. 36 kHz er et valg, ikke en begrensning.
     - tekst: For å spre signalet over et bredt frekvensbånd
       riktig: false
+      hvorfor: "Det er spread spectrum. Her er målet det motsatte: et smalt bånd som filteret kan plukke ut."
   kilde: Forelesning 13 s. 11
 
 - id: T14-03
@@ -45,12 +49,16 @@
   alternativer:
     - tekst: Signalets energi spres over et mye bredere bånd enn basisbåndet.
       riktig: true
+      hvorfor: Det er definisjonen av spread spectrum.
     - tekst: Sender og mottaker bruker samme pseudotilfeldige kode (PRN).
       riktig: true
+      hvorfor: Mottakeren bruker samme kode for å samle energien igjen (despreading).
     - tekst: Teknikken gjør signalet mer sårbart for jamming.
       riktig: false
+      hvorfor: Det er motsatt. Smalbåndet støy spres ut ved despreading, så teknikken er robust mot jamming.
     - tekst: Mange brukere kan dele samme frekvensbånd.
       riktig: true
+      hvorfor: Med ulike koder kan mange dele samme bånd (CDMA).
     - tekst: DSSS hopper mellom bærefrekvenser.
       riktig: false
       hvorfor: Det er FHSS. DSSS XOR-er data med PRN-koden.
@@ -61,12 +69,16 @@
   niva: 1
   sporsmal: Hvilken begrensning gjelder typisk for utstyr i 868 MHz ISM-båndet i Europa?
   alternativer:
-    - tekst: Begrenset sendeeffekt (≤ 14 dBm) og airtime (≤ 1 %)
+    - tekst: Begrenset sendeeffekt og airtime (typisk 1 %)
       riktig: true
-    - tekst: Det krever lisens fra Nkom
+      hvorfor: "Båndet er lisensfritt, men regulert: typisk maks 25 mW (14 dBm) og 1 % airtime i de vanligste delbåndene."
+    - tekst: Det krever individuell lisens fra Nkom
       riktig: false
-    - tekst: Bare militært utstyr er tillatt
+      hvorfor: ISM-bånd er lisensfrie så lenge utstyret følger de generelle reglene.
+    - tekst: Ingen begrensninger, fordi båndet er lisensfritt
       riktig: false
-    - tekst: Ingen begrensninger
+      hvorfor: Lisensfritt betyr ikke uregulert. Effekt og airtime er begrenset.
+    - tekst: Bare enveis kommunikasjon er tillatt
       riktig: false
+      hvorfor: Toveis kommunikasjon er tillatt (f.eks. LoRaWAN), innenfor grensene for effekt og airtime.
   kilde: Forelesning 13 s. 14

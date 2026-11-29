@@ -3,14 +3,18 @@
   niva: 1
   sporsmal: Hva bestemmer posisjonen til en standard hobbyservo?
   alternativer:
-    - tekst: Pulsbredden (ca. 1–2 ms) i et signal med periode ca. 20 ms
+    - tekst: Pulsbredden (ca. 1–2 ms) hver ca. 20 ms
       riktig: true
+      hvorfor: Pulsens varighet er det servoelektronikken måler. 1,5 ms gir midtstilling.
     - tekst: Duty cycle i prosent, uavhengig av periode
       riktig: false
+      hvorfor: Samme duty cycle ved en annen periode gir en annen pulsbredde og dermed en annen posisjon.
     - tekst: Frekvensen til PWM-signalet
       riktig: false
+      hvorfor: Perioden kan variere en del uten at posisjonen endres.
     - tekst: Middelspenningen over servoen
       riktig: false
+      hvorfor: Signalet er digitalt. Servoen forsynes separat og bruker ikke middelverdien av signalet.
   forklaring: Servoen dekoder pulsbredden. 1,5 ms gir midtstilling. I labben skal pulsen alltid holdes innenfor 0,9–2,1 ms.
   kilde: Eksamen H25 oppg. 1, labforelesning 4
 
@@ -21,17 +25,17 @@
     SAM3X PWM-kanal 1 skal gi servosignal. MCK = 84 MHz, prescaler X = 32 (CPRE = MCK/32), venstrejustert, CPOL = 1 (høytid = CDTY tellinger).
   felter:
     - etikett: PWM-klokke [MHz]
-      svar: ["2.625"]
+      svar: [ "2.625" ]
       normaliser: tall
       toleranse: 0.001
     - etikett: CPRD for 20 ms
-      svar: ["52500"]
+      svar: [ "52500" ]
       normaliser: tall
     - etikett: CDTY for 1,5 ms (heltall)
-      svar: ["3937", "3938"]
+      svar: [ "3937", "3938" ]
       normaliser: tall
     - etikett: CDTY for 2,1 ms (heltall)
-      svar: ["5512", "5513"]
+      svar: [ "5512", "5513" ]
       normaliser: tall
   forklaring: |
     $84/32 = 2{,}625$ MHz. $T = X\cdot\text{CPRD}/\text{MCK}$ gir $\text{CPRD} = 0{,}020\cdot 2\,625\,000 = 52\,500$.
@@ -60,15 +64,19 @@
   alternativer:
     - tekst: En NOR-port gjør PWM + DIR om til de to inngangene på DRV8871.
       riktig: true
+      hvorfor: Motor Shield v26 bruker en NOR-port for å lage IN1 og IN2 fra PWM og DIR.
     - tekst: Når PWM er lav, coaster motoren (fast decay).
       riktig: true
+      hvorfor: Med begge inngangene lave står DRV8871 i coast, og strømmen avtar raskt (fast decay).
     - tekst: Med slow decay ville motoren gitt mindre moment per duty cycle enn med fast decay.
       riktig: false
       hvorfor: Det er motsatt. Slow decay gir mer strøm og moment per duty cycle.
     - tekst: Strømbegrensningen er hardkodet til ca. 1,9 A.
       riktig: true
+      hvorfor: "Motor Shield-manualen: grensen er satt med en fast motstand på 33 kΩ."
     - tekst: MOTOR PWM kommer fra PB12 (PWMH0, periferi B).
       riktig: true
+      hvorfor: PWMH0 på PB12 er periferi B (Motor Shield-manualen).
   kilde: Motor Shield v26 kap. 3 og «About motor drivers»
 
 - id: T15-05
@@ -76,14 +84,18 @@
   niva: 1
   sporsmal: Hvordan bestemmer en kvadraturencoder rotasjonsretningen?
   alternativer:
-    - tekst: Ut fra om kanal A leder eller ligger etter kanal B (de er faseforskjøvet 90°)
+    - tekst: Om kanal A leder eller ligger etter kanal B
       riktig: true
-    - tekst: Ut fra pulsfrekvensen
+      hvorfor: Med A foran B går akselen én vei, med B foran A den andre.
+    - tekst: Om pulsfrekvensen øker eller minker over tid
       riktig: false
-    - tekst: Ut fra en egen retningskanal
+      hvorfor: Frekvensen sier noe om hastigheten, ikke om retningen.
+    - tekst: En egen retningskanal som er høy eller lav
       riktig: false
-    - tekst: Den kan ikke bestemme retning, bare hastighet
+      hvorfor: En kvadraturencoder har to kanaler (og ev. indeks). Retningen finnes fra faseforskjellen.
+    - tekst: Den kan ikke se retning, bare hastighet
       riktig: false
+      hvorfor: Det er nettopp den andre, faseforskjøvne kanalen som gjør retning mulig.
   kilde: Labmanual 3.8.1
 
 - id: T15-06
@@ -93,12 +105,16 @@
   pastander:
     - tekst: Motorens encoder i labben er inkrementell, så posisjonen må kalibreres ved oppstart.
       svar: true
+      hvorfor: En inkrementell encoder teller bare endringer, så nullpunktet må finnes ved oppstart, f.eks. ved å kjøre til endestopp.
     - tekst: På SAM3X brukes TC2 kanal 0 (TIOA6/TIOB6 på PC25/PC26) som maskinvaredekoder for encoderen.
       svar: true
+      hvorfor: TC2 kanal 0 kan kjøres i QDEC-modus, og TIOA6/TIOB6 ligger på PC25/PC26.
     - tekst: Reléspolen som driver solenoiden trenger ikke flyback-diode fordi releet er mekanisk.
       svar: false
+      hvorfor: Spolen er en induktans uansett. Når strømmen brytes, gir den en spenningstopp som kan ødelegge transistoren.
     - tekst: Arduino-pinne D4 er koblet til både PC26 og PA29 på Due, så PA29 må ikke brukes til noe annet.
       svar: true
+      hvorfor: To SAM3X-pinner deler samme fysiske Arduino-pinne. Brukes begge, kan de drive mot hverandre.
   kilde: Motor Shield v26 kap. 4, labforelesning 4
 
 - id: T15-07
@@ -106,14 +122,18 @@
   niva: 2
   sporsmal: Hvorfor bør PI-regulatoren kjøres fra en timer-interrupt i stedet for en løkke med `delay`?
   alternativer:
-    - tekst: I- og D-leddet forutsetter konstant, kjent samplingstid T. En løkke med delay gir varierende T.
+    - tekst: I- og D-leddet krever konstant samplingstid T.
       riktig: true
-    - tekst: Timeren gjør regulatoren raskere enn CPU-en
+      hvorfor: Løsningsforslagene i H24 og H25 sier dette. $T\sum e$ og $\Delta e/T$ blir feil hvis T varierer med resten av koden.
+    - tekst: Timeren lar regulatoren kjøre raskere enn CPU-klokken.
       riktig: false
-    - tekst: delay() fungerer ikke på ARM
+      hvorfor: Ingenting kjører raskere enn CPU-klokken. Poenget er jevn timing.
+    - tekst: delay() er ikke tilgjengelig på ARM-baserte MCU-er.
       riktig: false
-    - tekst: Fordi P-leddet trenger tidsstempel
+      hvorfor: Det finnes delay-funksjoner på ARM også. Problemet er at løkketiden varierer.
+    - tekst: P-leddet trenger et tidsstempel for å regne ut feilen.
       riktig: false
+      hvorfor: P-leddet bruker bare nåværende feil og avhenger ikke av T. Det er I- og D-leddet som trenger T.
   forklaring: Løsningsforslagene i H24 og H25 sier nettopp dette. $T\sum e$ og $\Delta e/T$ blir feil hvis T varierer.
   kilde: Eksamen H24, H25 (Canvas)
 
@@ -129,11 +149,11 @@
         return Kp * error + {{3}} * sum;
     }
   luker:
-    - valg: ["ref - meas", "meas - ref", "ref + meas", "ref * meas"]
+    - valg: [ "ref - meas", "meas - ref", "ref + meas", "ref * meas" ]
       riktig: 0
-    - valg: ["error", "T", "Kp", "ref"]
+    - valg: [ "error", "T", "Kp", "ref" ]
       riktig: 0
-    - valg: ["T * Ki", "Ki / T", "Kd / T", "Kp * Ki"]
+    - valg: [ "T * Ki", "Ki / T", "Kd / T", "Kp * Ki" ]
       riktig: 0
   forklaring: $u[n] = K_p e[n] + T K_i \sum e[i]$ (labmanual lign. 2). Man kan også integrere $T\cdot e$ direkte i sum og bruke bare $K_i$.
   kilde: Labmanual 3.8.3, eksamen H22
@@ -143,12 +163,16 @@
   niva: 2
   sporsmal: Hva er hensikten med anti-windup?
   alternativer:
-    - tekst: Hindre at integralleddet vokser ukontrollert mens pådraget er i metning, slik at man unngår stor oversving
+    - tekst: Hindre at integralet vokser under metning
       riktig: true
-    - tekst: Redusere støy i D-leddet
+      hvorfor: Når pådraget er mettet, hjelper ikke større integral. Uten anti-windup bygger det seg opp og gir stor oversving når feilen snur.
+    - tekst: Dempe støy som forsterkes av D-leddet
       riktig: false
-    - tekst: Øke båndbredden til regulatoren
+      hvorfor: Det gjøres med lavpassfilter på D-leddet, ikke med anti-windup.
+    - tekst: Øke båndbredden til den lukkede sløyfen
       riktig: false
-    - tekst: Hindre at encoderen teller feil
+      hvorfor: Anti-windup endrer ikke oppførselen i det lineære området, bare ved metning.
+    - tekst: Hindre at encoderen teller over og bytter fortegn
       riktig: false
+      hvorfor: Overflyt i telleren håndteres med riktig datatype og differanser, ikke med anti-windup.
   kilde: "[S] Standard reguleringsteknikk"

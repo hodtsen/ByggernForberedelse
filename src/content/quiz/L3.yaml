@@ -12,14 +12,18 @@
   niva: 1
   sporsmal: Hvorfor trenger MAX156 en klokke fra en timer?
   alternativer:
-    - tekst: Den har ingen intern oscillator. SAR-konverteringen klokkes av CLK-pinnen (0,5–5 MHz).
+    - tekst: Den har ingen intern oscillator til SAR-konverteringen.
       riktig: true
-    - tekst: For å synkronisere med SPI-bussen
+      hvorfor: SAR-konverteringen skritter fram én bit per klokkeperiode på CLK-pinnen (0,5–5 MHz).
+    - tekst: Klokken synkroniserer MAX156 med SPI-overføringene fra MCU-en.
       riktig: false
-    - tekst: For å lage referansespenningen
+      hvorfor: MAX156 sitter på den parallelle minnebussen, ikke på SPI.
+    - tekst: Klokken brukes til å lage referansespenningen.
       riktig: false
-    - tekst: Klokken bestemmer hvilken kanal som leses
+      hvorfor: Referansen er en analog spenning (intern eller ekstern), ikke noe som lages av klokken.
+    - tekst: Klokkefrekvensen velger hvilken kanal som leses.
       riktig: false
+      hvorfor: Kanalen velges med konfigurasjonsbyten som skrives til ADC-en.
   kilde: Labmanual 3.3.3, MAX156-datablad
 
 - id: L3-03
@@ -27,14 +31,18 @@
   niva: 2
   sporsmal: Du leser de fire kanalene i en løkke `for(i=0;i<4;i++) ch[i] = *adc;`, men alle fire får samme verdi. Hva er den mest sannsynlige feilen?
   alternativer:
-    - tekst: Pekeren mangler `volatile`, så kompilatoren gjør bare én lesing
+    - tekst: Pekeren mangler volatile, så det skjer bare én lesing
       riktig: true
-    - tekst: ADC-en har bare én kanal
+      hvorfor: Kompilatoren antar at samme adresse gir samme verdi og gjenbruker den første lesingen.
+    - tekst: ADC-klokken fra timeren er for rask
       riktig: false
-    - tekst: OCR3A er for stor
+      hvorfor: For rask klokke gir feil eller støyete verdier, men ikke fire eksakt like.
+    - tekst: SRAM og ADC er dekodet til samme adresse og overlapper
       riktig: false
-    - tekst: SRAM og ADC har samme adresse
+      hvorfor: Da ville begge drevet databussen, og du ville fått tilfeldige verdier, ikke fire like.
+    - tekst: Konverteringen er ikke ferdig før lesingen
       riktig: false
+      hvorfor: Det gir gamle eller uferdige data, men hver RD-puls gir fortsatt en ny kanal.
   kilde: Labmanual 3.3.5
 
 - id: L3-04
@@ -43,15 +51,15 @@
   sporsmal: MAX156 bruker intern referanse 2,5 V (8 bit, unipolar). Fyll inn.
   felter:
     - etikett: LSB [mV] (1 desimal)
-      svar: ["9.8"]
+      svar: [ "9.8" ]
       normaliser: tall
       toleranse: 0.05
     - etikett: Kode ved 1,0 V (heltall)
-      svar: ["102"]
+      svar: [ "102" ]
       normaliser: tall
       toleranse: 1
     - etikett: Kode ved 3,0 V (heltall)
-      svar: ["255"]
+      svar: [ "255" ]
       normaliser: tall
   forklaring: LSB = 2,5/256 ≈ 9,77 mV. 1,0 V gir 1,0/2,5·256 = 102,4, altså kode 102. 3,0 V > Vref gir metning, kode 255. Derfor er referansevalget viktig for joysticken (1–4 V).
   kilde: "[U] etter T09"
@@ -63,10 +71,14 @@
   pastander:
     - tekst: MAX156 sine datalinjer kobles direkte til PORTA, ikke via latchen.
       svar: true
+      hvorfor: Datalinjene er bussen PA0–PA7. Latchen holder bare adressebyten, så ADC-en leser og skriver data direkte på PORTA.
     - tekst: Joysticken på IO-kortet gir 0–5 V på JOY_X og JOY_Y.
       svar: false
+      hvorfor: Joysticken gir ca. 1–4 V (beskyttet med motstander). Det er touch-signalene som går 0–5 V.
     - tekst: Joystick-knappen kobler til GND ved trykk, så den trenger pull-up.
       svar: true
+      hvorfor: Knappen kobler bare til GND. Uten pull-up flyter inngangen når knappen ikke er trykket.
     - tekst: Touch-signalene er lavpassfiltrert PWM og kan ha ripple.
       svar: true
+      hvorfor: Touch-verdiene kommer som PWM fra AVR128DA64 gjennom et lavpassfilter, så litt rippel er normalt.
   kilde: User-I/O board-manual, labmanual 3.3

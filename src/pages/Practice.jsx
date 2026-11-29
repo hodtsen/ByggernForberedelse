@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { allQuestions, questionById, chapters, chapterById, chapterOfQuestion, QUESTION_TYPE_NAMES, chapterPath } from '../lib/content.js';
-import { useProgress } from '../lib/progress.js';
+import { useProgress, progress } from '../lib/progress.js';
 import PracticeQuestion from '../components/quiz/PracticeQuestion.jsx';
 import { GENERATORS } from '../generators/index.js';
 import { randomSeed } from '../lib/rng.js';
@@ -16,17 +16,20 @@ function Bank() {
   const niva = sp.get('niva') || '';
   const status = sp.get('status') || '';
   const page = Number(sp.get('side') || 1);
+  // Listen fryses når filtrene endres, så et spørsmål ikke forsvinner mens du leser forklaringen.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const snapshot = useMemo(() => progress.get().quiz, [kap, type, niva, status]);
   const set = (k, v) => { const n = new URLSearchParams(sp); if (v) n.set(k, v); else n.delete(k); n.delete('side'); n.delete('q'); setSp(n, { replace: true }); };
   const list = useMemo(() => allQuestions.filter((q) => {
     if (kap && chapterOfQuestion(q.id) !== kap) return false;
     if (type && q.type !== type) return false;
     if (niva && String(q.niva) !== niva) return false;
-    const r = p.quiz[q.id];
+    const r = snapshot[q.id];
     if (status === 'ny' && r) return false;
     if (status === 'feil' && !(r && r.siste < 0.999)) return false;
     if (status === 'riktig' && !(r && r.best >= 0.999)) return false;
     return true;
-  }), [kap, type, niva, status, p.quiz]);
+  }), [kap, type, niva, status, snapshot]);
   const pages = Math.max(1, Math.ceil(list.length / PAGE));
   const cur = Math.min(page, pages);
   const shown = list.slice((cur - 1) * PAGE, cur * PAGE);
@@ -76,7 +79,9 @@ function Bank() {
         </label>
         <button type="button" className="btn" onClick={random} disabled={!list.length}>Tilfeldig spørsmål</button>
       </div>
-      <p className="muted">{list.length} spørsmål{list.length > PAGE ? `, side ${cur} av ${pages}` : ''}.</p>
+      <p className="muted">{list.length} spørsmål{list.length > PAGE ? `, side ${cur} av ${pages}` : ''}.
+        {kap && chapterById[kap] && <> <Link to={chapterPath(kap)}>Les {kap} {chapterById[kap].tittel}</Link></>}
+      </p>
       {list.length === 0 && <p>Ingen spørsmål passer filtrene. Fjern ett av dem for å se flere.</p>}
       {shown.map((q, i) => <PracticeQuestion key={q.id} q={q} index={(cur - 1) * PAGE + i + 1} total={list.length} showId />)}
       {pages > 1 && (
@@ -94,7 +99,7 @@ function Generators() {
   const [sp, setSp] = useSearchParams();
   const name = sp.get('gen') || 'spi';
   const [seed, setSeed] = useState(() => randomSeed());
-  const q = useMemo(() => ({ id: `gen-${name}-${seed}`, type: 'gen', generator: name, params: { seed }, niva: 2, kilde: 'Generert oppgave' }), [name, seed]);
+  const q = useMemo(() => ({ id: `gen-${name}-${seed}`, type: 'gen', generator: name, params: { seed }, niva: 2, kilde: 'Generert oppgave', kapittel: GENERATORS[name].kapittel }), [name, seed]);
   return (
     <div className="gen-layout">
       <ul className="gen-list" role="tablist" aria-label="Generatorer">
