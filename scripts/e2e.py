@@ -1,7 +1,7 @@
 """Interaksjonstest i Chrome: quiz, figur-luker, generator, kodeoppgave, eksamen, søk og fremdrift."""
 import os, re
 from playwright.sync_api import sync_playwright
-B = os.environ.get('BASE', 'http://localhost:4173/ByggernForberedelse/') + '#'
+B = os.environ.get('BASE', 'http://localhost:4173/') + '#'
 ok, bad = [], []
 def check(name, cond, info=''):
     (ok if cond else bad).append(f'{name} {info}'.strip())
