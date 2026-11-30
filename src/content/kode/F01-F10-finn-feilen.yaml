@@ -266,7 +266,7 @@
   lab: [L4, L5]
   oppgave: |
     Etter at CAN ble lagt til, gir `io_read_buttons()` av og til tull. MCP2515 bruker samme SPI-buss. Finn feilen.
-  hint: Hvem driver MISO når begge CS-linjene er lave?
+  hint: Hvem driver MISO når begge /CS-linjene er lave?
   startkode: |
     #include <avr/io.h>
     #include <stdint.h>
@@ -319,9 +319,9 @@
     }
   forklaring: |
     **Feil:** `can_status()` lar CAN_CS stå lav. Ved neste `io_read_buttons()` er **to slaver valgt samtidig**. Begge driver MISO (konflikt), og MCP2515 tolker også IO-kommandoen. IO-manualen advarer mot nettopp dette.
-    **Rett:** hver funksjon skal frigjøre CS når transaksjonen er ferdig. Gjør det i ett lag (`spi_select`/`spi_deselect`), så det ikke kan glemmes. En READ STATUS-instruksjon avsluttes av at /CS går høy.
+    **Rett:** hver funksjon skal frigjøre /CS når transaksjonen er ferdig. Gjør det i ett lag (`spi_select`/`spi_deselect`), så det ikke kan glemmes. En READ STATUS-instruksjon avsluttes av at /CS går høy.
   rubrikk:
-    - { punkt: "Finner CS som ikke frigjøres", poeng: 5 }
+    - { punkt: "Finner /CS som ikke frigjøres", poeng: 5 }
     - { punkt: "Forklarer MISO-konflikt og feiltolkning", poeng: 5 }
   dokumenter: [{ dok: ioboard, kap: "3" }]
 

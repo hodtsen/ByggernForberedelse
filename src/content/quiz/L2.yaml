@@ -14,7 +14,7 @@
       hvorfor: Dataene går ikke gjennom latchen. Den holder bare den lave adressebyten.
     - tekst: Mellomlagre data som skal skrives til SRAM
       riktig: false
-      hvorfor: Dataene ligger på PA0–PA7 under WR-pulsen og går rett til SRAM-en.
+      hvorfor: Dataene ligger på PA0–PA7 under /WR-pulsen og går rett til SRAM-en.
   kilde: Labmanual 3.2.4
 
 - id: L2-02

@@ -139,10 +139,10 @@
       hvorfor: MAX156 har ingen intern oscillator. I labben lages klokken med en timerutgang på ATmega162.
     - tekst: Den kobles på minnebussen og trenger bare chip select fra adressedekoderen, ingen adresselinjer.
       riktig: true
-      hvorfor: Kanal og modus velges med en konfigurasjonsbyte på databussen, så den trenger bare CS, RD og WR.
-    - tekst: Resultatene for flere kanaler leses med påfølgende RD-pulser.
+      hvorfor: Kanal og modus velges med en konfigurasjonsbyte på databussen, så den trenger bare /CS, /RD og /WR.
+    - tekst: Resultatene for flere kanaler leses med påfølgende /RD-pulser.
       riktig: true
-      hvorfor: Etter konverteringen leses kanalene ut én og én med hver sin RD-puls.
+      hvorfor: Etter konverteringen leses kanalene ut én og én med hver sin /RD-puls.
     - tekst: Den har 12-bit oppløsning.
       riktig: false
       hvorfor: 8 bit.

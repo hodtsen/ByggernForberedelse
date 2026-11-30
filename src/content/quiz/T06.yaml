@@ -56,7 +56,7 @@
     - etikett: IMU størrelse (kB)
       svar: [ "8", "8.192" ]
       normaliser: tall
-  forklaring: Én fast bit (A15) gir 15 frie bit og 32 kB. Tre faste bit gir 13 frie bit og 8 kB. 0x0000–0x3FFF dekkes ikke av noen CS (ledig, og inneholder det interne området 0x0000–0x04FF).
+  forklaring: Én fast bit (A15) gir 15 frie bit og 32 kB. Tre faste bit gir 13 frie bit og 8 kB. 0x0000–0x3FFF dekkes ikke av noen /CS (ledig, og inneholder det interne området 0x0000–0x04FF).
   kilde: Eksamen H24 oppg. 1 (Canvas)
 
 - id: T06-03
@@ -83,7 +83,7 @@
     - etikett: AVR/ledig slutt
       svar: [ "0x1FFF" ]
       normaliser: hex
-  forklaring: ADC har tre faste bit (001x…) og starter på 0x2000 med 8 kB. LCD har to faste bit (01x…) og dekker 0x4000–0x7FFF. Under 0x2000 er det ingen CS.
+  forklaring: ADC har tre faste bit (001x…) og starter på 0x2000 med 8 kB. LCD har to faste bit (01x…) og dekker 0x4000–0x7FFF. Under 0x2000 er det ingen /CS.
   kilde: Eksamen H23 oppg. 3 (Canvas)
 
 - id: T06-04
@@ -91,9 +91,9 @@
   niva: 1
   sporsmal: Kryss av alle sanne påstander om minne og busser.
   alternativer:
-    - tekst: Kontrollbussen i ATmega162 sitt eksterne bussgrensesnitt består av RD, WR og ALE.
+    - tekst: Kontrollbussen i ATmega162 sitt eksterne bussgrensesnitt består av /RD, /WR og ALE.
       riktig: true
-      hvorfor: Det er de tre styresignalene XMEM bruker (RD på PD7, WR på PD6, ALE på PE1).
+      hvorfor: Det er de tre styresignalene XMEM bruker (/RD på PD7, /WR på PD6, ALE på PE1).
     - tekst: Bredden på adressebussen gjenspeiler størrelsen på adresserommet for MCU-er med lineær adressering.
       riktig: true
       hvorfor: Med n adresselinjer kan $2^n$ adresser nås. 16 linjer gir 64 KiB.
@@ -127,7 +127,7 @@
       hvorfor: Det er adressedekoderens jobb, ut fra de høye adressebitene.
     - tekst: Mellomlagre data til SRAM-en er klar til å skrive.
       riktig: false
-      hvorfor: Det er WR-pulsens timing som sørger for at SRAM-en får dataene. Latchen holder bare adressen.
+      hvorfor: Det er /WR-pulsens timing som sørger for at SRAM-en får dataene. Latchen holder bare adressen.
   kilde: Labmanual 3.2.4
 
 - id: T06-06
@@ -207,7 +207,7 @@
       hvorfor: ADC-en ligger i det eksterne dataområdet (fra 0x1000), ikke i Flash.
     - tekst: Fordi volatile gjør at ADC-en starter en ny konvertering.
       riktig: false
-      hvorfor: Det er buss-signalene (WR/RD) mot adressen som styrer ADC-en. volatile sørger bare for at tilgangen faktisk skjer.
+      hvorfor: Det er buss-signalene (/WR og /RD) mot adressen som styrer ADC-en. volatile sørger bare for at tilgangen faktisk skjer.
     - tekst: Det trengs bare på ARM, fordi avr-gcc ikke optimaliserer slik.
       riktig: false
       hvorfor: avr-gcc optimaliserer like aggressivt, f.eks. med -Os. volatile trengs på begge.

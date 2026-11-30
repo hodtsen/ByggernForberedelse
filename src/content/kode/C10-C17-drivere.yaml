@@ -124,7 +124,7 @@
         return 0;
     }
   forklaring: |
-    - Instruksjonsbytene følger DS21801G tabell 12-1. Hver instruksjon er én CS-lav-periode.
+    - Instruksjonsbytene følger DS21801G tabell 12-1. Hver instruksjon er én /CS-lav-periode.
     - **RTS:** 0x80 | (1 << n) gir 0x81, 0x82 og 0x84 (0x87 sender alle).
     - **Selvtesten** (labforelesning 3): etter RESET skal OPMOD i CANSTAT[7:5] være 100. Gir den noe annet, er SPI-koblingen eller modusen feil.
     - **BIT MODIFY** med maske 0xE0 endrer bare REQOP[7:5] i CANCTRL.
@@ -147,7 +147,7 @@
   teori: [ T10, T09 ]
   lab: [ L4 ]
   oppgave: |
-    En **MCP3004** (4 kanaler, 10 bit, SPI mode 0,0) er koblet til ATmega162 (F_CPU = 6,5536 MHz) med CS på **PB4 (SS)**.
+    En **MCP3004** (4 kanaler, 10 bit, SPI mode 0,0) er koblet til ATmega162 (F_CPU = 6,5536 MHz) med /CS på **PB4 (/SS)**.
     1. `SPI_Init()`: master, mode 0, $f_{osc}/4$.
     2. `SPI_Transfer(data)`.
     3. `MCP3004_Read(ch)`: single-ended måling på kanal 0–3. Returner 0xFFFF ved ugyldig kanal.
@@ -198,14 +198,14 @@
   alternativer: |
     - Differensiell måling: SGL/DIFF = 0.
     - Samle flere kanaler i én funksjon som fyller en tabell.
-    - En annen pinne som CS, men husk at PB4 (SS) da fortsatt må være utgang.
+    - En annen pinne som /CS, men husk at PB4 (/SS) da fortsatt må være utgang.
   rubrikk:
     - { punkt: "Pinneretning og /CS høy ved init", poeng: 3 }
     - { punkt: "SPCR/SPSR gir master, mode 0, fosc/4", poeng: 3 }
     - { punkt: "SPI_Transfer med SPDR og SPIF", poeng: 3 }
     - { punkt: "Riktig kommandosekvens (0x01, SGL|ch<<4, 0x00)", poeng: 4 }
     - { punkt: "Maskering og sammensetting av 10 bit", poeng: 2 }
-    - { punkt: "CS-håndtering og kanalvalidering", poeng: 2 }
+    - { punkt: "/CS-håndtering og kanalvalidering", poeng: 2 }
   dokumenter: [ { dok: atmega162, side: 162 }, { dok: atmega162, side: 163 }, { dok: eksamen-h25, oppg: 11 } ]
 
 - id: C12

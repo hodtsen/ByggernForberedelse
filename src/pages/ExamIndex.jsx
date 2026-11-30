@@ -3,6 +3,7 @@ import { eksamen } from '../lib/content.js';
 import { useProgress } from '../lib/progress.js';
 import { randomSeed } from '../lib/rng.js';
 import { fmtNum } from '../lib/answers.js';
+import { MdInline } from '../components/Markdown.jsx';
 
 // Første setning, uten å dele på forkortelser som «f.eks.».
 const firstSentence = (t) => t.split(/(?<!\b(?:f\.eks|bl\.a|ca|dvs|evt|osv)\.)(?<=[.!?])\s+(?=[A-ZÆØÅ])/)[0];
@@ -26,7 +27,7 @@ export default function ExamIndex() {
               <div className="exam-main">
                 <h2>{e.tittel}</h2>
                 <p className="muted">Inspirert av {e.inspirert_av}. {e.oppgaver.length} oppgaver.</p>
-                <p>{firstSentence(e.designcase).replace(/\*\*/g, '')}</p>
+                <p><MdInline>{firstSentence(e.designcase)}</MdInline></p>
               </div>
               <div className="exam-side">
                 {best != null ? <p>Beste resultat: <strong>{fmtNum(best, 1)} av 100</strong> ({att.length} forsøk)</p> : <p className="muted">Ikke tatt ennå</p>}

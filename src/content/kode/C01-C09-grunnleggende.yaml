@@ -480,7 +480,7 @@
   oppgave: |
     Skriv en SPI-driver for ATmega162 som master, mode 0, $f_{osc}/16$. Tre slaver har aktiv lave chip select:
 
-    | Slave | CS-pinne |
+    | Slave | /CS-pinne |
     |---|---|
     | `SLAVE_IO` | PB4 |
     | `SLAVE_OLED` | PB3 |
@@ -538,7 +538,7 @@
         return SPDR;                                  /* lesing (etter SPSR) nullstiller SPIF */
     }
   forklaring: |
-    - SPI-pinner (DS162): PB4 = SS, PB5 = MOSI, PB6 = MISO og PB7 = SCK. Som master må SS være utgang, eller holdes høy. Ellers kan MSTR nullstilles (s. 162–163).
+    - SPI-pinner (DS162): PB4 = /SS, PB5 = MOSI, PB6 = MISO og PB7 = SCK. Som master må /SS være utgang, eller holdes høy. Ellers kan MSTR nullstilles (s. 162–163).
     - SPCR: SPE (på), MSTR (master), CPOL = CPHA = 0 (mode 0). SPR1:0 = 01 med SPI2X = 0 gir $f_{osc}/16$ ≈ 307 kHz (tabell 68 s. 163).
     - SPIF settes når overføringen er ferdig, og nullstilles ved å lese SPSR og så SPDR (s. 164).
     - `spi_select` deaktiverer alltid alle først, slik at MISO aldri drives av to slaver.
@@ -547,7 +547,7 @@
     - Slave-tabell med port/pinne-par i stedet for switch.
     - Høyere klokke for OLED og lavere for IO-board (40 µs/2 µs-krav).
   rubrikk:
-    - { punkt: "Riktige pinneretninger inkl. SS som utgang", poeng: 2 }
+    - { punkt: "Riktige pinneretninger inkl. /SS som utgang", poeng: 2 }
     - { punkt: "SPCR med SPE, MSTR og riktig klokkedeling", poeng: 3 }
     - { punkt: "Alle /CS høye ved init", poeng: 1 }
     - { punkt: "select deaktiverer de andre", poeng: 2 }

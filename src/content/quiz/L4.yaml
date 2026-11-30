@@ -1,7 +1,7 @@
 - id: L4-01
   type: mc
   niva: 1
-  sporsmal: Hvorfor er det farlig å ha IO_CS og CS til MCP2515 lave samtidig?
+  sporsmal: Hvorfor er det farlig å ha IO_CS og /CS til MCP2515 lave samtidig?
   alternativer:
     - tekst: Begge kan drive MISO samtidig og gi busskonflikt
       riktig: true

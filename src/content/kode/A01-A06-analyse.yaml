@@ -129,7 +129,7 @@
     - etikett: Enhet som velges
       svar: ["SRAM"]
       normaliser: tekst
-    - etikett: Kontrollsignal som pulser (RD/WR)
+    - etikett: Kontrollsignal som pulser (/RD eller /WR)
       svar: ["WR", "/WR"]
       normaliser: tekst
   forklaring: |

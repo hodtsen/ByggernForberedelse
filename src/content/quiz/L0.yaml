@@ -86,7 +86,7 @@
     - venstre: MCP2551 ↔ MCP2562
       hoyre: CANH/CANL (differensielt)
     - venstre: ATmega162 ↔ SRAM/ADC
-      hoyre: Multiplekset parallellbuss med ALE, /RD, /WR
+      hoyre: Multiplekset parallellbuss med ALE og lese-/skrivestrober
     - venstre: Node 1 ↔ PC
       hoyre: RS-232
     - venstre: Node 2 ↔ PC

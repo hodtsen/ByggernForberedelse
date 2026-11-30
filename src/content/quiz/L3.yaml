@@ -42,7 +42,7 @@
       hvorfor: Da ville begge drevet databussen, og du ville fått tilfeldige verdier, ikke fire like.
     - tekst: Konverteringen er ikke ferdig før lesingen
       riktig: false
-      hvorfor: Det gir gamle eller uferdige data, men hver RD-puls gir fortsatt en ny kanal.
+      hvorfor: Det gir gamle eller uferdige data, men hver /RD-puls gir fortsatt en ny kanal.
   kilde: Labmanual 3.3.5
 
 - id: L3-04

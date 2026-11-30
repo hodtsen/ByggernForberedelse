@@ -3,7 +3,7 @@ id: sett-1
 tittel: Øvingseksamen 1 – Sensornode
 inspirert_av: H25
 beskrivelse: 'Struktur som H25: del 1 er oppgaver i fast format (49 poeng), del 2 er et designcase med tre kodeoppgaver à 17 poeng (51 poeng). Ingen tidsbegrensning. Bruk databladene i dokumentbiblioteket slik du får dem som vedlegg på eksamen.'
-designcase: En sensornode basert på **ATmega162 (F_CPU = 6,5536 MHz)** skal måle trykk med en **MCP3004** SPI-ADC (4 kanaler, CS på PB4) og temperatur med en **MAX6666**. MAX6666 gir et PWM-signal på ICP3 (PD3), der $T = 235 - 400\,t_1/t_2$. Målingene skal sendes over CAN hver 100 ms. Funksjonene `can_init()` og `can_send()` er gitt. Pseudokode godtas hvis logikken er entydig, men bruk riktige registernavn fra databladet.
+designcase: En sensornode basert på **ATmega162 (F_CPU = 6,5536 MHz)** skal måle trykk med en **MCP3004** SPI-ADC (4 kanaler, /CS på PB4) og temperatur med en **MAX6666**. MAX6666 gir et PWM-signal på ICP3 (PD3), der $T = 235 - 400\,t_1/t_2$. Målingene skal sendes over CAN hver 100 ms. Funksjonene `can_init()` og `can_send()` er gitt. Pseudokode godtas hvis logikken er entydig, men bruk riktige registernavn fra databladet.
 oppgaver:
 - nr: 1
   tittel: Flervalg – blandet

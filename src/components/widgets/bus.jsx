@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Frame, Slider, Choice, Stat, Stats, Controls, TextIn, NumberInput } from './ui.jsx';
+import { Frame, sig, Slider, Choice, Stat, Stats, Controls, TextIn, NumberInput } from './ui.jsx';
 import { fmtNum } from '../../lib/answers.js';
 import { waveSvg } from '../../generators/svg.js';
 
@@ -52,9 +52,9 @@ export function Xmem() {
           {adr >= 0x2000 && <p className="warn">Med 12-bit buss ignoreres A12–A15. {h4(adr)} gir samme bussadresse som {h4(0x1000 + bus)} (speiling).</p>}
           <div className="wave-wrap" dangerouslySetInnerHTML={{ __html: svg }} />
           <div className="steps" role="group" aria-label="Faser">
-            {PH.map((p, i) => <button key={p.t} type="button" className={`seg-btn${ph === i ? ' on' : ''}`} onClick={() => setPh(i)}>{i + 1}. {p.t}</button>)}
+            {PH.map((p, i) => <button key={p.t} type="button" className={`seg-btn${ph === i ? ' on' : ''}`} onClick={() => setPh(i)}>{i + 1}. {sig(p.t)}</button>)}
           </div>
-          <p aria-live="polite">{PH[ph].d}</p>
+          <p aria-live="polite">{sig(PH[ph].d)}</p>
         </>
       )}
     </Frame>

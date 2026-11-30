@@ -1,11 +1,27 @@
 import { useId } from 'react';
 
+// Tekst med aktiv-lave signaler (/SS, /WR …) vist med strek over, som i kapitteltekstene.
+const SIG = /(^|[^\w/])\/(SS|CS|WR|RD|INT|OE|WE|CE|RESET|RST|IRQ|EN)(?![\w])/g;
+export function sig(text) {
+  if (typeof text !== 'string' || !text.includes('/')) return text;
+  const out = [];
+  let last = 0;
+  for (const m of text.matchAll(SIG)) {
+    const start = m.index + m[1].length;
+    if (start > last) out.push(text.slice(last, start));
+    out.push(<span key={start} className="ovl" title="Aktiv lav">{m[2]}</span>);
+    last = start + 1 + m[2].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
 export function Frame({ title, children, note, className = '' }) {
   return (
     <figure className={`widget ${className}`}>
       <figcaption className="widget-title">{title}</figcaption>
       <div className="widget-body">{children}</div>
-      {note && <p className="widget-note">{note}</p>}
+      {note && <p className="widget-note">{sig(note)}</p>}
     </figure>
   );
 }

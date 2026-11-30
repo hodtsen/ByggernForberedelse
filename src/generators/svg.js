@@ -1,6 +1,8 @@
 // Felles SVG-tegning av digitale signaler (logikkanalysator-stil).
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// /SS, /WR … som tspan med strek over (aktiv lav).
+const sigSvg = (t) => esc(t).replace(/(^|[^\w/])\/(SS|CS|WR|RD|INT|OE|WE|CE)(?![\w])/g, '$1<tspan class="ovl">$2</tspan>');
 
 // channels: [{ name, segs: [{ t0, t1, v: 0|1|'z'|'x' }] }], edges: [t…] (hjelpelinjer)
 export function waveSvg({ channels, tmax, edges = [], marks = [], width = 760, rowH = 50, labelW = 74, title }) {
@@ -9,11 +11,11 @@ export function waveSvg({ channels, tmax, edges = [], marks = [], width = 760, r
   const H = rowH * channels.length + 20;
   let s = `<svg viewBox="0 0 ${width} ${H}" class="wave" role="img" aria-label="${esc(title || 'Bølgeform')}">`;
   for (const t of edges) s += `<line x1="${X(t)}" y1="6" x2="${X(t)}" y2="${H - 8}" class="wave-grid"/>`;
-  for (const m of marks) s += `<line x1="${X(m.t)}" y1="6" x2="${X(m.t)}" y2="${H - 8}" class="wave-mark"/>${m.label ? `<text x="${X(m.t) + 3}" y="14" class="wave-mark-text">${esc(m.label)}</text>` : ''}`;
+  for (const m of marks) s += `<line x1="${X(m.t)}" y1="6" x2="${X(m.t)}" y2="${H - 8}" class="wave-mark"/>${m.label ? `<text x="${X(m.t) + 3}" y="14" class="wave-mark-text">${sigSvg(m.label)}</text>` : ''}`;
   channels.forEach((ch, r) => {
     const yc = 16 + r * rowH + rowH / 2 - 6;
     const yh = yc - 13, yl = yc + 13;
-    s += `<text x="8" y="${yc + 4}" class="wave-name">${ch.name.startsWith('/') ? `<tspan class="ovl">${esc(ch.name.slice(1))}</tspan>` : esc(ch.name)}</text>`;
+    s += `<text x="8" y="${yc + 4}" class="wave-name">${ch.name.startsWith('/') ? sigSvg(ch.name) : esc(ch.name)}</text>`;
     let d = '';
     let last = null;
     for (const g of ch.segs) {
