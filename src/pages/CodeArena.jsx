@@ -19,7 +19,7 @@ export default function CodeArena() {
     <div className="page">
       <header className="page-head">
         <h1>Kodearena</h1>
-        <p className="lead">{kode.length} oppgaver i C for ATmega162 og SAM3X: skriv drivere, finn feilen og analyser kode. Alle fasitene er kompilert med avr-gcc og arm-none-eabi-gcc. Koden din kjøres ikke i nettleseren. Du sammenligner med fasiten og vurderer deg selv med rubrikken, slik eksamen rettes.</p>
+        <p className="lead">{kode.length} oppgaver i C for ATmega162 og SAM3X: skriv drivere, finn feilen og analyser kode. Alle fasitene er kompilert med avr-gcc og arm-none-eabi-gcc. Koden din kjøres ikke i nettleseren. Når du er ferdig, leser du den kommenterte fasiten og vurderer deg selv med rubrikken, slik eksamen rettes.</p>
         <p className="muted">{done} av {kode.length} er markert som ferdige.</p>
       </header>
       <div className="filters">

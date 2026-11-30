@@ -78,7 +78,7 @@ function Write({ k }) {
   const p = useProgress();
   const saved = p.kode[k.id] || {};
   const [code, setCode] = useState(saved.kode ?? k.startkode);
-  const [view, setView] = useState(null); // null | 'fasit' | 'diff'
+  const [view, setView] = useState(null); // null | 'fasit' | 'diff' (diff bare for finn-feilen)
   const [hint, setHint] = useState(false);
   const timer = useRef(null);
   useEffect(() => { setCode(saved.kode ?? k.startkode); setView(null); setHint(false); }, [k.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -108,14 +108,17 @@ function Write({ k }) {
       <Editor value={code} onChange={onChange} label="Kodeeditor" />
       <div className="row-gap editor-actions">
         <button type="button" className={`btn${view === 'fasit' ? ' on' : ''}`} onClick={() => setView(view === 'fasit' ? null : 'fasit')} aria-pressed={view === 'fasit'}>{view === 'fasit' ? 'Skjul fasit' : 'Vis fasit'}</button>
-        <button type="button" className={`btn${view === 'diff' ? ' on' : ''}`} onClick={() => setView(view === 'diff' ? null : 'diff')} aria-pressed={view === 'diff'}>Sammenlign med fasit</button>
+        {k.type === 'finnfeil' && (
+          <button type="button" className={`btn${view === 'diff' ? ' on' : ''}`} onClick={() => setView(view === 'diff' ? null : 'diff')} aria-pressed={view === 'diff'}>Vis hva som er rettet</button>
+        )}
         <ConfirmButton className="btn btn-ghost" label="Tilbakestill til startkode" when={code !== k.startkode}
           question="Koden din erstattes med startkoden." confirmLabel="Tilbakestill" onConfirm={reset} />
       </div>
-      {view === 'diff' && <DiffView mine={code} fasit={k.fasit} />}
+      {view === 'diff' && k.type === 'finnfeil' && <DiffView mine={k.startkode} fasit={k.fasit} note="Endringene fra den opprinnelige koden til fasiten: − er fjernet, + er lagt til. Sammenlign med det du selv rettet." />}
       {view === 'fasit' && (
         <section className="solution">
-          <CodeBlock code={k.fasit.replace(/\n$/, '')} lang="c" title="Fasit (kompilert)" />
+          {k.type !== 'finnfeil' && <p className="muted">Les fasiten og kommentarene, og sammenlign med din egen løsning. Det finnes ofte flere riktige måter å skrive den på. Vurder deg selv med punktene under.</p>}
+          <CodeBlock code={k.fasit.replace(/\n$/, '')} lang="c" title={k.type === 'finnfeil' ? 'Rettet kode (kompilert)' : 'Fasit med kommentarer (kompilert)'} />
           <h2>Forklaring</h2>
           <Md>{k.forklaring}</Md>
           {k.alternativer && <><h2>Alternative løsninger</h2><Md>{k.alternativer}</Md></>}

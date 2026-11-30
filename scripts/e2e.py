@@ -53,13 +53,17 @@ with sync_playwright() as p:
     check('kode autosave', '// test' in (st.get('kode', {}).get('C02', {}).get('kode') or ''))
     pg.get_by_role('button', name='Vis fasit').click(); pg.wait_for_timeout(500)
     check('fasit vises', pg.locator('.solution').count() > 0)
-    pg.get_by_role('button', name='Sammenlign med fasit').click(); pg.wait_for_timeout(500)
-    check('diff vises', pg.locator('.diff .d-add, .diff .d-del').count() > 0)
+    check('fasit har kommentarer', '/*' in pg.locator('.solution .codeblock').first.inner_text() or '//' in pg.locator('.solution .codeblock').first.inner_text())
+    check('ingen kodesammenligning på skriveoppgaver', pg.get_by_role('button', name='Vis hva som er rettet').count() == 0)
     boxes = pg.locator('.rubric input[type=checkbox]')
     for i in range(boxes.count()): boxes.nth(i).check()
     check('rubrikk sum', '100' in pg.locator('.rub-sum').inner_text() or 'av' in pg.locator('.rub-sum').inner_text(), pg.locator('.rub-sum').inner_text())
     pg.get_by_role('button', name='Tilbakestill til startkode').click(); pg.get_by_role('button', name='Tilbakestill', exact=True).click(); pg.wait_for_timeout(300)
     check('tilbakestill', '// test' not in pg.locator('.cm-content').first.inner_text())
+
+    pg.goto(B + '/kode/F01'); pg.wait_for_timeout(1500)
+    pg.get_by_role('button', name='Vis hva som er rettet').click(); pg.wait_for_timeout(500)
+    check('finn-feilen viser rettelser', pg.locator('.diff .d-add, .diff .d-del').count() > 0)
 
     # 5) Eksamen: start, svar på første, lever, vurder, resultat
     pg.goto(B + '/eksamen/sett-2'); pg.wait_for_timeout(1200)

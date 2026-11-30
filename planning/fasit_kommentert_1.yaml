@@ -1,0 +1,263 @@
+# Kommenterte fasiter (Fase 4, etter tilbakemelding). Koden er uendret, bare kommentarer er lagt til.
+# Kontrolleres med scripts/check_fasit_kommentarer.py (samme kode uten kommentarer + kompilering).
+C01: |
+  #include <stdint.h>
+
+  /* Alle fire funksjonene bygger en maske der bare bit n er satt: (1u << n).
+   * Casten til uint8_t gjør masken 8 bit bred, så den passer til registeret. */
+
+  /* OR med masken: bit n blir 1, de andre bitene er uendret. */
+  uint8_t set_bit(uint8_t reg, uint8_t n)    { return reg | (uint8_t)(1u << n); }
+
+  /* AND med invertert maske (~): bit n blir 0, de andre er uendret. */
+  uint8_t clear_bit(uint8_t reg, uint8_t n)  { return reg & (uint8_t)~(1u << n); }
+
+  /* XOR med masken: bit n snus, de andre er uendret. */
+  uint8_t toggle_bit(uint8_t reg, uint8_t n) { return reg ^ (uint8_t)(1u << n); }
+
+  /* Skift bit n ned til plass 0 og masker bort resten. Svaret blir alltid 0 eller 1. */
+  uint8_t test_bit(uint8_t reg, uint8_t n)   { return (reg >> n) & 1u; }
+
+C02: |
+  #include <avr/io.h>
+
+  /* Tre registre per port på AVR:
+   *   DDRx  = retning (1 = utgang, 0 = inngang)
+   *   PORTx = utgangsnivå, eller pull-up av/på når pinnen er inngang
+   *   PINx  = nivået som faktisk står på pinnen (leses)
+   * LED-en sitter mellom VCC og PB0 (aktiv lav), knappen mellom PE0 og GND. */
+
+  void io_init(void) {
+      DDRB  |= (1 << PB0);    // PB0 utgang
+      PORTB |= (1 << PB0);    // høy = LED av (aktiv lav)
+      DDRE  &= ~(1 << PE0);   // PE0 inngang
+      PORTE |= (1 << PE0);    // intern pull-up på: pinnen er høy når knappen er sluppet
+  }
+
+  void io_update(void) {
+      if (!(PINE & (1 << PE0)))      // trykket = 0 (knappen kobler pinnen til GND)
+          PORTB &= ~(1 << PB0);      // LED på: pinnen sinker strømmen
+      else
+          PORTB |= (1 << PB0);       // LED av
+  }
+
+C03: |
+  #define F_CPU 4915200UL
+  #include <avr/io.h>
+  #include <avr/interrupt.h>
+  #include <stdio.h>
+  #include <stdint.h>
+
+  #define BAUD 9600
+  #define UBRR_VAL (F_CPU / 16 / BAUD - 1)        /* = 31, 0 % feil */
+  #define RX_SIZE 32                              /* potens av 2 */
+
+  /* Mottak skjer i en ISR som legger tegnene i en ringbuffer. Da mistes ingen tegn
+   * selv om hovedprogrammet er opptatt. head skrives bare av ISR-en, tail bare av
+   * uart_getchar, så de to deler ingen variabel de begge skriver til. */
+  static volatile uint8_t rx_buf[RX_SIZE];
+  static volatile uint8_t rx_head = 0, rx_tail = 0;
+
+  ISR(USART0_RXC_vect) {
+      uint8_t c = UDR0;                           /* lesing nullstiller RXC0 */
+      uint8_t next = (rx_head + 1) & (RX_SIZE - 1);   /* & i stedet for %, fordi RX_SIZE er 2^n */
+      if (next != rx_tail) {                      /* forkast hvis full */
+          rx_buf[rx_head] = c;
+          rx_head = next;
+      }
+  }
+
+  /* Sending: vent til senderegisteret er tomt (UDRE0 = 1), og skriv neste tegn. */
+  int uart_putchar(char c, FILE *f) {
+      (void)f;
+      if (c == '\n') uart_putchar('\r', f);       /* terminaler vil ha CR+LF */
+      while (!(UCSR0A & (1 << UDRE0)));
+      UDR0 = c;
+      return 0;
+  }
+
+  int uart_getchar(FILE *f) {
+      (void)f;
+      while (rx_head == rx_tail);                 /* vent på data */
+      uint8_t c = rx_buf[rx_tail];
+      rx_tail = (rx_tail + 1) & (RX_SIZE - 1);
+      return c;
+  }
+
+  void uart_init(void) {
+      UBRR0H = (uint8_t)(UBRR_VAL >> 8);          /* URSEL0 = 0: skriver UBRR0H */
+      UBRR0L = (uint8_t)UBRR_VAL;
+      UCSR0B = (1 << RXEN0) | (1 << TXEN0) | (1 << RXCIE0);   /* mottaker, sender og mottaks-interrupt på */
+      UCSR0C = (1 << URSEL0) | (1 << UCSZ01) | (1 << UCSZ00);   /* URSEL0 = 1 velger UCSR0C. 8 data, ingen paritet, 1 stopp */
+      fdevopen(uart_putchar, uart_getchar);       /* kobler printf/scanf til UART-en */
+      sei();                                      /* til slutt: ISR-en kan nå kjøre */
+  }
+
+C04: |
+  #include <avr/io.h>
+  #include <stdint.h>
+
+  /* SRAM-en ligger i det eksterne dataområdet. Med 12-bit adressebuss og A11 = 1
+   * som chip select blir vinduet 0x1800–0x1FFF (2 KiB). */
+  #define SRAM_BASE 0x1800
+  #define SRAM_SIZE 0x0800
+
+  void xmem_init(void) {
+      MCUCR |= (1 << SRE);      /* External SRAM Enable: PORTA, PORTC, RD, WR og ALE overtas av bussen */
+      SFIOR |= (1 << XMM2);     /* XMM2:0 = 100: A8–A11 brukes, PC4–PC7 frigjøres (JTAG virker) */
+  }
+
+  /* volatile: hver lesing og skriving skal faktisk gå ut på bussen. */
+  void xmem_write(uint16_t offset, uint8_t data) {
+      volatile uint8_t *ext = (volatile uint8_t *)SRAM_BASE;
+      if (offset < SRAM_SIZE) ext[offset] = data;
+  }
+
+  uint8_t xmem_read(uint16_t offset) {
+      volatile uint8_t *ext = (volatile uint8_t *)SRAM_BASE;
+      return (offset < SRAM_SIZE) ? ext[offset] : 0;
+  }
+
+  /* Skriv hele minnet først og les etterpå. Mønsteret i·7 + 3 er ulikt for
+   * naboadresser, så speiling og feil adresselinjer blir oppdaget. */
+  uint16_t sram_check(void) {
+      uint16_t errors = 0;
+      for (uint16_t i = 0; i < SRAM_SIZE; i++) xmem_write(i, (uint8_t)(i * 7 + 3));
+      for (uint16_t i = 0; i < SRAM_SIZE; i++)
+          if (xmem_read(i) != (uint8_t)(i * 7 + 3)) errors++;
+      return errors;
+  }
+
+C05: |
+  #include <avr/io.h>
+
+  /* MAX156 trenger en klokke på CLK-pinnen. Timer3 i CTC-modus snur OC3A (PD4)
+   * hver gang telleren når OCR3A, og gir en firkantbølge med
+   *   f = F_CPU / (2 · N · (1 + OCR3A)). */
+  void adc_clock_init(void) {
+      DDRD  |= (1 << PD4);                  /* OC3A må være utgang */
+      TCCR3A = (1 << COM3A0);               /* toggle OC3A ved compare match */
+      TCCR3B = (1 << WGM32) | (1 << CS30);  /* mode 4: CTC, TOP = OCR3A, clk/1 */
+      OCR3A  = 0;                           /* f = 4,9152 MHz / (2·1·(0+1)) = 2,4576 MHz */
+  }
+
+C06: |
+  #include <avr/io.h>
+  #include <avr/interrupt.h>
+  #include <stdint.h>
+
+  void task_10hz(void);
+
+  /* ISR-en setter bare et flagg. Arbeidet gjøres i hovedløkken, så ISR-en blir kort. */
+  static volatile uint8_t tick = 0;
+
+  ISR(TIMER0_COMP_vect) {
+      tick = 1;                                       /* bare sett flagg */
+  }
+
+  void timer0_init(void) {
+      TCCR0 = (1 << WGM01) | (1 << CS02) | (1 << CS00); /* CTC, clk/1024 */
+      OCR0  = 47;                                     /* 4 915 200 / (1024 · 48) = 100 Hz */
+      TIFR  = (1 << OCF0);                            /* nullstill eventuelt gammelt flagg (skriv 1) */
+      TIMSK |= (1 << OCIE0);                          /* compare match-interrupt på */
+  }
+
+  int main(void) {
+      uint8_t count = 0;
+      timer0_init();
+      sei();
+      while (1) {
+          if (tick) {
+              tick = 0;
+              if (++count >= 10) { count = 0; task_10hz(); }   /* hver 10. tick = 10 Hz */
+          }
+      }
+  }
+
+C07: |
+  #include <avr/io.h>
+  #include <avr/interrupt.h>
+  #include <stdint.h>
+
+  /* Én grunntakt på 100 Hz, og lavere rater lages ved å telle tick i ISR-en.
+   * Flaggene leses og nullstilles i hovedløkken. */
+  volatile uint8_t flag_50hz = 0, flag_10hz = 0;
+
+  void timer1_init(void) {
+      TCCR1A = 0;                                         /* ingen utgangspinne, WGM11:10 = 00 */
+      TCCR1B = (1 << WGM12) | (1 << CS11) | (1 << CS10);  /* mode 4 CTC, clk/64 */
+      OCR1A  = 767;                                       /* 4 915 200/(64·768) = 100 Hz */
+      TIMSK |= (1 << OCIE1A);
+  }
+
+  ISR(TIMER1_COMPA_vect) {
+      static uint8_t n = 0;                               /* static: beholder verdien mellom kall */
+      n++;
+      if ((n % 2) == 0)  flag_50hz = 1;                   /* hver 2. tick */
+      if (n >= 10) { flag_10hz = 1; n = 0; }              /* hver 10. tick */
+  }
+
+C08: |
+  #include <avr/io.h>
+  #include <stdint.h>
+
+  typedef enum { SLAVE_IO, SLAVE_OLED, SLAVE_CAN } spi_slave_t;
+
+  /* Én chip select-pinne per slave. Alle er aktive lave. */
+  #define CS_MASK ((1 << PB4) | (1 << PB3) | (1 << PB2))
+
+  void spi_init(void) {
+      DDRB  |= (1 << PB5) | (1 << PB7) | CS_MASK;   /* MOSI, SCK og CS ut. PB4 (SS) som utgang beholder master-modus */
+      DDRB  &= ~(1 << PB6);                         /* MISO inn */
+      PORTB |= CS_MASK;                             /* alle slaver av */
+      SPCR = (1 << SPE) | (1 << MSTR) | (1 << SPR0); /* master, mode 0 (CPOL = CPHA = 0), fosc/16 */
+      SPSR &= ~(1 << SPI2X);
+  }
+
+  void spi_deselect(void) {
+      PORTB |= CS_MASK;
+  }
+
+  void spi_select(spi_slave_t s) {
+      spi_deselect();                               /* aldri to aktive samtidig (konflikt på MISO) */
+      switch (s) {
+          case SLAVE_IO:   PORTB &= ~(1 << PB4); break;
+          case SLAVE_OLED: PORTB &= ~(1 << PB3); break;
+          case SLAVE_CAN:  PORTB &= ~(1 << PB2); break;
+      }
+  }
+
+  /* SPI er et skiftregister i ring: én byte ut og én byte inn samtidig. */
+  uint8_t spi_transfer(uint8_t data) {
+      SPDR = data;                                  /* skriving starter overføringen */
+      while (!(SPSR & (1 << SPIF)));                /* vent til 8 bit er skiftet */
+      return SPDR;                                  /* lesing (etter SPSR) nullstiller SPIF */
+  }
+
+C09: |
+  #define F_CPU 4915200UL
+  #include <util/delay.h>
+  #include <stdint.h>
+
+  typedef enum { SLAVE_IO, SLAVE_OLED, SLAVE_CAN } spi_slave_t;
+  void spi_select(spi_slave_t s);
+  void spi_deselect(void);
+  uint8_t spi_transfer(uint8_t data);
+
+  typedef struct { uint8_t x, y, btn; } joystick_t;
+
+  /* Protokollen til IO-kortet: kommandobyte, vent, og les så svaret byte for byte.
+   * IO-kortets MCU trenger tid mellom bytene (IO-manualen 3.2). */
+  joystick_t io_read_joystick(void) {
+      joystick_t j;
+      spi_select(SLAVE_IO);
+      spi_transfer(0x03);            /* kommando: joystick */
+      _delay_us(40);                 /* ≥ 40 µs før første databyte */
+      j.x = spi_transfer(0x00);      /* dummy-byte ut, data inn */
+      _delay_us(2);                  /* ≥ 2 µs mellom databyter */
+      j.y = spi_transfer(0x00);
+      _delay_us(2);
+      j.btn = spi_transfer(0x00);
+      spi_deselect();                /* CS holdes lav gjennom hele transaksjonen */
+      return j;
+  }
