@@ -31,9 +31,19 @@ export function SystemDiagram({ config }) {
   const b = blocks.find((x) => x.id === sel);
   const links = generic
     ? GENERISK.filter((x) => x.id !== 'mcu').map((x) => {
+        // Rettvinklede koblinger til nærmeste kant av MCU-blokken, så ingen linje krysser en blokk.
         const m = GENERISK[0];
-        const left = x.x < m.x;
-        return `M${left ? x.x + x.w : x.x} ${x.y + x.h / 2} L${left ? m.x : m.x + m.w} ${m.y + m.h / 2}`;
+        const cx = x.x + x.w / 2;
+        const cy = x.y + x.h / 2;
+        if (cx > m.x && cx < m.x + m.w) {
+          return x.y < m.y ? `M${cx} ${x.y + x.h} V${m.y}` : `M${cx} ${x.y} V${m.y + m.h}`;
+        }
+        const left = cx < m.x;
+        const x0 = left ? x.x + x.w : x.x;
+        const x1 = left ? m.x : m.x + m.w;
+        const ty = Math.min(m.y + m.h - 12, Math.max(m.y + 12, cy));
+        const xm = (x0 + x1) / 2;
+        return `M${x0} ${cy} H${xm} V${ty} H${x1}`;
       })
     : ['M120 45 H150', 'M250 130 V150', 'M350 80 H380', 'M490 80 H520', 'M615 130 V150'];
   return (
@@ -97,44 +107,103 @@ export function LedKalk() {
 }
 
 // ---------------- Wired-AND / open drain ----------------
+// Bryter tegnet som kontaktpar: lukket = rett strek, åpen = vippet blad.
+function Switch({ x, y1, y2, closed }) {
+  return (
+    <g className={`wa-sw${closed ? ' on' : ''}`}>
+      <circle cx={x} cy={y1} r="3" /><circle cx={x} cy={y2} r="3" />
+      <path d={closed ? `M${x} ${y2} L${x} ${y1}` : `M${x} ${y2} L${x + 17} ${y1 + 5}`} />
+    </g>
+  );
+}
+function Ground({ x, y }) {
+  return <path d={`M${x} ${y - 7} V${y} M${x - 11} ${y} H${x + 11} M${x - 7} ${y + 4} H${x + 7} M${x - 3} ${y + 8} H${x + 3}`} className="wd-link" />;
+}
+
 export function WiredAnd() {
   const [drv, setDrv] = useState([false, false, false]);
   const [pp, setPp] = useState(false);
   const [ppv, setPpv] = useState([1, 1, 0]);
   const low = pp ? ppv.includes(0) : drv.some(Boolean);
   const conflict = pp && ppv.includes(0) && ppv.includes(1);
+  const X = [110, 250, 390];
+  const BUS = 110;
+  const NODE = 200;
+  const toggle = (i) => (pp ? setPpv(ppv.map((v, k) => (k === i ? 1 - v : v))) : setDrv(drv.map((v, k) => (k === i ? !v : v))));
+  // Strømveier: open drain = V_CC → pull-up → linje → lukket bryter → jord. Push-pull-konflikt = høy utgang → linje → lav utgang.
+  const down = (x) => `H${x - 35} V${NODE} H${x} V250`;
+  let paths = [];
+  if (!pp) paths = X.filter((_, i) => drv[i]).map((x) => `M470 30 V${BUS} ${down(x)}`);
+  else if (conflict) {
+    const hi = X.filter((_, i) => ppv[i] === 1);
+    const lo = X.filter((_, i) => ppv[i] === 0);
+    paths = hi.flatMap((h) => lo.map((l) => `M${h} 152 V${NODE} H${h - 35} V${BUS} ${down(l)}`));
+  }
+  const level = conflict ? '?' : low ? '0' : '1';
   return (
-    <Frame title="Open drain og wired-AND" note="Med open drain kan en utgang bare trekke linjen lav. Pull-up-motstanden gir høy linje når ingen trekker. Derfor er det trygt å koble mange utganger sammen. Det er prinsippet bak I²C og interruptlinjer.">
+    <Frame title="Open drain og wired-AND" note="Med open drain har hver utgang bare en bryter mot jord. Den kan trekke linjen lav, men aldri drive den høy. Pull-up-motstanden gir høy linje når alle bryterne er åpne. Derfor kan mange utganger dele én linje. Det er prinsippet bak I²C og interruptlinjer som MCP2515 sin INT.">
       <Controls>
         <Choice label="Utgangstype" value={pp ? 'pp' : 'od'} onChange={(v) => setPp(v === 'pp')} options={[{ value: 'od', label: 'Open drain' }, { value: 'pp', label: 'Push-pull' }]} />
       </Controls>
-      <svg viewBox="0 0 520 190" className="wdiagram">
-        <path d="M60 40 H460" className="wd-link" />
-        <text x="470" y="44" className="wd-s">V_CC</text>
-        <rect x="245" y="40" width="30" height="0" />
-        <path d="M260 40 V60" className="wd-link" /><rect x="250" y="60" width="20" height="40" rx="3" className="wd-res" /><path d="M260 100 V120" className="wd-link" />
-        <text x="278" y="85" className="wd-s">R_pull-up</text>
-        <path d="M40 120 H480" className={`wd-wire ${conflict ? 'bad' : low ? 'low' : 'high'}`} />
-        <text x="490" y="124" className="wd-t">{conflict ? '!' : low ? '0' : '1'}</text>
-        {[0, 1, 2].map((i) => {
-          const x = 90 + i * 140;
-          const on = pp ? ppv[i] === 0 : drv[i];
+      <svg viewBox="0 0 660 300" className="wdiagram" role="group" aria-label="Tre utganger koblet til samme linje">
+        <path d="M40 30 H500" className="wd-link" />
+        <text x="508" y="34" className="wd-s">V_CC</text>
+        {!pp ? (
+          <>
+            <path d={`M470 30 V48 M470 92 V${BUS}`} className="wd-link" />
+            <rect x="461" y="48" width="18" height="44" rx="3" className="wd-res" />
+            <text x="486" y="74" className="wd-s">R pull-up</text>
+          </>
+        ) : <text x="440" y="74" className="wd-s">ingen pull-up</text>}
+        <path d={`M40 ${BUS} H540`} className={`wd-wire ${conflict ? 'bad' : low ? 'low' : 'high'}`} />
+        <text x="44" y={BUS - 10} className="wd-s">Felles linje</text>
+        <path d={`M540 ${BUS} H556`} className="wd-link" /><path d={`M550 ${BUS - 5} L558 ${BUS} L550 ${BUS + 5}`} className="wd-link" />
+        <g className="wa-rx">
+          <rect x="560" y={BUS - 30} width="92" height="60" rx="6" />
+          <text x="606" y={BUS - 10} textAnchor="middle" className="wd-s">Mottaker</text>
+          <text x="606" y={BUS + 14} textAnchor="middle" className={`wd-t wa-level${conflict ? ' bad' : ''}`}>{level}</text>
+        </g>
+        {paths.map((d, k) => <path key={k} d={d} className={`wd-current${conflict ? ' bad' : ''}`} />)}
+        {X.map((x, i) => {
+          const pulls = pp ? ppv[i] === 0 : drv[i];
+          const name = 'ABC'[i];
+          const status = pp ? (ppv[i] ? 'driver høy' : 'driver lav') : drv[i] ? 'trekker lav' : 'slipper linjen';
           return (
             <g key={i}>
-              <path d={`M${x} 120 V150`} className="wd-link" />
-              <g className={`wd-block${on ? ' on' : ''}`} role="button" tabIndex={0}
-                onClick={() => (pp ? setPpv(ppv.map((v, k) => (k === i ? 1 - v : v))) : setDrv(drv.map((v, k) => (k === i ? !v : v))))}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent('click', { bubbles: true })); } }}>
-                <rect x={x - 50} y="150" width="100" height="34" rx="5" />
-                <text x={x} y="172" textAnchor="middle" className="wd-s">{pp ? `Driver ${ppv[i] ? 'høy' : 'lav'}` : on ? 'Trekker lav' : 'Slipper (høy-Z)'}</text>
+              <circle cx={x - 35} cy={BUS} r="4" className="wa-dot" />
+              <path d={`M${x - 35} ${BUS} V${NODE} H${x}`} className="wd-link" />
+              <g className={`wd-block wa-dev${pulls ? ' on' : ''}`} role="button" tabIndex={0} aria-label={`Enhet ${name}: ${status}. Trykk for å bytte.`}
+                onClick={() => toggle(i)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(i); } }}>
+                <rect x={x - 62} y="135" width="124" height="158" rx="6" />
+                <text x={x + 2} y="152" className="wd-s">Enhet {name}</text>
+                {pp && (
+                  <>
+                    <path d={`M${x - 10} 166 H${x + 10} M${x} 166 V172`} className="wd-link" />
+                    <text x={x + 14} y="170" className="wd-s">V_CC</text>
+                    <Switch x={x} y1={172} y2={NODE - 10} closed={ppv[i] === 1} />
+                    <path d={`M${x} ${NODE - 10} V${NODE}`} className="wd-link" />
+                  </>
+                )}
+                <circle cx={x} cy={NODE} r="3" className="wa-dot" />
+                <path d={`M${x} ${NODE} V${NODE + 10}`} className="wd-link" />
+                <Switch x={x} y1={NODE + 10} y2={240} closed={pulls} />
+                <Ground x={x} y={250} />
+                <text x={x} y="282" textAnchor="middle" className="wd-s wa-status">{status}</text>
               </g>
             </g>
           );
         })}
       </svg>
       <p className={conflict ? 'warn' : 'muted'} aria-live="polite">
-        {conflict ? 'Kortslutning: én push-pull-utgang driver høy mens en annen driver lav. Det kan ødelegge utgangene.' : `Linjen er ${low ? 'lav, fordi minst én utgang trekker den ned' : 'høy, fordi ingen trekker den ned'}. Linjen = AND av alle utgangene.`}
+        {conflict
+          ? 'Kortslutning: én push-pull-utgang kobler linjen til V_CC mens en annen kobler den til jord. Det går stor strøm (rød), og utgangene kan ødelegges.'
+          : pp
+            ? `Push-pull: hver utgang har én bryter mot V_CC og én mot jord. Linjen er ${low ? 'lav' : 'høy'}. Det er trygt bare så lenge alle driver samme nivå.`
+            : low
+              ? 'Minst én bryter er lukket, så linjen kobles til jord og mottakeren leser 0. Strømmen (grønn) går gjennom pull-up-motstanden, som begrenser den.'
+              : 'Alle bryterne er åpne. Ingen strøm går, og pull-up-motstanden holder linjen på V_CC, så mottakeren leser 1. Linjen er 1 bare hvis alle slipper, altså AND.'}
       </p>
+      <p className="muted small">Bryteren er utgangstransistoren (en MOSFET). Trykk på en enhet for å åpne eller lukke den.</p>
     </Frame>
   );
 }

@@ -76,3 +76,26 @@ export function remarkHeadingIds() {
     }
   };
 }
+
+// Aktiv-lave signaler skrives /SS, /WR osv. i kildeteksten og vises med strek over (S̅S̅).
+// Gjelder bare vanlig tekst, ikke kode eller formler. Krever at skråstreken ikke står inne i et ord (PB4/SS, TX/RX).
+const ACTIVE_LOW = /(^|[^\w/])\/(SS|CS|WR|RD|INT|OE|WE|CE|RESET|RST|IRQ|EN|CS_[A-Z0-9]+)(?![\w])/g;
+export function remarkActiveLow() {
+  return (tree) => {
+    visit(tree, 'text', (node, index, parent) => {
+      if (!parent || index == null || !ACTIVE_LOW.test(node.value)) return undefined;
+      ACTIVE_LOW.lastIndex = 0;
+      const out = [];
+      let last = 0;
+      for (const m of node.value.matchAll(ACTIVE_LOW)) {
+        const start = m.index + m[1].length;
+        if (start > last) out.push({ type: 'text', value: node.value.slice(last, start) });
+        out.push({ type: 'activeLow', data: { hName: 'span', hProperties: { className: ['ovl'], title: 'Aktiv lav' } }, children: [{ type: 'text', value: m[2] }] });
+        last = start + 1 + m[2].length;
+      }
+      if (last < node.value.length) out.push({ type: 'text', value: node.value.slice(last) });
+      parent.children.splice(index, 1, ...out);
+      return index + out.length;
+    });
+  };
+}

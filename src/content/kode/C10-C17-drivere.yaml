@@ -125,7 +125,7 @@
     - Les flere registre i én READ (adressen inkrementeres automatisk).
   rubrikk:
     - { punkt: "Riktige instruksjonsbyte", poeng: 3 }
-    - { punkt: "CS lav rundt hver instruksjon", poeng: 2 }
+    - { punkt: "/CS lav rundt hver instruksjon", poeng: 2 }
     - { punkt: "READ sender dummy for å lese", poeng: 2 }
     - { punkt: "BIT MODIFY med adresse, maske, data", poeng: 2 }
     - { punkt: "Init med reset, selvtest av CANSTAT og modusbytte", poeng: 3 }
@@ -188,7 +188,7 @@
     - Samle flere kanaler i én funksjon som fyller en tabell.
     - En annen pinne som CS, men husk at PB4 (SS) da fortsatt må være utgang.
   rubrikk:
-    - { punkt: "Pinneretning og CS høy ved init", poeng: 3 }
+    - { punkt: "Pinneretning og /CS høy ved init", poeng: 3 }
     - { punkt: "SPCR/SPSR gir master, mode 0, fosc/4", poeng: 3 }
     - { punkt: "SPI_Transfer med SPDR og SPIF", poeng: 3 }
     - { punkt: "Riktig kommandosekvens (0x01, SGL|ch<<4, 0x00)", poeng: 4 }

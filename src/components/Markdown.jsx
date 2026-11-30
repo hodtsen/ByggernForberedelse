@@ -4,7 +4,7 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { Link } from 'react-router-dom';
-import { remarkCallouts, remarkDisplayMath, remarkHeadingIds } from '../lib/remark.js';
+import { remarkCallouts, remarkDisplayMath, remarkHeadingIds, remarkActiveLow } from '../lib/remark.js';
 import CodeBlock from './CodeBlock.jsx';
 import QuizBlock from './quiz/QuizBlock.jsx';
 import WidgetBlock from './widgets/WidgetBlock.jsx';
@@ -38,9 +38,9 @@ const components = {
   table: ({ children }) => <div className="table-wrap"><table>{children}</table></div>,
 };
 
-const remarkPlugins = [remarkGfm, remarkMath, remarkDisplayMath, remarkCallouts, remarkHeadingIds];
+const remarkPlugins = [remarkGfm, remarkMath, remarkDisplayMath, remarkCallouts, remarkHeadingIds, remarkActiveLow];
 const rehypePlugins = [[rehypeKatex, { throwOnError: false, strict: false }]];
-const inlineRemark = [remarkGfm, remarkMath, remarkDisplayMath];
+const inlineRemark = [remarkGfm, remarkMath, remarkDisplayMath, remarkActiveLow];
 
 function Markdown({ children, inline = false, className }) {
   if (inline) {
@@ -68,7 +68,7 @@ export default memo(Markdown);
 export const Md = memo(function Md({ children, className }) {
   return (
     <div className={className ? `prose prose-small ${className}` : 'prose prose-small'}>
-      <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath, remarkDisplayMath, remarkCallouts]} rehypePlugins={rehypePlugins} components={components}>
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath, remarkDisplayMath, remarkCallouts, remarkActiveLow]} rehypePlugins={rehypePlugins} components={components}>
         {String(children ?? '')}
       </ReactMarkdown>
     </div>

@@ -41,7 +41,7 @@ export default function AnalyzerHero() {
         </g>
         <text x="8" y="56" className="an-name">SCK</text>
         <text x="8" y="112" className="an-name">MOSI</text>
-        <text x="8" y="147" className="an-name">/SS</text>
+        <text x="8" y="147" className="an-name"><tspan className="ovl">SS</tspan></text>
         <path d={G.sck} pathLength="1" className="an-trace an-sck" />
         <path d={G.mosi} pathLength="1" className="an-trace an-mosi" />
         <path d={G.miso} pathLength="1" className="an-trace an-ss" />

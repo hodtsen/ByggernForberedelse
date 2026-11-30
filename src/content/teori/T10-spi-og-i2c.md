@@ -37,7 +37,7 @@ En **synkron** seriebuss har en egen **klokkelinje**, slik at mottakeren vet nø
 | **SCLK / SCK** | Master → slave | Klokke. **Bare masteren genererer klokken** |
 | **MOSI** | Master → slave | Master Out, Slave In |
 | **MISO** | Slave → master | Master In, Slave Out |
-| **/SS** (CS) | Master → én slave | Slave Select, aktiv lav. **Én per slave** |
+| **/SS** (/CS) | Master → én slave | Slave Select, aktiv lav. **Én per slave** |
 
 Med $N$ slaver har standard-SPI **3 delte linjer + $N$ chip select-linjer** (H25 oppg. 6). SPI er en **single-master, synkron, full dupleks** buss. Maks overføringshastighet er **ikke standardisert**. Den begrenses i praksis av **masterens klokke**, siden slaven ikke har noen egen SPI-klokke. Eksempel fra H25: MCP2515 tåler 10 MHz, men ATmega162 på 4,9152 MHz kan maks gi $f_{osc}/2 \approx 2{,}46$ MHz.
 

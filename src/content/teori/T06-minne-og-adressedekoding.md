@@ -143,7 +143,7 @@ uint8_t v = adc[0];         // les fra ADC (volatile: lesingen kan ikke optimali
 
 ## Adressedekoding
 
-**Adressedekoderen** genererer *chip select* (CS) for hver enhet ut fra adressebitene.
+**Adressedekoderen** genererer *chip select* (/CS, aktiv lav) for hver enhet ut fra adressebitene.
 - **Full dekoding:** alle adressebit brukes. Hver adresse tilhører nøyaktig én enhet, og det finnes ingen speilbilder.
 - **Partiell dekoding:** bare noen av de **mest signifikante adressebitene** brukes. Logikken blir enkel, men enhetene får større adresseområder enn de trenger (de «speiles»), og adresserom kastes bort. Påstanden «An address decoder implementing partial decoding takes the most significant bits of the **address** bus as input» er **sant** (H23). Varianten med «**data** bus» (H22) er **usann**.
 

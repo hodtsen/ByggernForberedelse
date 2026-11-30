@@ -120,6 +120,9 @@ h3 { font-size: 1.15rem; font-weight: 600; margin: 1.6rem 0 0.5rem; }
 h4 { font-size: 1rem; margin: 1.2rem 0 0.4rem; }
 p { margin: 0 0 0.9rem; }
 code, kbd, pre, .mono { font-family: var(--font-mono); }
+/* Aktiv-lave signaler: strek over navnet, som i databladene */
+.ovl { text-decoration: overline; text-decoration-thickness: 1.5px; text-underline-offset: 0; }
+tspan.ovl { text-decoration: overline; }
 mark { background: color-mix(in srgb, var(--amber) 28%, transparent); color: var(--text-strong); border-radius: 2px; padding: 0 1px; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .muted { color: var(--muted); }
@@ -512,6 +515,16 @@ a.ch-stat:hover { border-color: var(--cyan); color: var(--text-strong); }
 .wd-ocr { stroke: var(--amber); stroke-dasharray: 5 4; stroke-width: 1.4; }
 .wd-saw { fill: none; stroke: var(--cyan); stroke-width: 2; }
 .wd-out { fill: none; stroke: var(--green); stroke-width: 2; }
+.wa-sw circle { fill: var(--surface); stroke: var(--fig-wire); stroke-width: 1.6; }
+.wa-sw path { stroke: var(--fig-wire); stroke-width: 2.6; stroke-linecap: round; }
+.wa-sw.on path { stroke: var(--green); }
+.wa-dot { fill: var(--fig-wire); }
+.wa-dev rect { fill: transparent; stroke-dasharray: 5 4; }
+.wa-dev.on rect { fill: color-mix(in srgb, var(--green) 6%, transparent); stroke: var(--green); stroke-dasharray: none; }
+.wa-dev .wa-status { fill: var(--text); }
+.wa-rx rect { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
+.wa-level { font-size: 20px; }
+.wa-level.bad { fill: var(--coral); }
 .hb-sw rect { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
 .hb-sw.on rect { fill: var(--green-dim); stroke: var(--green); stroke-width: 2; }
 .hb-motor { fill: var(--surface-2); stroke: var(--fig-wire); stroke-width: 2; }

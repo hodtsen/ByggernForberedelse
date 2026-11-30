@@ -157,7 +157,7 @@ function Node1({ S }) {
       <Arrow d="M320 165 H345 V52 H376" /><Label x={339} y={110} anchor="end">AD0–7, ALE</Label>
       <Arrow d="M320 185 H362 V132 H376" /><Label x={366} y={172}>A8–A11</Label>
       <Arrow d="M510 52 H576" /><Label x={520} y={45}>A0–7</Label>
-      <Arrow d="M510 132 H576 M545 132 V62 H576" /><Label x={516} y={125}>CS</Label>
+      <Arrow d="M510 132 H576 M545 132 V62 H576" /><Label x={516} y={125}><tspan className="ovl">CS</tspan></Label>
       <Wire d="M345 52 V16 H735 V120" dashed /><Arrow d="M650 16 V26" /><Arrow d="M735 120 H724" />
       <Label x={420} y={12}>D0–7 (data)</Label>
       <Arrow d="M240 250 V296" /><Label x={246} y={276}>SPI</Label>

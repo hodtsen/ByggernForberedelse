@@ -93,7 +93,7 @@ export function Minnekart() {
       </Controls>
       <div className="dec-table table-wrap">
         <table>
-          <thead><tr><th>Enhet</th>{[0, 1, 2, 3].map((k) => <th key={k}>A{top - k}</th>)}<th>CS</th><th>Område</th></tr></thead>
+          <thead><tr><th>Enhet</th>{[0, 1, 2, 3].map((k) => <th key={k}>A{top - k}</th>)}<th><span className="ovl">CS</span></th><th>Område</th></tr></thead>
           <tbody>
             {devs.map((d, i) => (
               <tr key={i}>

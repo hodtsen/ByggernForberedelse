@@ -280,8 +280,8 @@ En **frittstående CAN-kontroller** som i praksis er en egen liten MCU. Den tren
 | Instruksjon | Byte | Format |
 |---|---|---|
 | RESET | 0xC0 | Setter konfigurasjonsmodus |
-| READ | 0x03 | + adresse → data ut (fortsetter sekvensielt så lenge CS er lav) |
-| READ RX BUFFER | 0x90 / 0x92 / 0x94 / 0x96 | Les RXB0/RXB1 fra SIDH eller D0. Flagget RXnIF slettes når CS går høy |
+| READ | 0x03 | + adresse → data ut (fortsetter sekvensielt så lenge /CS er lav) |
+| READ RX BUFFER | 0x90 / 0x92 / 0x94 / 0x96 | Les RXB0/RXB1 fra SIDH eller D0. Flagget RXnIF slettes når /CS går høy |
 | WRITE | 0x02 | + adresse + data |
 | LOAD TX BUFFER | 0x40–0x45 | Skriv TXB0–2 fra SIDH eller D0 |
 | RTS | 0x80 \| nnn | Request to send for TXB0 (0x81), TXB1 (0x82), TXB2 (0x84), alle (0x87) |

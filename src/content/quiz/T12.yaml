@@ -269,5 +269,5 @@
       riktig: 0
     - valg: [ "PORTB |= (1 << CAN_CS);", "PORTB &= ~(1 << CAN_CS);", "SPDR = 0;", "// ingenting" ]
       riktig: 0
-  forklaring: READ = 0x03, deretter adressen. En dummy-byte klokker ut dataene. Til slutt deselekteres brikken (CS høy).
+  forklaring: READ = 0x03, deretter adressen. En dummy-byte klokker ut dataene. Til slutt deselekteres brikken (/CS høy).
   kilde: LL3 s. 15 og 21, MCP2515 tabell 12-1

@@ -26,7 +26,7 @@ kilder:
 | PB5 (MOSI) | Data til display og AVR | 3 MOSI |
 | PB6 (MISO) | Data **bare fra AVR-en** | 4 MISO |
 | PB7 (SCK) | Klokke | 5 SCK |
-| Valgfri utgang (f.eks. PB4/SS) | IO_CS (aktiv lav) | 2 IO_CS |
+| Valgfri utgang (f.eks. PB4, som er /SS) | IO_CS (aktiv lav) | 2 IO_CS |
 | Valgfri utgang | DISP_CS (aktiv lav) | 1 DISP_CS |
 | Valgfri utgang | DISP_D/C (høy = data, lav = kommando) | 0 DISP_D/C |
 | Reset eller 5 V | DISP_RES | 6 DISP_RES |
@@ -116,7 +116,7 @@ void oled_goto(uint8_t page, uint8_t col) {
 - Ingenting på skjermen: AF (display on) mangler, DISP_RES holdt lav, eller D/C har feil polaritet.
 - Speilvendt eller opp-ned bilde: A1 og C8 mangler.
 - IO-board gir 0xFF eller tull: 40 µs/2 µs-kravet brutt, IO_CS ikke lav, eller feil SPI-modus.
-- MISO-konflikt: IO_CS og en annen CS (f.eks. MCP2515) er lave samtidig.
+- MISO-konflikt: IO_CS og en annen /CS (f.eks. MCP2515) er lave samtidig.
 - AVR-en slutter å være master: SS-pinnen er inngang og flyter lavt.
 
 > [!EKSAMEN] Eksamenskobling

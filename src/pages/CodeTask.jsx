@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { kode, kodeById, docById, chapterById, chapterPath, MCU_NAMES, KODE_TYPE_NAMES } from '../lib/content.js';
 import { useProgress, progress } from '../lib/progress.js';
-import { Md } from '../components/Markdown.jsx';
+import { Md, MdInline } from '../components/Markdown.jsx';
 import CodeBlock from '../components/CodeBlock.jsx';
 import Editor from '../components/code/Editor.jsx';
 import DiffView from '../components/code/DiffView.jsx';
@@ -42,7 +42,7 @@ export function Rubric({ items, checked, onToggle, disabled }) {
           <li key={i}>
             <label>
               <input type="checkbox" checked={!!checked[i]} disabled={disabled} onChange={() => onToggle(i)} />
-              <span className="rub-text">{r.punkt}</span>
+              <span className="rub-text"><MdInline>{r.punkt}</MdInline></span>
               <span className="rub-p">{r.poeng} p</span>
             </label>
           </li>

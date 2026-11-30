@@ -516,7 +516,7 @@
   rubrikk:
     - { punkt: "Riktige pinneretninger inkl. SS som utgang", poeng: 2 }
     - { punkt: "SPCR med SPE, MSTR og riktig klokkedeling", poeng: 3 }
-    - { punkt: "Alle CS høye ved init", poeng: 1 }
+    - { punkt: "Alle /CS høye ved init", poeng: 1 }
     - { punkt: "select deaktiverer de andre", poeng: 2 }
     - { punkt: "transfer: skriv SPDR, vent SPIF, returner SPDR", poeng: 2 }
   dokumenter: [{ dok: atmega162, side: 162 }, { dok: atmega162, side: 163 }, { dok: atmega162, side: 164 }]
@@ -576,12 +576,12 @@
   forklaring: |
     - SPI er full dupleks. For å **lese** må masteren sende dummy-byte (0x00), som gir klokke til slaven.
     - Timingkravene gjelder fra slutten av siste bit i én byte til starten av neste (IO-manualen 3.2). Med `_delay_us` må F_CPU være definert **før** `util/delay.h`.
-    - CS holdes lav gjennom hele transaksjonen (kommando + data).
+    - /CS holdes lav gjennom hele transaksjonen (kommando + data).
   alternativer: |
     - Generisk `io_command(cmd, buf, n)` for alle lesekommandoene (0x01–0x04, 0x07).
     - Senk SPI-klokken så mye at kravet oppfylles automatisk. Da trengs ingen forsinkelser.
   rubrikk:
-    - { punkt: "CS lav rundt hele transaksjonen", poeng: 2 }
+    - { punkt: "/CS lav rundt hele transaksjonen", poeng: 2 }
     - { punkt: "Riktig kommando 0x03", poeng: 2 }
     - { punkt: "40 µs etter kommando og 2 µs mellom byte", poeng: 3 }
     - { punkt: "Dummy-byte for å lese tre verdier", poeng: 3 }

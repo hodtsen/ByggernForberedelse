@@ -13,7 +13,7 @@ export function waveSvg({ channels, tmax, edges = [], marks = [], width = 760, r
   channels.forEach((ch, r) => {
     const yc = 16 + r * rowH + rowH / 2 - 6;
     const yh = yc - 13, yl = yc + 13;
-    s += `<text x="8" y="${yc + 4}" class="wave-name">${esc(ch.name)}</text>`;
+    s += `<text x="8" y="${yc + 4}" class="wave-name">${ch.name.startsWith('/') ? `<tspan class="ovl">${esc(ch.name.slice(1))}</tspan>` : esc(ch.name)}</text>`;
     let d = '';
     let last = null;
     for (const g of ch.segs) {

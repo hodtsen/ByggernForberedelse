@@ -121,7 +121,7 @@ void sram_test(void) {
 | Alle adresser feil | CS-polaritet, manglende /OE eller /WE, `xmem_init` ikke kalt |
 | Feil ved bestemte adresser (f.eks. hvert 256. byte) | Adresselinje løs eller kortsluttet, eller latch feilkoblet |
 | Få, tilfeldige feil | **Støy**: manglende avkobling, lange ledninger, ALE-glitch (lavpass på ALE kan hjelpe) |
-| Skriving OK, men lesing etterpå feil | Overlapp med andre enheter (to CS aktive) eller flytende CS |
+| Skriving OK, men lesing etterpå feil | Overlapp med andre enheter (to /CS aktive) eller flytende /CS |
 
 > [!EKSAMEN] Eksamenskobling
 > - **Minnekart er en gjenganger:** H23 oppg. 5, H24 oppg. 5 og H25 oppg. 2 (6 poeng). Du får CS-uttrykk og skal finne start og slutt.
